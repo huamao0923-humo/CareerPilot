@@ -1,0 +1,41 @@
+// tsconfig.json
+
+{
+  "compilerOptions": {
+    /* 基本選項 (維持不變) */
+    "target": "ES2023",
+    "sourceMap": true,
+    "outDir": "./dist",
+    "baseUrl": "./", // 💡 這個設置表示路徑解析從專案根目錄開始
+    "incremental": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    
+    /* ✨✨✨ 新增：路徑別名配置 ✨✨✨ */
+    "paths": {
+      // 讓所有以 @/ 開頭的引用，都指向 ./src/ 目錄
+      "@/*": ["src/*"]
+    },
+    
+    /* 模組系統 (調整為標準 NestJS/Node.js 設置) */
+    "module": "commonjs", 
+    "moduleResolution": "node", 
+    "resolveJsonModule": true, 
+
+    /* 嚴格與錯誤控制 (保持寬鬆以防止 TypeORM 循環錯誤) */
+    "strictNullChecks": true,
+    "noImplicitAny": false, 
+    "strictBindCallApply": false,
+    "noFallthroughCasesInSwitch": false,
+    "isolatedModules": false, 
+
+    /* TypeORM/Decorator 相關 (維持不變) */
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "allowSyntheticDefaultImports": true, 
+    
+    /* 輸出相關 */
+    "declaration": true,
+    "removeComments": true,
+  }
+}
