@@ -117,9 +117,19 @@ export default function ProfilePage() {
   }, [activeTab, isAuthenticated]);
 
   // 4. 輔助元件：文章列表項目 UI
-  const PostItem = ({ post }: { post: PostItemType }) => (
-    <div 
-      onClick={() => navigate(`/posts/${post.id}`)} 
+  const PostItem = ({ post }: { post: PostItemType }) => {
+    const targetPath = post.type === 'INTERVIEW' ? `/interviews/${post.id}` : `/work-shares/${post.id}`;
+    return (
+    <div
+      role="button"
+      tabIndex={0}
+      onClick={() => navigate(targetPath)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          navigate(targetPath);
+        }
+      }}
       className="flex justify-between items-center p-4 border-b border-gray-100 hover:bg-gray-50 cursor-pointer transition"
     >
       <div className="flex-1 min-w-0 pr-4">
@@ -145,7 +155,8 @@ export default function ProfilePage() {
         </span>
       </div>
     </div>
-  );
+    );
+  };
 
   if (!isAuthenticated) return <div className="p-10 text-center">請先登入</div>;
 

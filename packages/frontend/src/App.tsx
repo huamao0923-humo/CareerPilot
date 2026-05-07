@@ -11,9 +11,7 @@ import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import ProfilePage from './pages/ProfilePage';
 
-// 舊的文章詳情頁 (如果之後不再使用可以移除)
-import PostPage from './pages/PostPage'; 
-// 🔥 新增：通用的文章詳細頁 (支援面試與職場)
+// 通用的文章詳細頁 (支援面試與職場)
 import PostDetailPage from './pages/PostDetailPage';
 
 import CreatePostPage from './pages/CreatePostPage';
@@ -53,9 +51,6 @@ function App() {
             {/* 公司列表 (複數) */}
             <Route path="/companies" element={<CompanyListPage />} />
             
-            {/* 舊的文章詳情路由 (保留以防有舊連結) */}
-            <Route path="/posts/:id" element={<PostPage />} />
-
             {/* 文章詳細頁：用 prop 明確指定類型，不再依賴 pathname 判斷 */}
             <Route path="/interviews/:id" element={<PostDetailPage type="INTERVIEW" />} />
             <Route path="/work-shares/:id" element={<PostDetailPage type="WORK" />} />
