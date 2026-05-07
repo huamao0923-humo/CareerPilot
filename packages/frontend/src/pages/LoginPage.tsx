@@ -4,6 +4,7 @@ import { useNavigate, Link, useLocation } from 'react-router-dom';
 import api from '../api';
 import { FiMail, FiLock, FiArrowRight } from 'react-icons/fi';
 import { getApiErrorMessage } from '../lib/apiError';
+import { T } from '../constants/strings';
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -46,7 +47,7 @@ export default function LoginPage() {
       navigate(fromPath ?? '/', { replace: true });
 
     } catch (err) {
-      setError(getApiErrorMessage(err, '登入失敗，請檢查帳號密碼'));
+      setError(getApiErrorMessage(err, T.auth.login.defaultError));
     } finally {
       setLoading(false);
     }
@@ -73,10 +74,10 @@ export default function LoginPage() {
         <div className="text-center mb-8 mt-2">
           {/* 文字顏色改為深色 */}
           <h2 className="text-3xl font-black text-gray-800 mb-2 tracking-tight">
-            歡迎回來 👋
+            {T.auth.login.title} <span aria-hidden="true">👋</span>
           </h2>
           <p className="text-gray-500 text-sm font-medium">
-            登入以查看全台最真實的職場情報
+            {T.auth.login.subtitle}
           </p>
         </div>
 
@@ -110,9 +111,8 @@ export default function LoginPage() {
           <div>
             <div className="flex justify-between items-center mb-1">
               <label htmlFor="password" className={labelClass.replace('mb-1.5', '')}>密碼</label>
-              {/* 忘記密碼連結改為紫色 */}
               <Link to="/forgot-password" className="text-xs text-indigo-600 hover:text-indigo-700 transition-colors font-bold hover:underline">
-                忘記密碼？
+                {T.auth.login.forgotPassword}
               </Link>
             </div>
             <div className={inputWrapperClass}>
@@ -141,21 +141,20 @@ export default function LoginPage() {
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                 </svg>
-                登入中...
+                {T.auth.login.submitting}
               </span>
             ) : (
               <>
-                立即登入 <FiArrowRight className="group-hover:translate-x-1 transition-transform" />
+                {T.auth.login.submit} <FiArrowRight className="group-hover:translate-x-1 transition-transform" />
               </>
             )}
           </button>
         </form>
 
         <div className="mt-8 text-center text-sm text-gray-500">
-          還沒有帳號嗎？{' '}
-          {/* 註冊連結樣式微調 */}
+          {T.auth.login.noAccount}{' '}
           <Link to="/register" className="text-indigo-600 font-bold hover:text-indigo-800 transition-colors hover:underline">
-            免費註冊
+            {T.auth.login.registerCta}
           </Link>
         </div>
       </div>

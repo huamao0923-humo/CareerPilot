@@ -4,6 +4,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import api from '../api';
 import { useToast } from '../components/ui/Toast';
 import { getApiErrorMessage } from '../lib/apiError';
+import { T } from '../constants/strings';
 
 interface Props {
   type?: 'INTERVIEW' | 'WORK';
@@ -32,7 +33,7 @@ export default function PostDetailPage({ type }: Props) {
 
   // 優先使用 prop；fallback 看 API 回傳的 post.type
   const isInterview = type ? type === 'INTERVIEW' : post?.type === 'INTERVIEW';
-  const typeLabel = isInterview ? '面試心得' : '職場現況';
+  const typeLabel = isInterview ? T.postDetail.interviewLabel : T.postDetail.workLabel;
   const typeColor = isInterview ? 'text-indigo-600 bg-indigo-50' : 'text-emerald-600 bg-emerald-50';
 
   useEffect(() => {
@@ -43,7 +44,7 @@ export default function PostDetailPage({ type }: Props) {
         const res = await api.get(endpoint);
         setPost(res.data);
       } catch (err) {
-        toast.error(getApiErrorMessage(err, '找不到該文章或發生錯誤'));
+        toast.error(getApiErrorMessage(err, T.postDetail.notFound));
         navigate('/latest-news', { replace: true });
       } finally {
         setLoading(false);

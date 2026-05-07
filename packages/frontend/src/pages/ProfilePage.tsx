@@ -4,6 +4,7 @@ import api from '../api';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '../components/ui/Toast';
 import { getApiErrorMessage } from '../lib/apiError';
+import { T } from '../constants/strings';
 
 // 定義文章列表的類型
 interface PostItemType {
@@ -83,9 +84,9 @@ export default function ProfilePage() {
       
       updateUser(res.data);
       setIsEditing(false);
-      toast.success('個人資料更新成功！');
+      toast.success(T.profile.updateSuccess);
     } catch (err) {
-      toast.error(getApiErrorMessage(err, '更新失敗，請稍後再試'));
+      toast.error(getApiErrorMessage(err, T.profile.updateFailed));
     } finally {
       setLoading(false);
     }

@@ -4,6 +4,7 @@ import api from '../api';
 import { FiBriefcase, FiClock, FiLock, FiMail, FiUser } from 'react-icons/fi';
 import { useToast } from '../components/ui/Toast';
 import { getApiErrorMessage } from '../lib/apiError';
+import { T } from '../constants/strings';
 
 export default function RegisterPage() {
   const navigate = useNavigate();
@@ -39,11 +40,11 @@ export default function RegisterPage() {
       });
 
       if (res.status === 201 || res.status === 200) {
-        toast.success('註冊成功！請使用剛註冊的帳號登入。');
+        toast.success(T.auth.register.successToast);
         navigate('/login');
       }
     } catch (err) {
-      setError(getApiErrorMessage(err, '註冊失敗，請檢查網路連線或稍後再試'));
+      setError(getApiErrorMessage(err, T.auth.register.defaultError));
     } finally {
       setLoading(false);
     }
@@ -63,7 +64,7 @@ export default function RegisterPage() {
         <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-indigo-500 to-purple-500"></div>
 
         <h2 className="text-3xl font-black text-center text-gray-800 mb-8 tracking-tight">
-          建立新帳號
+          {T.auth.register.title}
         </h2>
 
         {/* 錯誤訊息顯示區 */}
@@ -239,21 +240,21 @@ export default function RegisterPage() {
                     d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                   ></path>
                 </svg>
-                註冊中...
+                {T.auth.register.submitting}
               </span>
             ) : (
-              '註冊'
+              T.auth.register.submit
             )}
           </button>
         </form>
 
         <div className="mt-6 text-center text-sm text-gray-500">
-          已經有帳號了？{' '}
+          {T.auth.register.hasAccount}{' '}
           <Link
             to="/login"
             className="text-indigo-600 font-bold hover:underline"
           >
-            前往登入
+            {T.auth.register.loginCta}
           </Link>
         </div>
       </div>

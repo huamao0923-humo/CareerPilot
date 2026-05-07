@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import CompanySearch from '../components/CompanySearch';
+import { T } from '../constants/strings';
 
 // 定義精選主題資料
 const COLLECTIONS = [
@@ -39,14 +40,18 @@ export default function HomePage() {
 
         <div className="max-w-4xl mx-auto px-4 text-center relative z-10">
           <span className="inline-block py-1 px-3 rounded-full bg-white text-indigo-600 text-xs font-black tracking-widest mb-6 border border-indigo-100 shadow-sm">
-            TAIWAN CAREER GUIDE
+            {T.home.hero.tagline}
           </span>
           <h1 className="text-4xl md:text-6xl font-black text-gray-900 mb-6 tracking-tight leading-tight">
-            你的職涯，<br className="md:hidden" />由真實數據導航
+            {T.home.hero.headline.split('，').map((part, i, arr) => (
+              <span key={i}>
+                {part}{i < arr.length - 1 && '，'}
+                {i === 0 && <br className="md:hidden" />}
+              </span>
+            ))}
           </h1>
-          <p className="text-lg text-gray-600 mb-10 max-w-2xl mx-auto leading-relaxed font-medium">
-            告別資訊不對稱。這裡有最真實的薪資結構、面試考題與職場評價。<br/>
-            加入我們，一起點亮台灣職場的每一個角落。
+          <p className="text-lg text-gray-600 mb-10 max-w-2xl mx-auto leading-relaxed font-medium whitespace-pre-line">
+            {T.home.hero.subtitle}
           </p>
           
           {/* 搜尋框 */}
@@ -62,38 +67,38 @@ export default function HomePage() {
           
           {/* 1. 求職新手 */}
           <div className="group bg-white p-8 rounded-[32px] shadow-xl shadow-indigo-100/50 border border-white hover:border-indigo-200 hover:-translate-y-2 transition-all duration-300 flex flex-col items-start">
-            <div className="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center text-3xl mb-6 group-hover:scale-110 transition-transform shadow-inner">🔰</div>
-            <h3 className="text-xl font-black text-gray-800 mb-2">我是求職新手</h3>
+            <div className="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center text-3xl mb-6 group-hover:scale-110 transition-transform shadow-inner" aria-hidden="true">🔰</div>
+            <h3 className="text-xl font-black text-gray-800 mb-2">{T.home.persona.newcomer.title}</h3>
             <p className="text-gray-500 text-sm leading-relaxed mb-6 flex-grow">
-              剛踏入職場或準備面試？這裡有前輩留下的考古題與流程分享，讓你不再手足無措。
+              {T.home.persona.newcomer.desc}
             </p>
             <button onClick={() => navigate('/latest-news')} className="text-blue-600 font-black text-sm flex items-center gap-1 group-hover:gap-2 transition-all bg-blue-50 px-4 py-2 rounded-full group-hover:bg-blue-600 group-hover:text-white">
-              查看最新情報 <span>→</span>
+              {T.home.persona.newcomer.cta} <span aria-hidden="true">→</span>
             </button>
           </div>
 
           {/* 2. 轉職加薪 */}
           <div className="group bg-white p-8 rounded-[32px] shadow-xl shadow-indigo-100/50 border border-white hover:border-indigo-200 hover:-translate-y-2 transition-all duration-300 flex flex-col items-start relative overflow-hidden ring-4 ring-transparent hover:ring-indigo-50">
             <div className="absolute top-4 right-4 bg-red-50 text-red-600 text-[10px] font-black px-2 py-1 rounded-lg">HOT</div>
-            <div className="w-14 h-14 bg-emerald-50 rounded-2xl flex items-center justify-center text-3xl mb-6 group-hover:scale-110 transition-transform shadow-inner">🚀</div>
-            <h3 className="text-xl font-black text-gray-800 mb-2">我想轉職加薪</h3>
+            <div className="w-14 h-14 bg-emerald-50 rounded-2xl flex items-center justify-center text-3xl mb-6 group-hover:scale-110 transition-transform shadow-inner" aria-hidden="true">🚀</div>
+            <h3 className="text-xl font-black text-gray-800 mb-2">{T.home.persona.switcher.title}</h3>
             <p className="text-gray-500 text-sm leading-relaxed mb-6 flex-grow">
-              不確定薪資行情？透過大數據透視產業水平，找到真正願意給高薪的伯樂。
+              {T.home.persona.switcher.desc}
             </p>
             <button onClick={() => navigate('/salary-rank')} className="text-emerald-600 font-black text-sm flex items-center gap-1 group-hover:gap-2 transition-all bg-emerald-50 px-4 py-2 rounded-full group-hover:bg-emerald-600 group-hover:text-white">
-              探索薪資數據 <span>→</span>
+              {T.home.persona.switcher.cta} <span aria-hidden="true">→</span>
             </button>
           </div>
 
           {/* 3. 資深職人 */}
           <div className="group bg-white p-8 rounded-[32px] shadow-xl shadow-indigo-100/50 border border-white hover:border-indigo-200 hover:-translate-y-2 transition-all duration-300 flex flex-col items-start">
-            <div className="w-14 h-14 bg-indigo-50 rounded-2xl flex items-center justify-center text-3xl mb-6 group-hover:scale-110 transition-transform shadow-inner">🛡️</div>
-            <h3 className="text-xl font-black text-gray-800 mb-2">我是資深職人</h3>
+            <div className="w-14 h-14 bg-indigo-50 rounded-2xl flex items-center justify-center text-3xl mb-6 group-hover:scale-110 transition-transform shadow-inner" aria-hidden="true">🛡️</div>
+            <h3 className="text-xl font-black text-gray-800 mb-2">{T.home.persona.veteran.title}</h3>
             <p className="text-gray-500 text-sm leading-relaxed mb-6 flex-grow">
-              職場打滾多年，看盡百態？你的經驗價值連城。匿名分享，幫助後輩避雷。
+              {T.home.persona.veteran.desc}
             </p>
             <button onClick={() => navigate('/create-post')} className="text-indigo-600 font-black text-sm flex items-center gap-1 group-hover:gap-2 transition-all bg-indigo-50 px-4 py-2 rounded-full group-hover:bg-indigo-600 group-hover:text-white">
-              發布職場情報 <span>→</span>
+              {T.home.persona.veteran.cta} <span aria-hidden="true">→</span>
             </button>
           </div>
 
@@ -103,8 +108,8 @@ export default function HomePage() {
       {/* --- 🌟 3. 主題策展 --- */}
       <div className="max-w-6xl mx-auto px-4 py-24">
         <div className="text-center mb-12">
-          <h2 className="text-2xl font-black text-gray-800 mb-2">精選職場主題</h2>
-          <p className="text-gray-500 text-sm">不知道從何看起？試試這些熱門分類</p>
+          <h2 className="text-2xl font-black text-gray-800 mb-2">{T.home.collections.title}</h2>
+          <p className="text-gray-500 text-sm">{T.home.collections.subtitle}</p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {COLLECTIONS.map((item) => (
@@ -125,7 +130,7 @@ export default function HomePage() {
       {/* --- 🌟 4. 熱門關鍵字 --- */}
       <div className="bg-white py-16 border-t border-gray-100">
         <div className="max-w-4xl mx-auto px-4 text-center">
-          <h2 className="text-xl font-black text-gray-800 mb-8 flex items-center justify-center gap-2"><span>🔥</span> 大家都在搜</h2>
+          <h2 className="text-xl font-black text-gray-800 mb-8 flex items-center justify-center gap-2"><span aria-hidden="true">🔥</span> {T.home.hotTags}</h2>
           <div className="flex flex-wrap justify-center gap-3">
             {HOT_TAGS.map((tag) => (
               <button key={tag} onClick={() => handleTagClick(tag)} className="px-5 py-2.5 bg-gray-50 text-gray-600 rounded-full text-sm font-bold border border-gray-100 hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-200 transition-all active:scale-95">
@@ -142,11 +147,11 @@ export default function HomePage() {
           <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full blur-3xl -mr-16 -mt-16"></div>
           <div className="absolute bottom-0 left-0 w-64 h-64 bg-white/5 rounded-full blur-3xl -ml-16 -mb-16"></div>
           <div className="relative z-10">
-            <h2 className="text-3xl md:text-4xl font-black text-white mb-6">你的經驗，能改變某個人的職涯</h2>
-            <p className="text-gray-400 mb-10 max-w-2xl mx-auto text-lg">現在就加入全台最大的職人社群，累積貢獻值，解鎖更多進階數據。</p>
+            <h2 className="text-3xl md:text-4xl font-black text-white mb-6">{T.home.bottomCta.title}</h2>
+            <p className="text-gray-400 mb-10 max-w-2xl mx-auto text-lg">{T.home.bottomCta.desc}</p>
             <div className="flex flex-col sm:flex-row justify-center gap-4">
-              <button onClick={() => navigate('/create-post')} className="px-8 py-4 bg-white text-gray-900 rounded-2xl font-black hover:bg-gray-100 transition-all shadow-lg active:scale-95">立即分享心得</button>
-              <button onClick={() => navigate('/register')} className="px-8 py-4 bg-transparent border-2 border-gray-600 text-white rounded-2xl font-black hover:bg-gray-800 hover:border-gray-500 transition-all active:scale-95">免費註冊會員</button>
+              <button onClick={() => navigate('/create-post')} className="px-8 py-4 bg-white text-gray-900 rounded-2xl font-black hover:bg-gray-100 transition-all shadow-lg active:scale-95">{T.home.bottomCta.shareBtn}</button>
+              <button onClick={() => navigate('/register')} className="px-8 py-4 bg-transparent border-2 border-gray-600 text-white rounded-2xl font-black hover:bg-gray-800 hover:border-gray-500 transition-all active:scale-95">{T.home.bottomCta.registerBtn}</button>
             </div>
           </div>
         </div>

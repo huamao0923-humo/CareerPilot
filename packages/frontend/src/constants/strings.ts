@@ -78,6 +78,42 @@ export const T = {
     success: '解鎖成功！',
     failed: '解鎖失敗，可能是餘額不足',
   },
+  home: {
+    hero: {
+      tagline: 'TAIWAN CAREER GUIDE',
+      headline: '你的職涯，由真實數據導航',
+      subtitle:
+        '告別資訊不對稱。這裡有最真實的薪資結構、面試考題與職場評價。\n加入我們，一起點亮台灣職場的每一個角落。',
+    },
+    persona: {
+      newcomer: {
+        title: '我是求職新手',
+        desc: '剛踏入職場或準備面試？這裡有前輩留下的考古題與流程分享，讓你不再手足無措。',
+        cta: '查看最新情報',
+      },
+      switcher: {
+        title: '我想轉職加薪',
+        desc: '不確定薪資行情？透過大數據透視產業水平，找到真正願意給高薪的伯樂。',
+        cta: '探索薪資數據',
+      },
+      veteran: {
+        title: '我是資深職人',
+        desc: '職場打滾多年，看盡百態？你的經驗價值連城。匿名分享，幫助後輩避雷。',
+        cta: '發布職場情報',
+      },
+    },
+    collections: {
+      title: '精選職場主題',
+      subtitle: '不知道從何看起？試試這些熱門分類',
+    },
+    hotTags: '大家都在搜',
+    bottomCta: {
+      title: '你的經驗，能改變某個人的職涯',
+      desc: '現在就加入全台最大的職人社群，累積貢獻值，解鎖更多進階數據。',
+      shareBtn: '立即分享心得',
+      registerBtn: '免費註冊會員',
+    },
+  },
   companyList: {
     heroTagline: 'DISCOVER & CONNECT',
     heroTitle: '探索全台幸福企業',
