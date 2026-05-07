@@ -68,7 +68,7 @@ export default function HomePage() {
           {/* 1. 求職新手 */}
           <div className="group bg-white p-8 rounded-[32px] shadow-xl shadow-indigo-100/50 border border-white hover:border-indigo-200 hover:-translate-y-2 transition-all duration-300 flex flex-col items-start">
             <div className="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center text-3xl mb-6 group-hover:scale-110 transition-transform shadow-inner" aria-hidden="true">🔰</div>
-            <h3 className="text-xl font-black text-gray-800 mb-2">{T.home.persona.newcomer.title}</h3>
+            <h2 className="text-xl font-black text-gray-800 mb-2">{T.home.persona.newcomer.title}</h2>
             <p className="text-gray-500 text-sm leading-relaxed mb-6 flex-grow">
               {T.home.persona.newcomer.desc}
             </p>
@@ -79,13 +79,13 @@ export default function HomePage() {
 
           {/* 2. 轉職加薪 */}
           <div className="group bg-white p-8 rounded-[32px] shadow-xl shadow-indigo-100/50 border border-white hover:border-indigo-200 hover:-translate-y-2 transition-all duration-300 flex flex-col items-start relative overflow-hidden ring-4 ring-transparent hover:ring-indigo-50">
-            <div className="absolute top-4 right-4 bg-red-50 text-red-600 text-[10px] font-black px-2 py-1 rounded-lg">HOT</div>
+            <div className="absolute top-4 right-4 bg-red-50 text-red-700 text-[10px] font-black px-2 py-1 rounded-lg">HOT</div>
             <div className="w-14 h-14 bg-emerald-50 rounded-2xl flex items-center justify-center text-3xl mb-6 group-hover:scale-110 transition-transform shadow-inner" aria-hidden="true">🚀</div>
-            <h3 className="text-xl font-black text-gray-800 mb-2">{T.home.persona.switcher.title}</h3>
+            <h2 className="text-xl font-black text-gray-800 mb-2">{T.home.persona.switcher.title}</h2>
             <p className="text-gray-500 text-sm leading-relaxed mb-6 flex-grow">
               {T.home.persona.switcher.desc}
             </p>
-            <button onClick={() => navigate('/salary-rank')} className="text-emerald-600 font-black text-sm flex items-center gap-1 group-hover:gap-2 transition-all bg-emerald-50 px-4 py-2 rounded-full group-hover:bg-emerald-600 group-hover:text-white">
+            <button onClick={() => navigate('/salary-rank')} className="text-emerald-700 font-black text-sm flex items-center gap-1 group-hover:gap-2 transition-all bg-emerald-50 px-4 py-2 rounded-full group-hover:bg-emerald-600 group-hover:text-white">
               {T.home.persona.switcher.cta} <span aria-hidden="true">→</span>
             </button>
           </div>
@@ -93,7 +93,7 @@ export default function HomePage() {
           {/* 3. 資深職人 */}
           <div className="group bg-white p-8 rounded-[32px] shadow-xl shadow-indigo-100/50 border border-white hover:border-indigo-200 hover:-translate-y-2 transition-all duration-300 flex flex-col items-start">
             <div className="w-14 h-14 bg-indigo-50 rounded-2xl flex items-center justify-center text-3xl mb-6 group-hover:scale-110 transition-transform shadow-inner" aria-hidden="true">🛡️</div>
-            <h3 className="text-xl font-black text-gray-800 mb-2">{T.home.persona.veteran.title}</h3>
+            <h2 className="text-xl font-black text-gray-800 mb-2">{T.home.persona.veteran.title}</h2>
             <p className="text-gray-500 text-sm leading-relaxed mb-6 flex-grow">
               {T.home.persona.veteran.desc}
             </p>
@@ -121,7 +121,7 @@ export default function HomePage() {
             >
               <div className="text-4xl mb-4 group-hover:scale-110 transition-transform origin-left" aria-hidden="true">{item.icon}</div>
               <h3 className="font-bold text-gray-800 text-lg mb-1">{item.title}</h3>
-              <p className="text-gray-400 text-xs leading-relaxed">{item.desc}</p>
+              <p className="text-gray-600 text-xs leading-relaxed">{item.desc}</p>
             </button>
           ))}
         </div>
