@@ -57,7 +57,7 @@ export default function HomePage() {
       </div>
 
       {/* --- 🌟 2. Persona 引導 (核心分流) --- */}
-      <div className="max-w-6xl mx-auto px-4 -mt-24 relative z-30">
+      <div className="max-w-6xl mx-auto px-4 -mt-12 relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           
           {/* 1. 求職新手 */}
@@ -80,7 +80,7 @@ export default function HomePage() {
             <p className="text-gray-500 text-sm leading-relaxed mb-6 flex-grow">
               不確定薪資行情？透過大數據透視產業水平，找到真正願意給高薪的伯樂。
             </p>
-            <button onClick={() => navigate('/data-insights')} className="text-emerald-600 font-black text-sm flex items-center gap-1 group-hover:gap-2 transition-all bg-emerald-50 px-4 py-2 rounded-full group-hover:bg-emerald-600 group-hover:text-white">
+            <button onClick={() => navigate('/salary-rank')} className="text-emerald-600 font-black text-sm flex items-center gap-1 group-hover:gap-2 transition-all bg-emerald-50 px-4 py-2 rounded-full group-hover:bg-emerald-600 group-hover:text-white">
               探索薪資數據 <span>→</span>
             </button>
           </div>
@@ -108,11 +108,16 @@ export default function HomePage() {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {COLLECTIONS.map((item) => (
-            <div key={item.id} onClick={() => navigate(item.link)} className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm hover:shadow-lg cursor-pointer transition-all hover:border-indigo-100 group">
-              <div className="text-4xl mb-4 group-hover:scale-110 transition-transform origin-left">{item.icon}</div>
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => navigate(item.link)}
+              className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm hover:shadow-lg cursor-pointer transition-all hover:border-indigo-100 group text-left"
+            >
+              <div className="text-4xl mb-4 group-hover:scale-110 transition-transform origin-left" aria-hidden="true">{item.icon}</div>
               <h3 className="font-bold text-gray-800 text-lg mb-1">{item.title}</h3>
               <p className="text-gray-400 text-xs leading-relaxed">{item.desc}</p>
-            </div>
+            </button>
           ))}
         </div>
       </div>

@@ -1,32 +1,41 @@
 // Path: src/pages/CompanyListPage.tsx
-// Force Update: 2025-12-28 - Trigger Vercel Deploy
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
-import { api } from '../api'; 
+import { api } from '../api';
 import CompanySearch from '../components/CompanySearch';
+import { INDUSTRIES, FEATURED_INDUSTRIES, INDUSTRY_BY_VALUE } from '../constants/industries';
 
-// 🔥 1. 定義對照表：標籤(顯示用) vs 值(搜尋用 - 對應政府資料庫)
-const INDUSTRY_OPTIONS = [
-  { label: "半導體業（含設計、代工、封測）", value: "半導體業" },
-  { label: "電腦及週邊設備業（含伺服器、筆電）", value: "電腦及週邊設備業" },
-  { label: "電子零組件業（含 PCB、被動元件）", value: "電子零組件業" },
-  { label: "光電業（面板、LED、太陽能）", value: "光電業" },
-  { label: "資訊服務業（軟體、系統整合）", value: "資訊服務業" }, // 包含軟體服務
-  { label: "金融保險業（銀行、證券、保險）", value: "金融保險" },
-  { label: "貿易百貨（量販、超商、百貨）", value: "貿易百貨" },
-  { label: "航運業（海運、航空、物流）", value: "航運業" },
-  { label: "觀光餐旅（連鎖餐飲、飯店）", value: "觀光餐旅" }, // 包含餐飲
-  { label: "建材營造（土木、建築）", value: "建材營造" },
-  { label: "生技醫療（製藥、醫材）", value: "生技醫療" },
-  { label: "化學工業（石化、塑膠原料）", value: "化學工業" },
-  { label: "電機機械（工具機、自動化）", value: "電機機械" },
-  { label: "電器電纜（重電、電纜）", value: "電器電纜" },
-  { label: "鋼鐵工業", value: "鋼鐵工業" },
-  { label: "食品工業", value: "食品工業" },
-  { label: "數位雲端（電商、雲端服務）", value: "數位雲端" },
-  { label: "通信網路業", value: "通信網路業" },
-  { label: "其他產業", value: "其他" }
-];
+// --- 載入骨架卡 ---
+const CompanyCardSkeleton = () => (
+  <div className="bg-white p-6 rounded-[24px] border border-gray-100 shadow-sm animate-pulse">
+    <div className="flex items-start gap-4 mb-3">
+      <div className="w-14 h-14 bg-gray-200 rounded-2xl shrink-0"></div>
+      <div className="flex-1 space-y-2">
+        <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+        <div className="h-3 bg-gray-100 rounded w-1/2"></div>
+      </div>
+    </div>
+    <div className="h-3 bg-gray-100 rounded w-2/3 mb-4"></div>
+    <div className="pt-4 border-t border-gray-50 grid grid-cols-2 gap-4">
+      <div className="space-y-2">
+        <div className="h-2 bg-gray-100 rounded w-1/2"></div>
+        <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+      </div>
+      <div className="space-y-2">
+        <div className="h-2 bg-gray-100 rounded w-1/2 ml-auto"></div>
+        <div className="h-4 bg-gray-200 rounded w-3/4 ml-auto"></div>
+      </div>
+    </div>
+  </div>
+);
+
+const SkeletonGrid = ({ count = 3 }: { count?: number }) => (
+  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    {Array.from({ length: count }).map((_, i) => (
+      <CompanyCardSkeleton key={i} />
+    ))}
+  </div>
+);
 
 // --- ⭐ 星星評分元件 ---
 const StarRating = ({ rating }: { rating: number }) => {
@@ -106,9 +115,14 @@ export default function CompanyListPage() {
     if (company.id) navigate(`/company/${company.id}`);
   };
 
-  // 處理分類點擊 (更新 URL 參數為 value)
+  // 處理分類點擊 (更新 URL 參數為 value，保留其他 query)
   const handleCategoryClick = (industryValue: string) => {
-    setSearchParams({ industry: industryValue });
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (industryValue) next.set('industry', industryValue);
+      else next.delete('industry');
+      return next;
+    });
     const resultsSection = document.getElementById('company-list-section');
     if (resultsSection) resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
@@ -120,8 +134,6 @@ export default function CompanyListPage() {
       try {
         // 直接傳遞 value，後端會用 LIKE 搜尋
         const queryParam = currentCategoryValue ? `?industry=${encodeURIComponent(currentCategoryValue)}` : '';
-        
-        console.log(`[Frontend] Fetching companies with: ${queryParam}`);
 
         const [hotRes, salaryRes] = await Promise.all([
           api.get(`/companies/rankings/hot${queryParam}`),
@@ -142,29 +154,10 @@ export default function CompanyListPage() {
     fetchCompanies();
   }, [currentCategoryValue]);
 
-  // 🔥 3. 快速分類按鈕 (value 需對應後端資料庫)
-  const categories = [
-    { icon: '💻', name: '半導體', value: "半導體業", bg: 'bg-blue-50 text-blue-600 border-blue-100 hover:border-blue-400' },
-    { icon: '💰', name: '金融業', value: "金融保險", bg: 'bg-green-50 text-green-600 border-green-100 hover:border-green-400' },
-    { icon: '🌐', name: '軟體資訊', value: "資訊服務業", bg: 'bg-indigo-50 text-indigo-600 border-indigo-100 hover:border-indigo-400' },
-    { icon: '🛍️', name: '批發零售', value: "貿易百貨", bg: 'bg-orange-50 text-orange-600 border-orange-100 hover:border-orange-400' },
-    { icon: '💊', name: '生技醫藥', value: "生技醫療", bg: 'bg-red-50 text-red-600 border-red-100 hover:border-red-400' },
-    { icon: '🏗️', name: '營造建築', value: "建材營造", bg: 'bg-amber-50 text-amber-600 border-amber-100 hover:border-amber-400' },
-    { icon: '🛳️', name: '運輸物流', value: "航運業", bg: 'bg-cyan-50 text-cyan-600 border-cyan-100 hover:border-cyan-400' },
-    { icon: '🍔', name: '餐飲服務', value: "觀光餐旅", bg: 'bg-rose-50 text-rose-600 border-rose-100 hover:border-rose-400' },
-  ];
-
   // 取得當前顯示的產業簡稱
   const getDisplayCategoryName = () => {
-      // 嘗試從 categories 找
-      const matchCat = categories.find(c => c.value === currentCategoryValue);
-      if (matchCat) return matchCat.name;
-
-      // 嘗試從 INDUSTRY_OPTIONS 找
-      const matchOpt = INDUSTRY_OPTIONS.find(o => o.value === currentCategoryValue);
-      if (matchOpt) return matchOpt.label.split('（')[0]; // 取括號前的文字
-
-      return currentCategoryValue;
+    const match = INDUSTRY_BY_VALUE[currentCategoryValue];
+    return match?.shortLabel ?? currentCategoryValue;
   };
 
   return (
@@ -211,8 +204,7 @@ export default function CompanyListPage() {
                             onChange={(e) => handleCategoryClick(e.target.value)}
                         >
                             <option value="">-- 全部熱門產業 --</option>
-                            {/* 使用 value 作為 option 的值 */}
-                            {INDUSTRY_OPTIONS.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
+                            {INDUSTRIES.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
                         </select>
                         <div className="absolute right-4 top-1/2 -translate-y-1/2 text-orange-400 pointer-events-none">
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -230,17 +222,20 @@ export default function CompanyListPage() {
             <span className="w-2 h-8 bg-indigo-600 rounded-full"></span>📂 快速分類
           </h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
-            {categories.map((cat) => (
-              <button 
-                key={cat.name} 
-                // 傳遞正確的 value (如 "半導體業")
-                onClick={() => handleCategoryClick(cat.value)} 
-                className={`p-5 rounded-[20px] border-2 ${cat.bg} transition-all hover:-translate-y-1 hover:shadow-lg flex flex-col items-center justify-center gap-3 text-center active:scale-95`}
-              >
-                <span className="text-4xl">{cat.icon}</span>
-                <span className="font-black text-sm">{cat.name}</span>
-              </button>
-            ))}
+            {FEATURED_INDUSTRIES.map((cat) => {
+              const meta = INDUSTRY_BY_VALUE[cat.value];
+              return (
+                <button
+                  key={cat.value}
+                  type="button"
+                  onClick={() => handleCategoryClick(cat.value)}
+                  className={`p-5 rounded-[20px] border-2 ${cat.bg} transition-all hover:-translate-y-1 hover:shadow-lg flex flex-col items-center justify-center gap-3 text-center active:scale-95`}
+                >
+                  <span className="text-4xl" aria-hidden="true">{cat.icon}</span>
+                  <span className="font-black text-sm">{meta?.shortLabel ?? cat.value}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -253,9 +248,7 @@ export default function CompanyListPage() {
                 🏆 {currentCategoryValue ? `🔍 ${getDisplayCategoryName()} - 熱門排行` : '熱門公司排行'}
             </h2>
             {loading ? (
-                <div className="flex justify-center py-20 bg-white rounded-3xl border border-dashed border-gray-200">
-                    <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-indigo-600"></div>
-                </div>
+                <SkeletonGrid count={6} />
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {hotCompanies.map((c) => <CompanyCard key={c.id} company={c} />)}
@@ -269,7 +262,7 @@ export default function CompanyListPage() {
                   💰 {currentCategoryValue ? `🔍 ${getDisplayCategoryName()} - 高薪排行` : '高薪資企業排行'}
               </h2>
               {loading ? (
-                <div className="h-40 bg-gray-50 rounded-3xl animate-pulse"></div>
+                <SkeletonGrid count={6} />
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {salaryCompanies.map((c) => <CompanyCard key={c.id} company={c} />)}
@@ -278,14 +271,25 @@ export default function CompanyListPage() {
           </section>
 
           {!loading && hotCompanies.length === 0 && (
-             <div className="py-20 text-center bg-white rounded-2xl border border-dashed border-gray-200">
-                <p className="text-gray-400 text-lg">😅 此分類暫無公司資料</p>
-                <button 
-                   onClick={() => setSearchParams({})} 
-                   className="mt-4 text-indigo-600 font-bold hover:underline"
-                >
-                   清除篩選條件
-                </button>
+             <div className="py-16 text-center bg-white rounded-2xl border border-dashed border-gray-200 px-6">
+                <p className="text-gray-500 text-lg mb-2">😅 此分類暫無公司資料</p>
+                <p className="text-gray-400 text-sm mb-6">幫我們補上第一筆，將獲得 50 T幣（20 + 30 開拓獎勵）</p>
+                <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/create-post${currentCategoryValue ? `?industry=${encodeURIComponent(currentCategoryValue)}` : ''}`)}
+                    className="inline-flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-3 rounded-full shadow-md transition"
+                  >
+                    🚀 成為第一位分享者
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSearchParams({})}
+                    className="text-indigo-600 font-bold hover:underline px-6 py-3"
+                  >
+                    清除篩選條件
+                  </button>
+                </div>
              </div>
           )}
         </div>

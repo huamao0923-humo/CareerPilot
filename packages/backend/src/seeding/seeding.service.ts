@@ -92,7 +92,9 @@ export class SeedingService {
     
     let user = await this.usersRepository.findOne({ where: { id: 1 } });
     if (!user) {
-        user = this.usersRepository.create({ email: 'seed_work@example.com', nickname: '職人1號', password: 'password' });
+        const bcrypt = await import('bcrypt');
+        const hashed = await bcrypt.hash('password', 12);
+        user = this.usersRepository.create({ email: 'seed_work@example.com', nickname: '職人1號', password: hashed });
         await this.usersRepository.save(user);
     }
 

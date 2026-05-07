@@ -4,53 +4,16 @@ import { useNavigate } from 'react-router-dom';
 import api from '../api';
 import { useAuth } from '../context/AuthContext';
 import CompanySearch from '../components/CompanySearch';
-
-const INDUSTRY_OPTIONS = [
-  "傳統產業 ( 水泥、塑膠、紡織、鋼鐵 )",
-  "食品製造業 ( 加工食品、飲料、飼料 )",
-  "化學材料製造業 ( 石化工業、塑膠原料 )",
-  "機械設備製造業 ( 工具機、自動化設備 )",
-  "電力設備製造業 ( 重電、電線電纜 )",
-  "基本金屬製造業 ( 鋼鐵、鋁材 )",
-  "營造工程業 ( 含土木、建築與室內裝修 )",
-  "運輸及倉儲業 ( 含海運、航空、陸運物流 )",
-  "觀光餐旅 ( 連鎖餐飲、飯店餐飲 )",
-  "金融業 ( 含銀行、證券、保險 )",
-  "批發及零售業 ( 含量販、超商、百貨 )",
-  "生技醫藥業 ( 製藥、醫療器材、新藥研發 )",
-  "半導體業 ( 含設計、代工、封測 )",
-  "電腦、電子產品及光學製品業 ( 含伺服器、筆電、相機鏡頭 )",
-  "光電業 ( 面板、LED、太陽能 )",
-  "電子零組件製造業 ( 含 PCB 、被動元件等 )",
-  "資訊服務業 ( 軟體開發、系統整合、資安 )",
-  "文化創意業 ( 文創、遊戲、展演 )",
-  "農業科技業 ( 農藥、肥料、育種 )",
-  "其他產業 ( 非營利組織、教育機構、複合式產業 )"
-];
-
-const AlertModal = ({ isOpen, title, message, onClose, type = 'error' }: any) => {
-  if (!isOpen) return null;
-  return (
-    <div className="fixed inset-0 z-[999] flex items-center justify-center px-4">
-      <div className="absolute inset-0 bg-gray-900/40 backdrop-blur-sm transition-opacity" onClick={onClose}></div>
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden relative z-10">
-        <div className={`p-4 flex items-center justify-center ${type === 'success' ? 'bg-green-100' : 'bg-red-50'}`}>
-           <span className="text-4xl">{type === 'success' ? '🎉' : '⚠️'}</span>
-        </div>
-        <div className="p-6 text-center">
-          <h3 className={`text-xl font-black mb-2 ${type === 'success' ? 'text-green-800' : 'text-red-600'}`}>{title}</h3>
-          <p className="text-gray-600 mb-6 leading-relaxed whitespace-pre-line text-sm">{message}</p>
-          <button onClick={onClose} className={`w-full py-3 rounded-xl font-bold text-white shadow-md ${type === 'success' ? 'bg-green-600' : 'bg-red-600'}`}>知道了</button>
-        </div>
-      </div>
-    </div>
-  );
-};
+import Modal from '../components/ui/Modal';
+import CharCounter from '../components/CreatePost/CharCounter';
+import { CITIES } from '../constants/cities';
+import { INDUSTRIES } from '../constants/industries';
+import { getApiErrorMessage } from '../lib/apiError';
 
 export default function CreatePostPage() {
   const navigate = useNavigate();
-  const { isAuthenticated, user, setUser } = useAuth() as any; 
-  const cities = ['台北市', '新北市', '基隆市', '桃園市', '新竹市', '新竹縣', '苗栗縣', '台中市', '彰化縣', '南投縣', '雲林縣', '嘉義市', '嘉義縣', '台南市', '高雄市', '屏東縣', '宜蘭縣', '花蓮縣', '台東縣', '澎師縣', '金門縣', '連江縣', '海外'];
+  const { isAuthenticated, updateUser } = useAuth();
+  const cities = CITIES;
   const salaryUnits = [{ value: 'MONTHLY', label: '月薪' }, { value: 'ANNUAL', label: '年薪' }, { value: 'HOUR', label: '時薪' }];
   const bonusUnits = [{ value: 'MONTH_COUNT', label: '個月' }, { value: 'TWD_AMOUNT', label: '元' }];
   const departmentSizes = ['1~10人', '11~30人', '31~100人', '100~300人', '300人以上'];
@@ -181,20 +144,10 @@ export default function CreatePostPage() {
         salaryConfig 
       };
 
-      const token = localStorage.getItem('accessToken');
-      const response = await api.post(activeTab === 'INTERVIEW' ? '/interviews' : '/work-shares', payload, { headers: { Authorization: `Bearer ${token}` } });
+      const response = await api.post(activeTab === 'INTERVIEW' ? '/interviews' : '/work-shares', payload);
       
       if (response.data && response.data.currentCoins !== undefined) {
-          const newBalance = response.data.currentCoins;
-          if (setUser && user) {
-              setUser({ ...user, t_coins: newBalance });
-          }
-          const storedUser = localStorage.getItem('user');
-          if (storedUser) {
-              const parsedUser = JSON.parse(storedUser);
-              parsedUser.t_coins = newBalance;
-              localStorage.setItem('user', JSON.stringify(parsedUser));
-          }
+          updateUser({ t_coins: response.data.currentCoins });
       }
       
       setModalConfig({ 
@@ -205,10 +158,8 @@ export default function CreatePostPage() {
           newPostId: response.data.id
       });
 
-    } catch (error: any) {
-      const errMsg = error.response?.data?.message;
-      const displayMsg = Array.isArray(errMsg) ? errMsg.join('\n') : (errMsg || '發布失敗，請稍後再試。');
-      setModalConfig({ isOpen: true, title: '發布失敗', message: displayMsg, type: 'error', newPostId: null });
+    } catch (error) {
+      setModalConfig({ isOpen: true, title: '發布失敗', message: getApiErrorMessage(error, '發布失敗，請稍後再試。'), type: 'error', newPostId: null });
     } finally { setIsSubmitting(false); }
   };
 
@@ -236,12 +187,12 @@ export default function CreatePostPage() {
 
   return (
     <div className="max-w-3xl mx-auto p-6 bg-gray-50 min-h-screen">
-      <AlertModal 
-        isOpen={modalConfig.isOpen} 
-        title={modalConfig.title} 
-        message={modalConfig.message} 
-        type={modalConfig.type} 
-        onClose={closeModal} 
+      <Modal
+        open={modalConfig.isOpen}
+        title={modalConfig.title}
+        message={modalConfig.message}
+        variant={modalConfig.type === 'success' ? 'success' : 'error'}
+        onClose={closeModal}
       />
       
       <div className="bg-white rounded-2xl shadow-xl p-8">
@@ -301,7 +252,7 @@ export default function CreatePostPage() {
                     required
                 >
                     <option value="">-- 請選取該公司所屬行業 (必填) --</option>
-                    {INDUSTRY_OPTIONS.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+                    {INDUSTRIES.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
                 </select>
                 {isIndustryLocked && <p className="text-[10px] text-gray-400 mt-1">* 此公司產業已鎖定，如需修改請聯繫客服</p>}
               </div>
@@ -422,31 +373,27 @@ export default function CreatePostPage() {
                 </select></div>
             )}
             
-            <div className="relative">
-                <textarea
-                    name={activeTab === 'INTERVIEW' ? "interviewExperience" : "workContent"}
-                    value={activeTab === 'INTERVIEW' ? formData.interviewExperience : formData.workContent}
-                    onChange={handleChange}
-                    placeholder={activeTab === 'INTERVIEW' ? "請分享面試過程與考題 (至少200字)" : "請分享日常工作內容與心得 (至少200字)"}
-                    className="w-full p-4 border rounded-lg h-40 outline-none" required
-                />
-                <div className="absolute bottom-3 right-3 text-[10px] font-bold bg-white/80 px-2 py-1 rounded border">
-                    <span className={(activeTab === 'INTERVIEW' ? formData.interviewExperience.length < 200 : formData.workContent.length < 200) ? "text-red-500" : "text-green-600"}>
-                        {activeTab === 'INTERVIEW' ? formData.interviewExperience.length : formData.workContent.length}
-                    </span> 
-                    <span className="text-gray-400"> / 200 字</span>
-                </div>
+            <div>
+              <textarea
+                name={activeTab === 'INTERVIEW' ? "interviewExperience" : "workContent"}
+                value={activeTab === 'INTERVIEW' ? formData.interviewExperience : formData.workContent}
+                onChange={handleChange}
+                placeholder={activeTab === 'INTERVIEW' ? "請分享面試過程與考題 (至少200字)" : "請分享日常工作內容與心得 (至少200字)"}
+                className="w-full p-4 border rounded-lg h-40 outline-none"
+                required
+              />
+              <CharCounter
+                current={activeTab === 'INTERVIEW' ? formData.interviewExperience.length : formData.workContent.length}
+                min={200}
+              />
             </div>
 
-            <div className="relative">
-                <textarea 
-                    name="advice" value={formData.advice} onChange={handleChange} 
-                    placeholder="給求職者或新人的建議 (至少 150 字)..." className="w-full p-4 border rounded-lg h-32 outline-none" 
-                />
-                <div className="absolute bottom-3 right-3 text-[10px] font-bold bg-white/80 px-2 py-1 rounded border">
-                    <span className={formData.advice.length < 150 ? "text-red-500" : "text-green-600"}>{formData.advice.length}</span> 
-                    <span className="text-gray-400"> / 150 字</span>
-                </div>
+            <div>
+              <textarea
+                name="advice" value={formData.advice} onChange={handleChange}
+                placeholder="給求職者或新人的建議 (至少 150 字)..." className="w-full p-4 border rounded-lg h-32 outline-none"
+              />
+              <CharCounter current={formData.advice.length} min={150} optional />
             </div>
           </div>
 

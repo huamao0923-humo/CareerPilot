@@ -2,7 +2,11 @@
 import { Controller, Post, Body, UnauthorizedException, Get, UseGuards, Request } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { UsersService } from '../users/users.service';
-import { JwtAuthGuard } from './jwt-auth.guard'; 
+import { JwtAuthGuard } from './jwt-auth.guard';
+import { LoginDto } from './dto/login.dto';
+import { SignupDto } from './dto/signup.dto';
+import { ForgotPasswordDto } from './dto/forgot-password.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -11,9 +15,8 @@ export class AuthController {
     private readonly usersService: UsersService,
   ) {}
 
-  // ✨ 登入 API
   @Post('login')
-  async login(@Body() body: any) {
+  async login(@Body() body: LoginDto) {
     const user = await this.authService.validateUser(body.email, body.password);
     if (!user) {
       throw new UnauthorizedException('帳號或密碼錯誤');
@@ -21,28 +24,22 @@ export class AuthController {
     return this.authService.login(user);
   }
 
-  // ✨ 註冊 API
   @Post('signup')
-  async signup(@Body() body: any) {
+  async signup(@Body() body: SignupDto) {
     const newUser = await this.authService.register(body);
     return this.authService.login(newUser);
   }
 
-  // ✨ 忘記密碼：請求重設信件
-  // POST http://localhost:3001/auth/forgot-password
   @Post('forgot-password')
-  async forgotPassword(@Body('email') email: string) {
-    return await this.authService.forgotPassword(email);
+  async forgotPassword(@Body() body: ForgotPasswordDto) {
+    return await this.authService.forgotPassword(body.email);
   }
 
-  // ✨ 重設密碼：提交新密碼
-  // POST http://localhost:3001/auth/reset-password
   @Post('reset-password')
-  async resetPassword(@Body() body: { token: string; newPass: string }) {
+  async resetPassword(@Body() body: ResetPasswordDto) {
     return await this.authService.resetPassword(body.token, body.newPass);
   }
 
-  // 👇 Profile API (給前端 refreshProfile 用)
   @UseGuards(JwtAuthGuard)
   @Get('profile')
   async getProfile(@Request() req) {

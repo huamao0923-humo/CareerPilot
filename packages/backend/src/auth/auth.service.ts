@@ -106,16 +106,17 @@ export class AuthService {
 
   async login(user: any) {
     const payload = { email: user.email, sub: user.id, nickname: user.nickname, role: user.role };
+    const token = this.jwtService.sign(payload);
     const finalUser = {
       id: user.id,
       email: user.email,
       nickname: user.nickname,
       role: user.role,
-      t_coins: user.t_coins ?? user.tCoin ?? 0, 
+      t_coins: user.t_coins ?? user.tCoin ?? 0,
     };
     return {
-      accessToken: this.jwtService.sign(payload),
-      access_token: this.jwtService.sign(payload), 
+      accessToken: token,
+      access_token: token, // 保留 snake_case 以相容舊客戶端
       user: finalUser,
     };
   }

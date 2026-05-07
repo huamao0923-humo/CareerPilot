@@ -1,6 +1,8 @@
 // Path: src/App.tsx
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import { ToastProvider } from './components/ui/Toast';
+import RequireAuth from './components/RequireAuth';
 
 import Navbar from './components/Navbar';
 import HomePage from './pages/HomePage';
@@ -27,6 +29,7 @@ import ResetPasswordPage from './pages/ResetPassword';
 function App() {
   return (
     <AuthProvider>
+      <ToastProvider>
       <BrowserRouter>
         <div className="min-h-screen bg-gray-50">
           <Navbar />
@@ -53,12 +56,12 @@ function App() {
             {/* 舊的文章詳情路由 (保留以防有舊連結) */}
             <Route path="/posts/:id" element={<PostPage />} />
 
-            {/* 🔥 新增：這兩行是關鍵！讓新的文章卡片可以正確跳轉 */}
-            <Route path="/interviews/:id" element={<PostDetailPage />} />
-            <Route path="/work-shares/:id" element={<PostDetailPage />} />
+            {/* 文章詳細頁：用 prop 明確指定類型，不再依賴 pathname 判斷 */}
+            <Route path="/interviews/:id" element={<PostDetailPage type="INTERVIEW" />} />
+            <Route path="/work-shares/:id" element={<PostDetailPage type="WORK" />} />
 
-            {/* 發布文章 */}
-            <Route path="/create-post" element={<CreatePostPage />} />
+            {/* 發布文章（需登入） */}
+            <Route path="/create-post" element={<RequireAuth><CreatePostPage /></RequireAuth>} />
             
             {/* 會員登入與註冊 */}
             <Route path="/login" element={<LoginPage />} />
@@ -68,14 +71,15 @@ function App() {
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/reset-password" element={<ResetPasswordPage />} />
 
-            {/* 會員個人資料 */}
-            <Route path="/profile" element={<ProfilePage />} /> 
+            {/* 會員個人資料（需登入） */}
+            <Route path="/profile" element={<RequireAuth><ProfilePage /></RequireAuth>} />
             
             {/* 萬用路由 */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </div>
       </BrowserRouter>
+      </ToastProvider>
     </AuthProvider>
   );
 }

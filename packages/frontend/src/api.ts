@@ -65,6 +65,22 @@ api.interceptors.request.use(
   }
 );
 
+// 401：清除登入狀態並導向登入頁（不重複導向）
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error?.response?.status === 401 && typeof window !== 'undefined') {
+      const onLoginPage = window.location.pathname.startsWith('/login');
+      if (!onLoginPage) {
+        localStorage.removeItem('accessToken');
+        localStorage.removeItem('user');
+        window.location.assign('/login');
+      }
+    }
+    return Promise.reject(error);
+  },
+);
+
 // ==========================================
 // 4. API 功能函式匯出
 // ==========================================

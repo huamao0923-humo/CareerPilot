@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+    branches: [main, master, develop]
+
+jobs:
+  build:
+    name: Build & Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Lint backend
+        run: npm run lint -w packages/backend
+        continue-on-error: true
+
+      - name: Lint frontend
+        run: npm run lint -w packages/frontend
+        continue-on-error: true
+
+      - name: Build backend
+        env:
+          # CI build 不接 DB / 寄信，只需 JWT_SECRET 通過 fail-fast
+          JWT_SECRET: ci-placeholder-secret-do-not-use-in-production
+        run: npm run build -w packages/backend
+
+      - name: Build frontend
+        run: npm run build -w packages/frontend
+
+      - name: Backend unit tests
+        env:
+          JWT_SECRET: ci-placeholder-secret-do-not-use-in-production
+        run: npm run test -w packages/backend
+        continue-on-error: true

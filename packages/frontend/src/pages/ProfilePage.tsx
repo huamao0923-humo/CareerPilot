@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import api from '../api';
 import { useNavigate } from 'react-router-dom';
+import { useToast } from '../components/ui/Toast';
+import { getApiErrorMessage } from '../lib/apiError';
 
 // 定義文章列表的類型
 interface PostItemType {
@@ -19,6 +21,7 @@ interface PostItemType {
 export default function ProfilePage() {
   const { user, updateUser, isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const toast = useToast();
 
   // --- 狀態管理 ---
   const [formData, setFormData] = useState({
@@ -78,12 +81,11 @@ export default function ProfilePage() {
 
       const res = await api.patch('/users/profile', payload);
       
-      updateUser(res.data); // 強制同步 Context
+      updateUser(res.data);
       setIsEditing(false);
-      alert('✅ 個人資料更新成功！');
+      toast.success('個人資料更新成功！');
     } catch (err) {
-      console.error(err);
-      alert('❌ 更新失敗，請稍後再試');
+      toast.error(getApiErrorMessage(err, '更新失敗，請稍後再試'));
     } finally {
       setLoading(false);
     }

@@ -1,27 +1,36 @@
 // src/users/users.service.ts
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, MoreThan } from 'typeorm';
+import * as bcrypt from 'bcrypt';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { User } from './entities/user.entity';
 
+const BCRYPT_ROUNDS = 12;
+
 @Injectable()
 export class UsersService {
+  private readonly logger = new Logger(UsersService.name);
+
   constructor(
     @InjectRepository(User)
     private usersRepository: Repository<User>,
   ) {}
 
   // 1. 註冊使用者
-  async create(userData: any) { 
+  async create(userData: any) {
     try {
-      const user = this.usersRepository.create(userData);
+      const data = { ...userData };
+      if (data.password) {
+        data.password = await bcrypt.hash(data.password, BCRYPT_ROUNDS);
+      }
+      const user = this.usersRepository.create(data);
       const savedUser = (await this.usersRepository.save(user)) as unknown as User;
-      console.log('✅ 使用者建立成功，ID:', savedUser.id, '初始T幣:', savedUser.t_coins);
+      this.logger.log(`User created (id=${savedUser.id}, t_coins=${savedUser.t_coins})`);
       return savedUser;
     } catch (error) {
-      console.error('❌ 使用者建立失敗 (後端錯誤):', error);
+      this.logger.error(`User creation failed: ${(error as Error).message}`);
       throw error;
     }
   }
@@ -63,14 +72,14 @@ export class UsersService {
     });
   }
 
-  // 🚀 7. 更新密碼並清除 Token 欄位
+  // 🚀 7. 更新密碼並清除 Token 欄位（在此明確 hash，不再仰賴 entity hook）
   async updatePassword(userId: number, newPassword: string) {
     const user = await this.usersRepository.findOneBy({ id: userId });
     if (!user) throw new NotFoundException('找不到使用者');
 
-    user.password = newPassword; // 賦值後會觸發 Entity 的 @BeforeUpdate 加密
-    user.resetPasswordToken = null; // 清除 Token，確保不能重複使用
-    user.resetPasswordExpires = null; // 清除過期時間
+    user.password = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
+    user.resetPasswordToken = null;
+    user.resetPasswordExpires = null;
 
     return await this.usersRepository.save(user);
   }

@@ -1,20 +1,16 @@
 // Path: src/users/entities/user.entity.ts
-import { 
-  Entity, 
-  Column, 
-  PrimaryGeneratedColumn, 
-  OneToMany, 
-  CreateDateColumn, 
-  UpdateDateColumn, 
-  BeforeInsert, 
-  BeforeUpdate 
+import {
+  Entity,
+  Column,
+  PrimaryGeneratedColumn,
+  OneToMany,
+  CreateDateColumn,
+  UpdateDateColumn,
 } from 'typeorm';
-import * as bcrypt from 'bcrypt';
 import { Post } from '../../posts/entities/post.entity';
 import { Interview } from '../../interviews/entities/interview.entity';
 import { WorkShare } from '../../work-shares/entities/work-share.entity';
-// ⚠️ 注意：請確認資料夾名稱是 'user-unlock' 還是 'user-unlocks'
-import { UserUnlock } from '../../user-unlock/entities/user-unlock.entity'; 
+import { UserUnlock } from '../../user-unlock/entities/user-unlock.entity';
 
 @Entity('users')
 export class User {
@@ -76,16 +72,4 @@ export class User {
 
     @UpdateDateColumn()
     updatedAt: Date;
-
-    // --- 加密邏輯 ---
-
-    @BeforeInsert()
-    @BeforeUpdate()
-    async hashPassword() {
-        // 只有在有設定密碼且尚未加密時才進行加密
-        if (this.password && !this.password.startsWith('$2b$')) {
-            const salt = await bcrypt.genSalt();
-            this.password = await bcrypt.hash(this.password, salt);
-        }
-    }
 }

@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../api';
-// 引入 react-icons (請確保已安裝: npm install react-icons)
 import { FiBriefcase, FiClock, FiLock, FiMail, FiUser } from 'react-icons/fi';
+import { useToast } from '../components/ui/Toast';
+import { getApiErrorMessage } from '../lib/apiError';
 
 export default function RegisterPage() {
   const navigate = useNavigate();
+  const toast = useToast();
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -37,17 +39,11 @@ export default function RegisterPage() {
       });
 
       if (res.status === 201 || res.status === 200) {
-        // 註冊成功，導向登入頁
-        alert('✅ 註冊成功！請使用剛註冊的帳號登入。');
+        toast.success('註冊成功！請使用剛註冊的帳號登入。');
         navigate('/login');
       }
-    } catch (err: any) {
-      console.error('❌ 註冊失敗:', err);
-      const serverMessage = err.response?.data?.message;
-      const displayMessage = Array.isArray(serverMessage)
-        ? serverMessage.join(', ')
-        : serverMessage;
-      setError(displayMessage || '註冊失敗，請檢查網路連線或稍後再試');
+    } catch (err) {
+      setError(getApiErrorMessage(err, '註冊失敗，請檢查網路連線或稍後再試'));
     } finally {
       setLoading(false);
     }

@@ -3,6 +3,9 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import api from '../api';
 import { useAuth } from '../context/AuthContext';
+import Modal from '../components/ui/Modal';
+import { useToast } from '../components/ui/Toast';
+import { getApiErrorMessage } from '../lib/apiError';
 
 // ----------------------------------------------------
 // 1. 定義常數與對照表
@@ -116,20 +119,20 @@ export default function PostPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [unlocking, setUnlocking] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const toast = useToast();
 
   useEffect(() => {
     const fetchPost = async () => {
       try {
-        const token = localStorage.getItem('accessToken');
-        const config = token ? { headers: { Authorization: `Bearer ${token}` } } : {};
-        const res = await api.get(`/posts/${id}`, config);
+        // axios interceptor 已自動帶 token
+        const res = await api.get(`/posts/${id}`);
         setPost(res.data);
       } catch (err: any) {
-        console.error(err);
         if (err.response?.status === 404) {
            setError('找不到此文章');
         } else {
-           setError('載入失敗，請稍後再試');
+           setError(getApiErrorMessage(err, '載入失敗，請稍後再試'));
         }
       } finally {
         setLoading(false);
@@ -147,34 +150,26 @@ export default function PostPage() {
     }
   };
 
-  const handleUnlock = async () => {
+  const handleUnlockClick = () => {
     if (!isAuthenticated) {
-      alert('請先登入');
+      toast.info('請先登入');
       navigate('/login');
       return;
     }
-    
-    const confirmed = window.confirm(
-        "🔓 解鎖確認\n\n這篇文章目前是鎖定狀態。\n是否確定要花費 10 T幣進行解鎖？"
-    );
-    if (!confirmed) return;
+    setConfirmOpen(true);
+  };
 
+  const performUnlock = async () => {
     setUnlocking(true);
     try {
-      const token = localStorage.getItem('accessToken');
-      const res = await api.get(`/posts/${id}?unlock=true`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      
+      const res = await api.get(`/posts/${id}?unlock=true`);
       setPost(res.data);
-      alert('🔓 解鎖成功！');
-
+      toast.success('解鎖成功！');
       if (refreshProfile) {
-          await refreshProfile(); 
+        await refreshProfile();
       }
-    } catch (err: any) {
-      console.error('❌ [PostPage] 解鎖失敗:', err);
-      alert(err.response?.data?.message || '解鎖失敗，可能是餘額不足');
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, '解鎖失敗，可能是餘額不足'));
     } finally {
       setUnlocking(false);
     }
@@ -379,7 +374,7 @@ export default function PostPage() {
                   <p className="text-gray-500 mb-6 max-w-sm mx-auto">
                     支付 <span className="text-yellow-600 font-bold">10 T幣</span> 即可查看完整心得、詳細評分與前輩建議。
                   </p>
-                  <button onClick={handleUnlock} disabled={unlocking} className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transition transform hover:scale-105 active:scale-95">
+                  <button onClick={handleUnlockClick} disabled={unlocking} className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transition transform hover:scale-105 active:scale-95">
                     {unlocking ? '解鎖中...' : '立即解鎖 (10 T幣)'}
                   </button>
                </div>
@@ -475,6 +470,17 @@ export default function PostPage() {
 
         </div>
       </div>
+
+      <Modal
+        open={confirmOpen}
+        onClose={() => setConfirmOpen(false)}
+        title="解鎖確認"
+        message={"這篇文章目前是鎖定狀態。\n是否確定要花費 10 T幣進行解鎖？"}
+        variant="confirm"
+        confirmText="確定解鎖"
+        cancelText="取消"
+        onConfirm={performUnlock}
+      />
     </div>
   );
 }

@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useLocation } from 'react-router-dom';
 import api from '../api';
-// 引入 react-icons (請確保已安裝: npm install react-icons)
 import { FiMail, FiLock, FiArrowRight } from 'react-icons/fi';
+import { getApiErrorMessage } from '../lib/apiError';
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { login } = useAuth();
+  const fromPath = (location.state as any)?.from?.pathname as string | undefined;
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -41,14 +43,10 @@ export default function LoginPage() {
         role: user.role
       });
 
-      // 登入成功後跳轉首頁
-      navigate('/');
+      navigate(fromPath ?? '/', { replace: true });
 
-    } catch (err: any) {
-      console.error('登入錯誤', err);
-      // 統一錯誤訊息處理邏輯
-      const msg = err.response?.data?.message || '登入失敗，請檢查帳號密碼';
-      setError(msg);
+    } catch (err) {
+      setError(getApiErrorMessage(err, '登入失敗，請檢查帳號密碼'));
     } finally {
       setLoading(false);
     }

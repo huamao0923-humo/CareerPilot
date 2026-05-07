@@ -1,6 +1,6 @@
 // Path: src/app.module.ts
 
-import { Module } from '@nestjs/common';
+import { Logger, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 
@@ -39,52 +39,34 @@ import { WorkShare } from './work-shares/entities/work-share.entity';
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => {
-        
-        // 判斷是否為正式環境 (Render 上通常會設 NODE_ENV=production)
+        const logger = new Logger('Database');
         const isProduction = configService.get<string>('NODE_ENV') === 'production';
-        
         const databaseUrl = configService.get<string>('DATABASE_URL');
 
-        // 共同的實體設定
         const entityConfig = {
           entities: [User, Post, Company, UserUnlock, Interview, WorkShare],
           autoLoadEntities: true,
-          // 🛡️ 正式環境強制關閉同步，開發環境才開啟
-          synchronize: !isProduction, 
-          // 🔧 修正：加上 "as any" 解決 TypeScript 對 logging 型別的報錯
+          synchronize: !isProduction,
           logging: (!isProduction ? ['error', 'warn'] : ['error']) as any,
         };
 
-        // A. 如果有 DATABASE_URL (雲端環境/Neon 優先)
         if (databaseUrl) {
-          console.log('=========================================');
-          console.log('🚀 Using DATABASE_URL connection (Cloud/Render)');
-          console.log(`🌍 Environment: ${isProduction ? 'Production' : 'Development'}`);
-          console.log(`🔒 Synchronize: ${!isProduction}`); 
-          console.log('🔗 URL Start:', databaseUrl.substring(0, 25) + '...');
-          console.log('=========================================');
-          
+          if (!isProduction) {
+            logger.log(`Using DATABASE_URL (env=${isProduction ? 'production' : 'development'}, synchronize=${!isProduction})`);
+          }
           return {
             type: 'postgres',
             url: databaseUrl,
-            ssl: true, 
-            extra: {
-              ssl: {
-                rejectUnauthorized: false, 
-              },
-            },
+            ssl: true,
+            extra: { ssl: { rejectUnauthorized: false } },
             ...entityConfig,
           };
         }
 
-        // B. 回退模式 (本地開發用)
         const dbName = configService.get<string>('DB_NAME');
-        console.log('=========================================');
-        console.log('💻 Using Individual Env Vars (Local)');
-        console.log(`🌍 Environment: ${isProduction ? 'Production' : 'Development'}`);
-        console.log('👻 DB Connection - DB_NAME:', `[${dbName}]`);
-        console.log('=========================================');
-
+        if (!isProduction) {
+          logger.log(`Using individual env vars (DB_NAME=${dbName ?? '<unset>'})`);
+        }
         return {
           type: 'postgres',
           host: configService.get<string>('DB_HOST') || 'localhost',

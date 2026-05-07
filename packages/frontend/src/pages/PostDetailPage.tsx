@@ -1,7 +1,13 @@
 // Path: src/pages/PostDetailPage.tsx
 import { useEffect, useState } from 'react';
-import { useParams, useLocation, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import api from '../api';
+import { useToast } from '../components/ui/Toast';
+import { getApiErrorMessage } from '../lib/apiError';
+
+interface Props {
+  type?: 'INTERVIEW' | 'WORK';
+}
 
 // 評分項目的中文對照表
 const RATING_LABELS: Record<string, string> = {
@@ -17,34 +23,35 @@ const RATING_LABELS: Record<string, string> = {
   managerStyleRating: '主管風格',
 };
 
-export default function PostDetailPage() {
+export default function PostDetailPage({ type }: Props) {
   const { id } = useParams();
-  const location = useLocation();
   const navigate = useNavigate();
+  const toast = useToast();
   const [post, setPost] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
-  // 判斷是面試還是職場
-  const isInterview = location.pathname.includes('interviews');
+  // 優先使用 prop；fallback 看 API 回傳的 post.type
+  const isInterview = type ? type === 'INTERVIEW' : post?.type === 'INTERVIEW';
   const typeLabel = isInterview ? '面試心得' : '職場現況';
   const typeColor = isInterview ? 'text-indigo-600 bg-indigo-50' : 'text-emerald-600 bg-emerald-50';
 
   useEffect(() => {
     const fetchPost = async () => {
       try {
-        const endpoint = isInterview ? `/interviews/${id}` : `/work-shares/${id}`;
+        // type 由 prop 決定，避免依賴 pathname
+        const endpoint = type === 'INTERVIEW' ? `/interviews/${id}` : `/work-shares/${id}`;
         const res = await api.get(endpoint);
         setPost(res.data);
       } catch (err) {
-        console.error(err);
-        alert('找不到該文章或發生錯誤');
-        navigate('/latest-news');
+        toast.error(getApiErrorMessage(err, '找不到該文章或發生錯誤'));
+        navigate('/latest-news', { replace: true });
       } finally {
         setLoading(false);
       }
     };
     fetchPost();
-  }, [id, isInterview, navigate]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, type]);
 
   if (loading) return <div className="min-h-screen flex items-center justify-center">載入中...</div>;
   if (!post) return null;
