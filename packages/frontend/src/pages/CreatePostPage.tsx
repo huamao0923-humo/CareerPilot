@@ -1,7 +1,9 @@
 // Path: src/pages/CreatePostPage.tsx
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FormProvider, useForm } from 'react-hook-form';
+import type { FieldErrors } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import api from '../api';
 import { useAuth } from '../context/AuthContext';
 import Modal from '../components/ui/Modal';
@@ -13,6 +15,7 @@ import RatingsSection from '../components/CreatePost/RatingsSection';
 import ContentFields from '../components/CreatePost/ContentFields';
 import { DEFAULT_FORM_VALUES } from '../components/CreatePost/types';
 import type { ActiveTab, CreatePostFormValues } from '../components/CreatePost/types';
+import { postSchema } from '../components/CreatePost/schema';
 import { getApiErrorMessage } from '../lib/apiError';
 
 interface ModalState {
@@ -42,7 +45,13 @@ export default function CreatePostPage() {
   const methods = useForm<CreatePostFormValues>({
     defaultValues: DEFAULT_FORM_VALUES,
     mode: 'onSubmit',
+    resolver: zodResolver(postSchema) as any,
   });
+
+  // 同步 activeTab 到表單的 type 欄位，讓 zod discriminated union 能挑對 schema
+  useEffect(() => {
+    methods.setValue('type', activeTab, { shouldValidate: false });
+  }, [activeTab, methods]);
 
   const handleCompanySelect = (company: {
     id?: number;
@@ -58,45 +67,16 @@ export default function CreatePostPage() {
     setIsIndustryLocked(Boolean(company.industry));
   };
 
+  const onValidationError = (errors: FieldErrors<CreatePostFormValues>) => {
+    // zod 已經跑完，挑第一個錯誤訊息進 modal
+    const first = Object.values(errors).find((e) => e && (e as any).message);
+    const msg = (first as any)?.message ?? '請檢查表單欄位';
+    setModal({ isOpen: true, title: '資料未通過驗證', message: msg, type: 'error', newPostId: null });
+  };
+
   const onSubmit = async (data: CreatePostFormValues) => {
     if (!isAuthenticated) {
       navigate('/login');
-      return;
-    }
-
-    if (!data.companyName || !data.industry) {
-      setModal({ isOpen: true, title: '資料未填', message: '請填寫公司名稱與產業分類。', type: 'error', newPostId: null });
-      return;
-    }
-
-    if (activeTab === 'INTERVIEW' && data.interviewExperience.length < 200) {
-      setModal({
-        isOpen: true,
-        title: '內容太短',
-        message: `面試過程請至少填寫 200 字 (目前 ${data.interviewExperience.length} 字)`,
-        type: 'error',
-        newPostId: null,
-      });
-      return;
-    }
-    if (activeTab === 'WORK' && data.workContent.length < 200) {
-      setModal({
-        isOpen: true,
-        title: '內容太短',
-        message: `工作內容請至少填寫 200 字 (目前 ${data.workContent.length} 字)`,
-        type: 'error',
-        newPostId: null,
-      });
-      return;
-    }
-    if (data.advice.length > 0 && data.advice.length < 150) {
-      setModal({
-        isOpen: true,
-        title: '內容太短',
-        message: `建議內容請至少填寫 150 字 (目前 ${data.advice.length} 字)`,
-        type: 'error',
-        newPostId: null,
-      });
       return;
     }
 
@@ -107,8 +87,8 @@ export default function CreatePostPage() {
       if (data.interviewStatus === 'WAITING') statusToSend = 'PENDING';
 
       const payload = {
-        type: activeTab,
         ...data,
+        type: activeTab,
         salary: Number(data.salary),
         bonusAmount: Number(data.bonusAmount || 0),
         yearEndBonusAmount: Number(data.yearEndBonusAmount || 0),
@@ -175,7 +155,7 @@ export default function CreatePostPage() {
         <TabSelector activeTab={activeTab} onChange={setActiveTab} />
 
         <FormProvider {...methods}>
-          <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-6">
+          <form onSubmit={methods.handleSubmit(onSubmit, onValidationError)} className="space-y-6">
             <CompanyFields
               isNewCompany={isNewCompany}
               isIndustryLocked={isIndustryLocked}

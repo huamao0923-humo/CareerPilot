@@ -8,6 +8,9 @@ export type BonusUnit = 'MONTH_COUNT' | 'TWD_AMOUNT';
 export type InterviewStatus = 'PASSED' | 'FAILED' | 'WAITING';
 
 export interface CreatePostFormValues {
+  // 用於 zod discriminated union 切分 INTERVIEW / WORK 兩套驗證
+  type: ActiveTab;
+
   // 公司
   companyId?: number;
   companyName: string;
@@ -71,6 +74,7 @@ export const BONUS_UNITS: { value: BonusUnit; label: string }[] = [
 export const DEPARTMENT_SIZES = ['1~10人', '11~30人', '31~100人', '100~300人', '300人以上'] as const;
 
 export const DEFAULT_FORM_VALUES: CreatePostFormValues = {
+  type: 'INTERVIEW',
   companyId: undefined,
   companyName: '',
   taxId: '',
