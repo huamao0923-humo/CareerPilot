@@ -1,0 +1,247 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+/* ----------------------------------------------------------------
+ * 設計 Tokens — 活力品牌彩色風
+ * ---------------------------------------------------------------- */
+
+:root {
+  /* Surface */
+  --background: oklch(0.985 0.002 90);
+  --foreground: oklch(0.13 0.02 280);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.13 0.02 280);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.13 0.02 280);
+  --muted: oklch(0.96 0.005 90);
+  --muted-foreground: oklch(0.5 0.02 280);
+  --border: oklch(0.92 0.005 90);
+  --input: oklch(0.94 0.005 90);
+  --ring: oklch(0.55 0.25 270);
+
+  /* Brand */
+  --primary: oklch(0.55 0.25 270);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.96 0.005 90);
+  --secondary-foreground: oklch(0.13 0.02 280);
+  --accent: oklch(0.96 0.02 270);
+  --accent-foreground: oklch(0.55 0.25 270);
+  --destructive: oklch(0.62 0.22 27);
+  --destructive-foreground: oklch(1 0 0);
+
+  /* 多彩品牌 accent */
+  --coral: oklch(0.7 0.2 25);
+  --coral-foreground: oklch(1 0 0);
+  --emerald: oklch(0.69 0.16 162);
+  --emerald-foreground: oklch(1 0 0);
+  --amber: oklch(0.78 0.16 70);
+  --amber-foreground: oklch(0.27 0.06 60);
+  --sky: oklch(0.7 0.14 230);
+  --sky-foreground: oklch(1 0 0);
+  --violet: oklch(0.62 0.22 295);
+  --violet-foreground: oklch(1 0 0);
+
+  /* Chart palette (recharts 用) */
+  --chart-1: oklch(0.55 0.25 270);
+  --chart-2: oklch(0.69 0.16 162);
+  --chart-3: oklch(0.78 0.16 70);
+  --chart-4: oklch(0.7 0.2 25);
+  --chart-5: oklch(0.7 0.14 230);
+
+  /* 圓角 */
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 32px;
+
+  /* 陰影 */
+  --shadow-glow-primary: 0 10px 30px -10px color-mix(in oklch, var(--primary) 45%, transparent);
+  --shadow-glow-coral: 0 10px 30px -10px color-mix(in oklch, var(--coral) 45%, transparent);
+  --shadow-glow-emerald: 0 10px 30px -10px color-mix(in oklch, var(--emerald) 40%, transparent);
+  --shadow-glow-amber: 0 10px 30px -10px color-mix(in oklch, var(--amber) 40%, transparent);
+
+  /* 漸層 */
+  --gradient-cta: linear-gradient(135deg, var(--primary) 0%, var(--coral) 100%);
+  --gradient-hero:
+    radial-gradient(at 20% 20%, color-mix(in oklch, var(--violet) 35%, transparent) 0px, transparent 50%),
+    radial-gradient(at 80% 0%, color-mix(in oklch, var(--coral) 30%, transparent) 0px, transparent 50%),
+    radial-gradient(at 50% 100%, color-mix(in oklch, var(--amber) 25%, transparent) 0px, transparent 50%);
+}
+
+/* ----------------------------------------------------------------
+ * Tailwind v4 Theme 映射 — 將 CSS 變數暴露為 utility
+ * ---------------------------------------------------------------- */
+
+@theme inline {
+  /* Surface */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Brand */
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  /* 多彩 accent */
+  --color-coral: var(--coral);
+  --color-coral-foreground: var(--coral-foreground);
+  --color-emerald-brand: var(--emerald);
+  --color-emerald-brand-foreground: var(--emerald-foreground);
+  --color-amber-brand: var(--amber);
+  --color-amber-brand-foreground: var(--amber-foreground);
+  --color-sky-brand: var(--sky);
+  --color-sky-brand-foreground: var(--sky-foreground);
+  --color-violet-brand: var(--violet);
+  --color-violet-brand-foreground: var(--violet-foreground);
+
+  /* Chart */
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  /* 字型 */
+  --font-sans: var(--font-geist), var(--font-noto-sans-tc), ui-sans-serif, system-ui, sans-serif;
+
+  /* 字級階梯 (line-height 透過 / 隔開) */
+  --text-display: 4rem;
+  --text-display--line-height: 1.1;
+  --text-display--letter-spacing: -0.025em;
+  --text-h1: 3rem;
+  --text-h1--line-height: 1.15;
+  --text-h1--letter-spacing: -0.02em;
+  --text-h2: 2rem;
+  --text-h2--line-height: 1.25;
+  --text-h2--letter-spacing: -0.015em;
+  --text-h3: 1.5rem;
+  --text-h3--line-height: 1.35;
+  --text-h4: 1.25rem;
+  --text-h4--line-height: 1.4;
+
+  /* 容器 max-width */
+  --container-content: 64rem;
+
+  /* 圓角 */
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 32px;
+
+  /* 動畫 */
+  --animate-blob: blob 14s ease-in-out infinite;
+  --animate-shimmer: shimmer 2.5s linear infinite;
+}
+
+/* ----------------------------------------------------------------
+ * 全域基底
+ * ---------------------------------------------------------------- */
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    color-scheme: light;
+    background-color: var(--background);
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    min-height: 100vh;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: color-mix(in oklch, var(--primary) 25%, transparent);
+    color: var(--foreground);
+  }
+
+  /* Focus ring 統一 */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* ----------------------------------------------------------------
+ * 動畫關鍵格
+ * ---------------------------------------------------------------- */
+
+@keyframes blob {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(30px, -50px) scale(1.1); }
+  66% { transform: translate(-20px, 20px) scale(0.9); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -1000px 0; }
+  100% { background-position: 1000px 0; }
+}
+
+/* Marquee for NewsTicker */
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  animation: marquee 40s linear infinite;
+}
+
+/* ----------------------------------------------------------------
+ * 工具類別
+ * ---------------------------------------------------------------- */
+
+.bg-mesh-hero {
+  background-image: var(--gradient-hero);
+}
+
+.bg-gradient-cta {
+  background-image: var(--gradient-cta);
+}
+
+.text-gradient-brand {
+  background-image: linear-gradient(135deg, var(--primary) 0%, var(--coral) 50%, var(--amber) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.shadow-glow-primary {
+  box-shadow: var(--shadow-glow-primary);
+}
+
+.shadow-glow-coral {
+  box-shadow: var(--shadow-glow-coral);
+}
+
+.shadow-glow-emerald {
+  box-shadow: var(--shadow-glow-emerald);
+}
+
+.shadow-glow-amber {
+  box-shadow: var(--shadow-glow-amber);
+}

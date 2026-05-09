@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "career-pilot-monorepo",
   "version": "1.0.0",
   "private": true,
@@ -6,17 +6,19 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "npm run dev --workspaces",
-    "build": "npm run build --workspaces",
-    "test": "npm run test --workspaces",
-    "backend:dev": "npm run dev -w packages/backend",
-    "frontend:dev": "npm run dev -w packages/frontend",
+    "dev": "concurrently -n backend,web -c blue,magenta \"npm:backend:dev\" \"npm:web:dev\"",
+    "backend:dev": "npm run start:dev -w packages/backend",
     "backend:build": "npm run build -w packages/backend",
+    "web:dev": "npm run dev -w packages/web",
+    "web:build": "npm run build -w packages/web",
+    "frontend:dev": "npm run dev -w packages/frontend",
     "frontend:build": "npm run build -w packages/frontend",
     "install:all": "npm install --legacy-peer-deps",
     "clean": "rm -rf node_modules packages/*/node_modules"
   },
-  "devDependencies": {},
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  },
   "engines": {
     "node": ">=18.0.0",
     "npm": ">=9.0.0"
