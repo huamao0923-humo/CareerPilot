@@ -21,7 +21,6 @@ FROM node:${NODE_VERSION} AS builder
 WORKDIR /app
 
 COPY --from=deps /app/node_modules ./node_modules
-COPY --from=deps /app/packages/backend/node_modules ./packages/backend/node_modules
 COPY package.json package-lock.json ./
 COPY packages/backend ./packages/backend
 
