@@ -5,6 +5,8 @@ import { Repository } from 'typeorm';
 import { Company } from './entities/company.entity';
 import { WorkShare } from '../work-shares/entities/work-share.entity';
 import { Interview } from '../interviews/entities/interview.entity';
+import { Post } from '../posts/entities/post.entity';
+import { TAIWAN_CITY_BASE_DATA } from '../stats/data/city-base-data';
 
 @Injectable()
 export class StatsService {
@@ -17,6 +19,9 @@ export class StatsService {
 
     @InjectRepository(Interview)
     private interviewRepo: Repository<Interview>,
+
+    @InjectRepository(Post)
+    private postRepo: Repository<Post>,
   ) {}
 
   // ==========================================
@@ -76,7 +81,73 @@ export class StatsService {
   }
 
   // ==========================================
-  // 3. 取得兩間公司 PK 數據
+  // 3. 全台縣市熱力圖（GOV baseline + 站內真實貼文混合）
+  // ==========================================
+  async getMapData() {
+    const dbStats = await this.postRepo
+      .createQueryBuilder('post')
+      .select('post.city', 'city')
+      .addSelect('COUNT(post.id)', 'postCount')
+      .addSelect(
+        "SUM(CASE WHEN post.type = 'INTERVIEW' THEN 1 ELSE 0 END)",
+        'interviewCount',
+      )
+      .addSelect(
+        "SUM(CASE WHEN post.type = 'WORK' THEN 1 ELSE 0 END)",
+        'workCount',
+      )
+      .addSelect(
+        'AVG(NULLIF(post.calculatedAnnualSalary, 0))',
+        'avgSalary',
+      )
+      .where('post.city IS NOT NULL')
+      .andWhere("post.city != ''")
+      .groupBy('post.city')
+      .getRawMany();
+
+    const dbMap = new Map<
+      string,
+      { count: number; salary: number; interviews: number; works: number }
+    >();
+    dbStats.forEach((item) => {
+      dbMap.set(item.city, {
+        count: Number(item.postCount) || 0,
+        salary: Number(item.avgSalary) || 0,
+        interviews: Number(item.interviewCount) || 0,
+        works: Number(item.workCount) || 0,
+      });
+    });
+
+    const THRESHOLD = 5;
+
+    return TAIWAN_CITY_BASE_DATA.map((base) => {
+      // 城市名稱模糊比對（DB 可能存「台北市」，地圖檔用「臺北市」）
+      const dbKey = Array.from(dbMap.keys()).find(
+        (k) => k.replace('台', '臺') === base.name.replace('台', '臺'),
+      );
+      const real = dbKey ? dbMap.get(dbKey) : undefined;
+      const usePlatform = real && real.count >= THRESHOLD && real.salary > 0;
+
+      const finalSalary = usePlatform ? real!.salary : base.govAvgSalary;
+
+      return {
+        name: base.name,
+        avgSalary: Math.round(finalSalary / 1000), // k 單位
+        avgSalaryRaw: Math.round(finalSalary),
+        companyCount: usePlatform
+          ? real!.count + 50
+          : base.companyCountBase,
+        realPostCount: real?.count ?? 0,
+        interviewCount: real?.interviews ?? 0,
+        workCount: real?.works ?? 0,
+        dominantIndustry: base.dominantIndustry,
+        sourceType: usePlatform ? 'PLATFORM' : 'GOV',
+      };
+    });
+  }
+
+  // ==========================================
+  // 4. 取得兩間公司 PK 數據
   // ==========================================
   async compareCompanies(companyIds: string[]) {
     if (!companyIds || companyIds.length !== 2) return [];

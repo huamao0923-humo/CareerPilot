@@ -22,6 +22,12 @@ export class StatsController {
     return this.statsService.getScatterData();
   }
 
+  // 全台縣市熱力圖 (3D 互動地圖用)
+  @Get('map-data')
+  async getMapData() {
+    return this.statsService.getMapData();
+  }
+
   // 公司 PK 接口 (接收 ?ids=1,2)
   @Get('compare')
   async compareCompanies(@Query('ids') ids: string) {
