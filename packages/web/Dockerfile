@@ -28,6 +28,9 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY package.json package-lock.json ./
 COPY packages/shared ./packages/shared
 COPY packages/web ./packages/web
+# Tailwind v4 + 部分套件無法 hoist，npm 把 tailwindcss 等放在 packages/web/node_modules
+# 沒這層 webpack 找不到 tailwindcss 的 CSS entry
+COPY --from=deps /app/packages/web/node_modules ./packages/web/node_modules
 
 RUN npm run build -w packages/web
 

@@ -42,4 +42,5 @@ COPY --from=builder /app/packages/backend/dist ./packages/backend/dist
 # Railway / Render 會自動注入 PORT
 EXPOSE 3000
 
-CMD ["node", "packages/backend/dist/main.js"]
+# tsc 把 scripts/ 與 src/ 都搬進 dist/，所以 main.js 在 dist/src/ 下
+CMD ["node", "packages/backend/dist/src/main.js"]
