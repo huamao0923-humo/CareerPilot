@@ -2,13 +2,34 @@
 
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
-import { TrendingUp, Crosshair, Star, Sparkles, Building2, Coins } from 'lucide-react';
+import {
+  TrendingUp,
+  Crosshair,
+  Star,
+  Sparkles,
+  Building2,
+  Coins,
+  MapPin,
+  Briefcase,
+  Target,
+  ArrowRight,
+} from 'lucide-react';
 import { Container } from '@/components/blocks/Container';
 import { PageHero } from '@/components/blocks/PageHero';
 import { StatCard } from '@/components/blocks/StatCard';
 import { SectionHeader } from '@/components/blocks/SectionHeader';
 import { EmptyState } from '@/components/blocks/EmptyState';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+  SheetFooter,
+} from '@/components/ui/sheet';
+import TaiwanMap3D, { type MapDatum } from '@/components/charts/TaiwanMap3D';
 
 interface IndustryData {
   name: string;
@@ -28,11 +49,14 @@ interface ScatterPoint {
 export default function SalaryRankClient({
   initialIndustry,
   initialScatter,
+  initialMap,
 }: {
   initialIndustry: IndustryData[];
   initialScatter: ScatterPoint[];
+  initialMap: MapDatum[];
 }) {
   const [selectedIndustry, setSelectedIndustry] = useState<string>('');
+  const [selectedCity, setSelectedCity] = useState<MapDatum | null>(null);
 
   const industries = useMemo(() => {
     const set = new Set(initialScatter.map((p) => p.industry).filter(Boolean));
@@ -53,12 +77,24 @@ export default function SalaryRankClient({
   const topIndustry = initialIndustry[0]?.name ?? '-';
   const totalIndustries = industries.length;
 
+  // 全台統計（給地圖區用）
+  const platformCities = initialMap.filter((m) => m.sourceType === 'PLATFORM').length;
+  const totalRealPosts = initialMap.reduce((acc, m) => acc + m.realPostCount, 0);
+
   return (
     <main className="min-h-screen pb-20">
       <PageHero
         variant="inner"
-        eyebrow={<><TrendingUp className="size-3.5" /> DATA INSIGHTS</>}
-        title={<>薪資<span className="text-gradient-brand">數據透視</span></>}
+        eyebrow={
+          <>
+            <TrendingUp className="size-3.5" /> DATA INSIGHTS
+          </>
+        }
+        title={
+          <>
+            薪資<span className="text-gradient-brand">數據透視</span>
+          </>
+        }
         subtitle="用大數據找到真正願意給高薪的伯樂"
       />
 
@@ -70,6 +106,25 @@ export default function SalaryRankClient({
           <StatCard label="涵蓋產業" value={totalIndustries} tone="amber" icon={<Sparkles />} />
           <StatCard label="榜首產業" value={topIndustry} tone="coral" icon={<TrendingUp />} hint="平均薪資最高" />
         </div>
+
+        {/* 全台 3D 熱力圖 */}
+        <section className="rounded-[var(--radius-lg)] border border-border/60 bg-card p-6 md:p-8">
+          <SectionHeader
+            icon={<MapPin />}
+            title="全台職場熱力圖"
+            subtitle={`覆蓋 ${initialMap.length} 縣市 · 站內實測 ${platformCities} 個地區 · 累積 ${totalRealPosts} 篇情報`}
+            action={
+              <span className="hidden text-xs font-medium text-muted-foreground md:inline">
+                點擊縣市查看細節
+              </span>
+            }
+          />
+          {initialMap.length === 0 ? (
+            <EmptyState variant="plain" title="地圖資料載入中" />
+          ) : (
+            <TaiwanMap3D data={initialMap} onCityClick={setSelectedCity} />
+          )}
+        </section>
 
         {/* 產業薪資排行 */}
         <section className="rounded-[var(--radius-lg)] border border-border/60 bg-card p-6 md:p-8">
@@ -167,6 +222,135 @@ export default function SalaryRankClient({
           )}
         </section>
       </Container>
+
+      {/* 縣市詳情 Drawer */}
+      <Sheet open={!!selectedCity} onOpenChange={(o) => !o && setSelectedCity(null)}>
+        <SheetContent side="right" className="overflow-y-auto sm:max-w-md">
+          {selectedCity && (
+            <>
+              <SheetHeader>
+                <div className="flex items-center gap-2">
+                  <div className="flex size-10 items-center justify-center rounded-[var(--radius)] bg-primary/10 text-primary">
+                    <MapPin className="size-5" />
+                  </div>
+                  <div className="flex-1">
+                    <SheetTitle className="flex items-center gap-2 text-xl">
+                      {selectedCity.name}
+                      {selectedCity.sourceType === 'PLATFORM' ? (
+                        <Badge variant="emerald" className="text-[10px]">
+                          站內實測
+                        </Badge>
+                      ) : (
+                        <Badge variant="primary" className="text-[10px]">
+                          官方數據
+                        </Badge>
+                      )}
+                    </SheetTitle>
+                    <SheetDescription>{selectedCity.dominantIndustry}</SheetDescription>
+                  </div>
+                </div>
+              </SheetHeader>
+
+              <div className="space-y-4 px-6">
+                {/* 主要薪資指標 */}
+                <div className="rounded-[var(--radius-lg)] bg-gradient-to-br from-emerald-brand/15 to-primary/10 p-5">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-brand/80">
+                    平均年薪
+                  </div>
+                  <div className="mt-1 text-4xl font-extrabold text-emerald-brand tabular-nums">
+                    ${selectedCity.avgSalary}
+                    <span className="ml-1 text-base font-bold">k</span>
+                  </div>
+                  <div className="mt-1 text-xs font-medium text-muted-foreground">
+                    ≈ 月薪 ${Math.round(selectedCity.avgSalaryRaw / 14).toLocaleString()}
+                  </div>
+                </div>
+
+                {/* 站內情報拆解 */}
+                {selectedCity.sourceType === 'PLATFORM' ? (
+                  <div className="grid grid-cols-2 gap-3">
+                    <DetailCard
+                      icon={<Target className="size-4" />}
+                      label="面試心得"
+                      value={selectedCity.interviewCount ?? 0}
+                      tone="violet"
+                    />
+                    <DetailCard
+                      icon={<Briefcase className="size-4" />}
+                      label="職場分享"
+                      value={selectedCity.workCount ?? 0}
+                      tone="emerald"
+                    />
+                  </div>
+                ) : (
+                  <div className="rounded-[var(--radius)] border border-dashed border-border/80 bg-muted/30 p-4 text-center">
+                    <p className="text-sm font-bold text-foreground">尚未有站內貼文</p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      目前顯示為官方平均資料，貢獻第一筆讓社群更精準
+                    </p>
+                  </div>
+                )}
+
+                {/* 熱度 */}
+                <div className="flex items-center justify-between rounded-[var(--radius)] border border-border/60 bg-card p-4">
+                  <div>
+                    <div className="text-xs font-medium text-muted-foreground">熱度指數</div>
+                    <div className="mt-0.5 text-lg font-extrabold tabular-nums text-foreground">
+                      {selectedCity.companyCount.toLocaleString()}
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-xs font-medium text-muted-foreground">總情報數</div>
+                    <div className="mt-0.5 text-lg font-extrabold tabular-nums text-foreground">
+                      {selectedCity.realPostCount}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <SheetFooter>
+                <Button asChild className="w-full">
+                  <Link href={`/create-post?city=${encodeURIComponent(selectedCity.name)}`}>
+                    貢獻 {selectedCity.name} 情報
+                    <ArrowRight className="size-4" />
+                  </Link>
+                </Button>
+                <Button asChild variant="outline" className="w-full">
+                  <Link href="/companies">瀏覽公司榜</Link>
+                </Button>
+              </SheetFooter>
+            </>
+          )}
+        </SheetContent>
+      </Sheet>
     </main>
+  );
+}
+
+function DetailCard({
+  icon,
+  label,
+  value,
+  tone,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: number;
+  tone: 'violet' | 'emerald';
+}) {
+  return (
+    <div className="rounded-[var(--radius)] border border-border/60 bg-card p-4">
+      <div
+        className={`mb-2 inline-flex size-8 items-center justify-center rounded-full ${
+          tone === 'violet'
+            ? 'bg-violet-brand/15 text-violet-brand'
+            : 'bg-emerald-brand/15 text-emerald-brand'
+        }`}
+      >
+        {icon}
+      </div>
+      <div className="text-[11px] font-medium text-muted-foreground">{label}</div>
+      <div className="mt-0.5 text-2xl font-extrabold tabular-nums text-foreground">{value}</div>
+    </div>
   );
 }
