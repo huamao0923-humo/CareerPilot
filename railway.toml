@@ -3,7 +3,7 @@ builder = "DOCKERFILE"
 dockerfilePath = "packages/backend/Dockerfile"
 
 [deploy]
-startCommand = "node packages/backend/dist/main.js"
+startCommand = "node packages/backend/dist/src/main.js"
 healthcheckPath = "/"
 healthcheckTimeout = 30
 restartPolicyType = "ON_FAILURE"
