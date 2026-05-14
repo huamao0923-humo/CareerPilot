@@ -15,11 +15,11 @@ export default function Loading() {
       <Container className="py-10 space-y-10">
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-24 rounded-[var(--radius-lg)]" />
+            <Skeleton key={i} className="h-24 rounded-lg" />
           ))}
         </div>
 
-        <section className="rounded-[var(--radius-lg)] border border-border/60 bg-card p-8">
+        <section className="rounded-lg border border-border/60 bg-card p-8">
           <Skeleton className="mb-6 h-8 w-48" />
           {Array.from({ length: 8 }).map((_, i) => (
             <div key={i} className="mb-3.5">
@@ -32,11 +32,11 @@ export default function Loading() {
           ))}
         </section>
 
-        <section className="rounded-[var(--radius-lg)] border border-border/60 bg-card p-8">
+        <section className="rounded-lg border border-border/60 bg-card p-8">
           <Skeleton className="mb-6 h-8 w-48" />
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
             {Array.from({ length: 16 }).map((_, i) => (
-              <Skeleton key={i} className="h-24 rounded-[var(--radius-md)]" />
+              <Skeleton key={i} className="h-24 rounded-(--radius-md)" />
             ))}
           </div>
         </section>

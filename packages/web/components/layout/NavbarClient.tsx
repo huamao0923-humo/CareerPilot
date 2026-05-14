@@ -16,6 +16,7 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import { useAuth } from '@/components/providers/AuthProvider';
+import { Logo } from '@/components/brand/Logo';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -65,17 +66,16 @@ export default function NavbarClient({ isLoggedIn }: { isLoggedIn: boolean }) {
   const isActive = (path: string) => pathname === path;
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-border/50 bg-card/85 backdrop-blur-xl">
+    <nav className="sticky top-0 z-50 border-b border-border/50 bg-card/90 backdrop-blur-xl shadow-sm">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         {/* Logo + 桌機導覽 */}
         <div className="flex items-center gap-8">
-          <Link href="/" className="group flex shrink-0 items-center gap-2.5">
-            <div className="flex size-9 items-center justify-center rounded-[var(--radius)] bg-gradient-cta font-extrabold text-white shadow-glow-primary transition-transform group-hover:scale-105">
-              職
-            </div>
-            <span className="hidden text-lg font-extrabold tracking-tight text-foreground transition-colors group-hover:text-primary sm:inline md:text-xl">
-              台灣職人攻略網
-            </span>
+          <Link
+            href="/"
+            className="group flex shrink-0 items-center transition-opacity hover:opacity-90"
+            aria-label="Career Scope 職涯系統"
+          >
+            <Logo size={36} withWordmark wordmarkClassName="hidden sm:flex" />
           </Link>
 
           <div className="hidden items-center gap-1 lg:flex">
@@ -84,7 +84,7 @@ export default function NavbarClient({ isLoggedIn }: { isLoggedIn: boolean }) {
                 key={href}
                 href={href}
                 className={cn(
-                  'relative rounded-[var(--radius)] px-4 py-2 text-sm font-semibold tracking-wide transition-colors',
+                  'relative rounded-(--radius) px-4 py-2 text-sm font-semibold tracking-wide transition-colors',
                   isActive(href)
                     ? 'text-primary bg-primary/10'
                     : 'text-foreground/70 hover:bg-muted hover:text-foreground'
@@ -95,6 +95,9 @@ export default function NavbarClient({ isLoggedIn }: { isLoggedIn: boolean }) {
                   <Badge variant="hot" className="ml-1.5 px-1.5 py-0 text-[9px]">
                     {badge}
                   </Badge>
+                )}
+                {isActive(href) && (
+                  <span className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-primary" />
                 )}
               </Link>
             ))}
@@ -185,7 +188,7 @@ export default function NavbarClient({ isLoggedIn }: { isLoggedIn: boolean }) {
                 <Menu className="size-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-[300px] sm:w-[340px]">
+            <SheetContent side="right" className="w-75 sm:w-85">
               <SheetHeader>
                 <SheetTitle>選單</SheetTitle>
               </SheetHeader>
@@ -195,7 +198,7 @@ export default function NavbarClient({ isLoggedIn }: { isLoggedIn: boolean }) {
                     <Link
                       href={href}
                       className={cn(
-                        'flex items-center justify-between rounded-[var(--radius)] px-4 py-3 text-sm font-semibold transition-colors',
+                        'flex items-center justify-between rounded-(--radius) px-4 py-3 text-sm font-semibold transition-colors',
                         isActive(href)
                           ? 'bg-primary/10 text-primary'
                           : 'text-foreground hover:bg-muted'
@@ -213,7 +216,7 @@ export default function NavbarClient({ isLoggedIn }: { isLoggedIn: boolean }) {
                 <SheetClose asChild>
                   <Link
                     href="/create-post"
-                    className="flex items-center gap-2.5 rounded-[var(--radius)] bg-gradient-cta px-4 py-3 text-sm font-bold text-white shadow-glow-primary"
+                    className="flex items-center gap-2.5 rounded-(--radius) bg-gradient-cta px-4 py-3 text-sm font-bold text-white shadow-glow-primary"
                   >
                     <PenLine className="size-4" />
                     分享情報

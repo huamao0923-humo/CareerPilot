@@ -22,7 +22,7 @@ export function EmptyState({
     <div
       className={cn(
         'flex flex-col items-center justify-center gap-3 px-6 py-16 text-center',
-        variant === 'card' && 'rounded-[var(--radius-lg)] border border-dashed border-border bg-muted/40',
+        variant === 'card' && 'rounded-lg border border-dashed border-border bg-muted/40',
         className
       )}
     >

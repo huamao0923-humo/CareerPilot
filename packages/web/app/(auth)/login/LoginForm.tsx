@@ -62,7 +62,7 @@ export default function LoginForm() {
       }
     >
       {error && (
-        <div className="mb-5 flex items-start gap-2 rounded-[var(--radius)] border border-destructive/30 bg-destructive/5 p-3 text-sm font-medium text-destructive">
+        <div className="mb-5 flex items-start gap-2 rounded-(--radius) border border-destructive/30 bg-destructive/5 p-3 text-sm font-medium text-destructive">
           <AlertCircle className="mt-0.5 size-4 shrink-0" />
           {error}
         </div>

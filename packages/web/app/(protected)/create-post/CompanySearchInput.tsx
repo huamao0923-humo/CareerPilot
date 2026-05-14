@@ -93,7 +93,7 @@ export default function CompanySearchInput({
           onFocus={() => results.length > 0 && setOpen(true)}
           placeholder="輸入公司名稱（至少 2 字）"
           className={cn(
-            'flex h-11 w-full rounded-[var(--radius)] border border-border bg-card px-4 pl-10 py-2 text-sm font-medium text-foreground transition-all',
+            'flex h-11 w-full rounded-(--radius) border border-border bg-card px-4 pl-10 py-2 text-sm font-medium text-foreground transition-all',
             'placeholder:text-muted-foreground',
             'focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20'
           )}
@@ -105,7 +105,7 @@ export default function CompanySearchInput({
       </div>
 
       {open && (
-        <ul className="absolute z-50 mt-1 w-full max-h-60 overflow-y-auto rounded-[var(--radius-md)] border border-border/60 bg-popover shadow-lg">
+        <ul className="absolute z-50 mt-1 w-full max-h-60 overflow-y-auto rounded-(--radius-md) border border-border/60 bg-popover shadow-lg">
           {results.length > 0 ? (
             results.map((c, i) => (
               <li

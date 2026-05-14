@@ -38,7 +38,7 @@ export function StatCard({
     return (
       <div className={cn('flex items-center gap-3', className)}>
         {icon && (
-          <div className={cn('flex size-10 items-center justify-center rounded-[var(--radius)] bg-card/80 backdrop-blur [&_svg]:size-5', t.value)}>
+          <div className={cn('flex size-10 items-center justify-center rounded-(--radius) bg-card/80 backdrop-blur [&_svg]:size-5', t.value)}>
             {icon}
           </div>
         )}
@@ -53,7 +53,7 @@ export function StatCard({
   return (
     <div
       className={cn(
-        'relative flex flex-col gap-2 rounded-[var(--radius-lg)] border border-border/60 bg-card p-5 transition-shadow hover:shadow-md',
+        'relative flex flex-col gap-2 rounded-lg border border-border/60 bg-card p-5 transition-shadow hover:shadow-md',
         className
       )}
     >

@@ -74,6 +74,7 @@ export default function LatestNewsClient({
 
       <PageHero
         variant="inner"
+        tone="dark"
         eyebrow={
           <>
             <Newspaper className="size-3.5" /> LATEST NEWS
@@ -81,7 +82,7 @@ export default function LatestNewsClient({
         }
         title={
           <>
-            最新<span className="text-gradient-brand">職場情報</span>
+            最新<span className="text-gradient-brand-hero">職場情報</span>
           </>
         }
         subtitle="第一手面試心得 × 職場現況揭露"
@@ -92,7 +93,7 @@ export default function LatestNewsClient({
         <div
           role="tablist"
           aria-label="情報類型"
-          className="flex flex-wrap items-center gap-2 rounded-[var(--radius-lg)] border border-border/60 bg-card p-2 shadow-sm"
+          className="flex flex-wrap items-center gap-2 rounded-lg border border-border/60 bg-card p-2 shadow-sm"
         >
           <span className="ml-2 inline-flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
             <Filter className="size-3.5" />

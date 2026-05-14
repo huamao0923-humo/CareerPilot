@@ -79,7 +79,7 @@ export default function PostDetailContent({
   return (
     <Container size="content" className="py-10 space-y-6" as="article">
       {/* Header */}
-      <header className="rounded-[var(--radius-lg)] border border-border/60 bg-card p-6">
+      <header className="rounded-lg border border-border/60 bg-card p-6">
         <div className="mb-3 flex items-center justify-between gap-2">
           <Badge variant={isInterview ? 'primary' : 'emerald'} className="gap-1">
             <TypeIcon className="size-3" /> {typeLabel}
@@ -118,7 +118,7 @@ export default function PostDetailContent({
       </header>
 
       {/* Salary */}
-      <div className="rounded-[var(--radius-lg)] border border-emerald-brand/30 bg-emerald-brand/5 p-6">
+      <div className="rounded-lg border border-emerald-brand/30 bg-emerald-brand/5 p-6">
         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-brand/80">
           <Wallet className="size-3.5" /> {salary.label}
         </div>
@@ -146,7 +146,7 @@ export default function PostDetailContent({
 
       {/* Content */}
       {content && (
-        <section className="rounded-[var(--radius-lg)] border border-border/60 bg-card p-6">
+        <section className="rounded-lg border border-border/60 bg-card p-6">
           <h3 className="mb-3 flex items-center gap-2 text-lg font-bold text-foreground">
             <TypeIcon className="size-5 text-primary" />
             {isInterview ? '面試經驗分享' : '職場內容分享'}
@@ -159,7 +159,7 @@ export default function PostDetailContent({
 
       {/* Advice */}
       {post.advice && (
-        <section className="rounded-[var(--radius-lg)] border border-amber-brand/30 bg-amber-brand/5 p-6">
+        <section className="rounded-lg border border-amber-brand/30 bg-amber-brand/5 p-6">
           <h3 className="mb-3 flex items-center gap-2 text-lg font-bold text-amber-brand">
             <Lightbulb className="size-5" />
             給後人的建議

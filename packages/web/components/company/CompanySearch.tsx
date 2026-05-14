@@ -78,9 +78,9 @@ export default function CompanySearch({
         className={cn(
           'relative flex items-center transition-all',
           variant === 'hero' &&
-            'rounded-[var(--radius-md)] border border-border/60 bg-card/90 backdrop-blur-md shadow-xl shadow-primary/10 focus-within:border-primary/50 focus-within:shadow-glow-primary',
+            'rounded-(--radius-md) border border-border/60 bg-card/90 backdrop-blur-md shadow-xl shadow-primary/10 focus-within:border-primary/50 focus-within:shadow-glow-primary',
           variant === 'inline' &&
-            'rounded-[var(--radius)] border border-border bg-card focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-primary/15'
+            'rounded-(--radius) border border-border bg-card focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-primary/15'
         )}
       >
         <Search className="absolute left-4 size-5 text-muted-foreground" />
@@ -103,7 +103,7 @@ export default function CompanySearch({
       </div>
 
       {isOpen && (
-        <ul className="absolute z-50 mt-2 w-full max-h-72 overflow-y-auto rounded-[var(--radius-md)] border border-border/60 bg-popover shadow-xl text-left">
+        <ul className="absolute z-50 mt-2 w-full max-h-72 overflow-y-auto rounded-(--radius-md) border border-border/60 bg-popover shadow-xl text-left">
           {results.length > 0 ? (
             results.map((company, idx) => (
               <li

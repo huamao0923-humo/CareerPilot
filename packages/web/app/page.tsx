@@ -16,13 +16,12 @@ import {
 } from 'lucide-react';
 import CompanySearch from '@/components/company/CompanySearch';
 import { Container } from '@/components/blocks/Container';
-import { PageHero } from '@/components/blocks/PageHero';
 import { SectionHeader } from '@/components/blocks/SectionHeader';
-import { StatCard } from '@/components/blocks/StatCard';
 import { TagPill } from '@/components/blocks/TagPill';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
+import { StarCompass } from '@/components/brand/StarCompass';
 import { cn } from '@/lib/utils';
 
 export const revalidate = 21600; // 6h
@@ -98,36 +97,102 @@ const ENTRY_LINKS: Array<{ icon: LucideIcon; title: string; desc: string; href: 
 export default function HomePage() {
   return (
     <main className="min-h-screen">
-      {/* Hero */}
-      <PageHero
-        variant="home"
-        eyebrow={
-          <>
-            <Sparkles className="size-3.5" /> TAIWAN CAREER GUIDE
-          </>
-        }
-        title={
-          <>
-            你的職涯，
-            <br className="md:hidden" />
-            由<span className="text-gradient-brand">真實數據</span>導航
-          </>
-        }
-        subtitle="告別資訊不對稱。這裡有最真實的薪資結構、面試考題與職場評價。加入我們，一起點亮台灣職場的每一個角落。"
-        bottomSlot={
-          <div className="mx-auto max-w-2xl space-y-8">
-            <CompanySearch />
-            <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm text-muted-foreground">
-              <StatCard variant="inline" tone="primary" label="家公司資料" value="5,200+" icon={<Building2 />} />
-              <StatCard variant="inline" tone="emerald" label="篇真實評論" value="12,438" icon={<Sparkles />} />
-              <StatCard variant="inline" tone="amber" label="大產業涵蓋" value="12" icon={<Globe />} />
+
+      {/* ── Hero ────────────────────────────────────────────────── */}
+      <section className="relative overflow-hidden bg-brand-deep-navy">
+        {/* CSS orbit rings — responsive, always fill section width */}
+        <div aria-hidden className="pointer-events-none absolute inset-0">
+          {/* Ring 1 — outermost */}
+          <div className="absolute left-1/2 top-1/2 h-[140%] w-[160%] -translate-x-1/2 -translate-y-1/2 -rotate-[15deg] rounded-[50%] border border-brand-light/20" />
+          {/* Ring 2 */}
+          <div className="absolute left-1/2 top-1/2 h-[110%] w-[130%] -translate-x-1/2 -translate-y-1/2 rotate-[5deg] rounded-[50%] border border-brand-light/15" />
+          {/* Ring 3 — innermost */}
+          <div className="absolute left-1/2 top-1/2 h-[80%] w-[100%] -translate-x-1/2 -translate-y-1/2 rotate-[22deg] rounded-[50%] border border-brand-sky/20" />
+          {/* Node dots on rings */}
+          <div className="absolute right-[8%] top-1/2 size-2 -translate-y-1/2 rounded-full bg-brand-light shadow-[0_0_8px_2px_#67D6FF]" />
+          <div className="absolute left-[12%] top-[38%] size-1.5 rounded-full bg-brand-sky shadow-[0_0_6px_1px_#2D84FF]" />
+          <div className="absolute right-[20%] bottom-[30%] size-1.5 rounded-full bg-brand-light/80 shadow-[0_0_6px_1px_#67D6FF]" />
+          <div className="absolute left-[30%] bottom-[25%] size-1 rounded-full bg-brand-sky/70" />
+        </div>
+
+        {/* Star compass — decorative anchor (right side, large) */}
+        <div aria-hidden className="pointer-events-none absolute right-[5%] top-1/2 -translate-y-1/2 opacity-20 md:opacity-30">
+          <StarCompass size={320} tone="dark" animated />
+        </div>
+
+        {/* Blue mesh glow blobs */}
+        <div aria-hidden className="pointer-events-none absolute inset-0">
+          <div className="absolute -top-20 left-1/4 size-96 rounded-full bg-brand-icy/25 blur-3xl [animation:var(--animate-blob)]" />
+          <div className="absolute bottom-0 right-1/4 size-80 rounded-full bg-brand-sky/20 blur-3xl [animation:var(--animate-blob)] [animation-delay:-6s]" />
+        </div>
+
+        {/* Hero content */}
+        <Container className="relative z-10 py-24 text-center md:py-32">
+          {/* Eyebrow */}
+          <div className="mb-8 flex justify-center">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] text-white/90 backdrop-blur">
+              <Sparkles className="size-3.5" /> Career Scope · AI 職涯副駕駛
             </div>
           </div>
-        }
-      />
 
-      {/* Persona */}
-      <Container as="section" className="-mt-16 md:-mt-20 relative z-20">
+          {/* Title */}
+          <h1 className="mx-auto max-w-4xl text-5xl font-extrabold leading-[1.1] tracking-tight text-white md:text-7xl">
+            探索
+            <span className="text-gradient-brand-hero">職涯方向</span>
+            <br />
+            成就更好的你
+          </h1>
+
+          {/* Subtitle */}
+          <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-white/75 md:text-xl">
+            Career Scope 用真實數據導航你的職涯：薪資結構、面試考題、職場評價，一站掌握。
+          </p>
+
+          {/* CTA buttons */}
+          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <Button asChild variant="gradient" size="xl" className="shadow-glow-sky">
+              <Link href="/salary-rank">
+                <TrendingUp className="size-4" />
+                探索薪資數據
+              </Link>
+            </Button>
+            <Button
+              asChild
+              size="xl"
+              className="border-2 border-white/30 bg-transparent text-white hover:bg-white/10 hover:border-white/50"
+            >
+              <Link href="/latest-news">
+                <Newspaper className="size-4" />
+                最新情報
+              </Link>
+            </Button>
+          </div>
+
+          {/* Search bar */}
+          <div className="mt-10 mx-auto max-w-xl">
+            <CompanySearch />
+          </div>
+
+          {/* Stats */}
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-white/70">
+            <StatBadge icon={<Building2 className="size-4" />} value="5,200+" label="家公司" />
+            <div className="hidden h-5 w-px bg-white/20 sm:block" />
+            <StatBadge icon={<Sparkles className="size-4" />} value="12,438" label="篇真實評論" />
+            <div className="hidden h-5 w-px bg-white/20 sm:block" />
+            <StatBadge icon={<Globe className="size-4" />} value="12" label="大產業涵蓋" />
+          </div>
+        </Container>
+
+        {/* Gradient fade to background */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute bottom-0 inset-x-0 h-40"
+          style={{ backgroundImage: 'linear-gradient(to bottom, transparent, var(--background))' }}
+        />
+      </section>
+
+      {/* ── Persona Cards (float over gradient fade) ─────────────── */}
+      <Container as="section" className="-mt-8 relative z-10">
         <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
           {PERSONAS.map((p) => (
             <PersonaCard key={p.title} {...p} />
@@ -135,7 +200,7 @@ export default function HomePage() {
         </div>
       </Container>
 
-      {/* 快速入口 */}
+      {/* ── 快速入口 ─────────────────────────────────────────────── */}
       <Container as="section" className="mt-20">
         <SectionHeader
           eyebrow="QUICK START"
@@ -147,10 +212,10 @@ export default function HomePage() {
             <Link
               key={href}
               href={href}
-              className="group flex items-center justify-between rounded-[var(--radius-lg)] border border-border/60 bg-card p-5 transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
+              className="group flex items-center justify-between rounded-lg border border-border/60 bg-card p-5 transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
             >
               <div className="flex items-center gap-4">
-                <div className="flex size-12 items-center justify-center rounded-[var(--radius)] bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                <div className="flex size-12 items-center justify-center rounded-(--radius) bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
                   <Icon className="size-5" />
                 </div>
                 <div>
@@ -164,7 +229,7 @@ export default function HomePage() {
         </div>
       </Container>
 
-      {/* Collections */}
+      {/* ── Collections ──────────────────────────────────────────── */}
       <Container as="section" className="mt-24 md:mt-32">
         <SectionHeader
           align="center"
@@ -179,7 +244,7 @@ export default function HomePage() {
         </div>
       </Container>
 
-      {/* Hot Tags */}
+      {/* ── Hot Tags ─────────────────────────────────────────────── */}
       <section className="mt-24 border-y border-border/50 bg-muted/40 py-16 md:py-20">
         <Container>
           <SectionHeader
@@ -198,25 +263,29 @@ export default function HomePage() {
         </Container>
       </section>
 
-      {/* Bottom CTA */}
+      {/* ── Bottom CTA ───────────────────────────────────────────── */}
       <Container as="section" className="my-20 md:my-28">
-        <div className="relative overflow-hidden rounded-[var(--radius-xl)] bg-foreground px-8 py-14 text-center shadow-2xl md:px-16 md:py-20">
-          <div
-            aria-hidden
-            className="absolute inset-0 opacity-40 mix-blend-screen"
-            style={{ backgroundImage: 'var(--gradient-hero)' }}
-          />
+        <div className="relative overflow-hidden rounded-(--radius-xl) bg-brand-deep-navy px-8 py-16 text-center shadow-2xl md:px-16 md:py-24">
+          {/* Orbit decoration */}
+          <div aria-hidden className="pointer-events-none absolute inset-0">
+            <div className="absolute left-1/2 top-1/2 h-[200%] w-[180%] -translate-x-1/2 -translate-y-1/2 -rotate-[12deg] rounded-[50%] border border-brand-light/15" />
+            <div className="absolute left-1/2 top-1/2 h-[150%] w-[130%] -translate-x-1/2 -translate-y-1/2 rotate-[8deg] rounded-[50%] border border-brand-sky/12" />
+          </div>
+          <div aria-hidden className="pointer-events-none absolute right-8 top-1/2 -translate-y-1/2 opacity-15 md:right-16">
+            <StarCompass size={180} tone="dark" animated />
+          </div>
+
           <div className="relative">
-            <Badge variant="hot" className="mb-5">
-              <Sparkles className="size-3" /> 加入社群
+            <Badge variant="hot" className="mb-6">
+              <Sparkles className="size-3" /> 加入 Career Scope 社群
             </Badge>
-            <h2 className="text-3xl font-extrabold leading-tight text-background md:text-5xl">
+            <h2 className="text-3xl font-extrabold leading-tight text-white md:text-5xl">
               你的經驗，能改變
-              <br className="md:hidden" />
+              <br />
               某個人的職涯
             </h2>
-            <p className="mx-auto mt-5 max-w-xl text-background/70 md:text-lg">
-              現在就加入全台最大的職人社群，累積貢獻值，解鎖更多進階數據。
+            <p className="mx-auto mt-5 max-w-xl text-white/70 md:text-lg">
+              現在就加入 Career Scope 職人社群，累積貢獻值、解鎖更多進階數據。
             </p>
             <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Button asChild variant="gradient" size="xl">
@@ -228,7 +297,7 @@ export default function HomePage() {
               <Button
                 asChild
                 size="xl"
-                className="border-2 border-background/30 bg-transparent text-background hover:bg-background/10"
+                className="border-2 border-white/30 bg-transparent text-white hover:bg-white/10"
               >
                 <Link href="/register">免費註冊會員</Link>
               </Button>
@@ -237,6 +306,18 @@ export default function HomePage() {
         </div>
       </Container>
     </main>
+  );
+}
+
+// ── Helper components ──────────────────────────────────────────
+
+function StatBadge({ icon, value, label }: { icon: React.ReactNode; value: string; label: string }) {
+  return (
+    <div className="flex items-center gap-2 text-sm">
+      <span className="text-brand-light">{icon}</span>
+      <span className="font-extrabold tabular-nums text-white">{value}</span>
+      <span>{label}</span>
+    </div>
   );
 }
 
@@ -256,6 +337,15 @@ const TONE_GLOW: Record<Tone, string> = {
   amber: 'group-hover:shadow-glow-amber',
   sky: 'group-hover:shadow-glow-primary',
   violet: 'group-hover:shadow-glow-primary',
+};
+
+const TONE_BAR: Record<Tone, string> = {
+  primary: 'bg-primary',
+  coral: 'bg-coral',
+  emerald: 'bg-emerald-brand',
+  amber: 'bg-amber-brand',
+  sky: 'bg-sky-brand',
+  violet: 'bg-violet-brand',
 };
 
 function PersonaCard({
@@ -278,18 +368,20 @@ function PersonaCard({
   return (
     <Card
       className={cn(
-        'group relative gap-5 transition-all duration-300 hover:-translate-y-1 hover:border-primary/20',
+        'group relative gap-5 overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:border-primary/20',
         TONE_GLOW[tone]
       )}
     >
+      {/* Colour bar at top */}
+      <div className={cn('absolute inset-x-0 top-0 h-1', TONE_BAR[tone])} />
       {badge && (
-        <Badge variant="hot" className="absolute right-5 top-5">
+        <Badge variant="hot" className="absolute right-5 top-4">
           {badge}
         </Badge>
       )}
       <div
         className={cn(
-          'flex size-14 items-center justify-center rounded-[var(--radius-md)] [&_svg]:size-7 transition-transform group-hover:scale-105',
+          'mt-2 flex size-14 items-center justify-center rounded-(--radius-md) [&_svg]:size-7 transition-transform group-hover:scale-105',
           TONE_BG[tone]
         )}
       >
@@ -329,11 +421,11 @@ function CollectionCard({
   return (
     <Link
       href={href}
-      className="group flex flex-col gap-4 rounded-[var(--radius-lg)] border border-border/60 bg-card p-6 transition-all hover:-translate-y-1 hover:border-primary/30 hover:shadow-md"
+      className="group flex flex-col gap-4 rounded-lg border border-border/60 bg-card p-6 transition-all hover:-translate-y-1 hover:border-primary/30 hover:shadow-md"
     >
       <div
         className={cn(
-          'flex size-12 items-center justify-center rounded-[var(--radius)] [&_svg]:size-6 transition-transform group-hover:scale-110',
+          'flex size-12 items-center justify-center rounded-(--radius) [&_svg]:size-6 transition-transform group-hover:scale-110',
           TONE_BG[tone]
         )}
       >

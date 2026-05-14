@@ -45,6 +45,7 @@ export default async function CompaniesPage({ searchParams }: PageProps) {
   return (
     <main className="min-h-screen">
       <PageHero
+        tone="dark"
         eyebrow={
           <>
             <Sparkles className="size-3.5" /> DISCOVER & CONNECT
@@ -52,7 +53,7 @@ export default async function CompaniesPage({ searchParams }: PageProps) {
         }
         title={
           <>
-            探索全台<span className="text-gradient-brand">幸福企業</span>
+            探索全台<span className="text-gradient-brand-hero">幸福企業</span>
           </>
         }
         subtitle="海量職缺與真實評價，助你找到心目中的理想職場。輸入公司名稱，立即查看詳細情報。"

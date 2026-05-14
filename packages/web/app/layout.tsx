@@ -1,11 +1,17 @@
 import type { Metadata } from 'next';
-import { Geist, Noto_Sans_TC } from 'next/font/google';
+import { Inter, Noto_Sans_TC } from 'next/font/google';
 import './globals.css';
 import { AuthProvider } from '@/components/providers/AuthProvider';
 import Navbar from '@/components/layout/Navbar';
+import Footer from '@/components/layout/Footer';
 import { Toaster } from '@/components/ui/sonner';
 
-const geist = Geist({ subsets: ['latin'], variable: '--font-geist', display: 'swap' });
+const inter = Inter({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-inter',
+  display: 'swap',
+});
 const notoSansTC = Noto_Sans_TC({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700', '800'],
@@ -13,18 +19,36 @@ const notoSansTC = Noto_Sans_TC({
   display: 'swap',
 });
 
+const SITE_NAME = 'Career Scope 職涯系統';
+const SITE_TAGLINE = '探索職涯方向・成就更好的你';
+const SITE_DESCRIPTION =
+  '探索職涯方向・成就更好的你 — Career Scope 用真實數據導航你的職涯：面試心得、薪資揭露、職場現況一站掌握。';
+
 export const metadata: Metadata = {
-  title: { default: '台灣職人攻略網', template: '%s | 台灣職人攻略網' },
-  description: '全台最真實的職場情報：面試心得、薪資揭露、職場現況',
+  title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    title: SITE_NAME,
+    description: SITE_TAGLINE,
+    siteName: SITE_NAME,
+    locale: 'zh_TW',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: SITE_NAME,
+    description: SITE_TAGLINE,
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="zh-TW">
-      <body className={`${geist.variable} ${notoSansTC.variable} font-sans antialiased bg-background text-foreground`}>
+      <body className={`${inter.variable} ${notoSansTC.variable} font-sans antialiased bg-background text-foreground`}>
         <AuthProvider>
           <Navbar />
           {children}
+          <Footer />
         </AuthProvider>
         <Toaster richColors position="top-center" />
       </body>

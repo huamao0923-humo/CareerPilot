@@ -9,12 +9,12 @@ export default function Loading() {
           <Skeleton className="mx-auto mb-5 h-7 w-40 rounded-full" />
           <Skeleton className="mx-auto mb-3 h-12 w-72" />
           <Skeleton className="mx-auto mb-8 h-4 w-96" />
-          <Skeleton className="mx-auto h-14 w-full max-w-xl rounded-[var(--radius-md)]" />
+          <Skeleton className="mx-auto h-14 w-full max-w-xl rounded-(--radius-md)" />
         </div>
       </section>
 
       <Container className="py-12">
-        <Skeleton className="mb-8 h-32 rounded-[var(--radius-lg)]" />
+        <Skeleton className="mb-8 h-32 rounded-lg" />
         <div className="space-y-12">
           {[0, 1].map((i) => (
             <section key={i}>

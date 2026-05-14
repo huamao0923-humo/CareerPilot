@@ -73,14 +73,15 @@ export default function StrategyClient() {
     <main className="min-h-screen pb-20">
       <PageHero
         variant="inner"
+        tone="dark"
         eyebrow={<><Compass className="size-3.5" /> STRATEGY ROOM</>}
-        title={<>求職<span className="text-gradient-brand">戰情室</span></>}
+        title={<>求職<span className="text-gradient-brand-hero">戰情室</span></>}
         subtitle="不僅幫你比較眼前的 Offer，更用大數據預測未來路徑。理性決策，感性生活。"
       />
 
       <Container className="py-10 space-y-10">
         {/* Offer 決策矩陣 */}
-        <section className="rounded-[var(--radius-lg)] border border-border/60 bg-card p-6 md:p-8">
+        <section className="rounded-lg border border-border/60 bg-card p-6 md:p-8">
           <SectionHeader
             icon={<Scale />}
             title="Offer 決策矩陣"
@@ -108,7 +109,7 @@ export default function StrategyClient() {
         </section>
 
         {/* 職涯路徑 */}
-        <section className="rounded-[var(--radius-lg)] border border-border/60 bg-card p-6 md:p-8">
+        <section className="rounded-lg border border-border/60 bg-card p-6 md:p-8">
           <SectionHeader
             icon={<Map />}
             title="轉職路徑導航"
@@ -127,7 +128,7 @@ export default function StrategyClient() {
                     type="button"
                     onClick={() => setSelectedRole(role)}
                     className={cn(
-                      'flex items-center justify-between rounded-[var(--radius)] px-4 py-3 text-sm font-bold transition-all',
+                      'flex items-center justify-between rounded-(--radius) px-4 py-3 text-sm font-bold transition-all',
                       selectedRole === role
                         ? 'bg-primary text-primary-foreground shadow-glow-primary'
                         : 'bg-muted text-foreground/80 hover:bg-muted hover:text-foreground'
@@ -138,7 +139,7 @@ export default function StrategyClient() {
                   </button>
                 ))}
               </div>
-              <div className="mt-6 flex items-start gap-2 rounded-[var(--radius)] border border-amber-brand/30 bg-amber-brand/5 p-4">
+              <div className="mt-6 flex items-start gap-2 rounded-(--radius) border border-amber-brand/30 bg-amber-brand/5 p-4">
                 <Lightbulb className="mt-0.5 size-4 shrink-0 text-amber-brand" />
                 <p className="text-xs font-medium leading-relaxed text-amber-brand/90">
                   此數據來自模擬大數據分析，僅供參考。
@@ -153,8 +154,8 @@ export default function StrategyClient() {
               <div className="relative space-y-6 border-l-2 border-dashed border-border pl-8">
                 {CAREER_PATHS[selectedRole].map((path, idx) => (
                   <div key={idx} className="group relative">
-                    <div className="absolute -left-[42px] top-1/2 size-5 -translate-y-1/2 rounded-full border-4 border-card bg-primary/40 transition-all group-hover:scale-125 group-hover:bg-primary" />
-                    <div className="flex flex-col justify-between gap-3 rounded-[var(--radius-md)] border border-border/60 bg-card p-5 transition-all hover:border-primary/30 hover:shadow-md sm:flex-row sm:items-center">
+                    <div className="absolute -left-10.5 top-1/2 size-5 -translate-y-1/2 rounded-full border-4 border-card bg-primary/40 transition-all group-hover:scale-125 group-hover:bg-primary" />
+                    <div className="flex flex-col justify-between gap-3 rounded-(--radius-md) border border-border/60 bg-card p-5 transition-all hover:border-primary/30 hover:shadow-md sm:flex-row sm:items-center">
                       <div>
                         <div className="mb-1 flex items-center gap-2">
                           <h4 className="text-base font-extrabold text-foreground">{path.target}</h4>
@@ -174,7 +175,7 @@ export default function StrategyClient() {
                         </div>
                         <div className="hidden h-2 w-24 overflow-hidden rounded-full bg-muted sm:block">
                           <div
-                            className="h-full rounded-full bg-gradient-to-r from-primary to-coral transition-[width] duration-700"
+                            className="h-full rounded-full bg-linear-to-r from-primary to-coral transition-[width] duration-700"
                             style={{ width: `${path.percent}%` }}
                           />
                         </div>
@@ -208,7 +209,7 @@ function OfferCard({
   return (
     <div
       className={cn(
-        'rounded-[var(--radius-lg)] border-2 p-5 transition-all md:p-6',
+        'rounded-lg border-2 p-5 transition-all md:p-6',
         winner ? `${winnerBorder} ${winnerBg} shadow-md scale-[1.01]` : 'border-border bg-muted/40'
       )}
     >
@@ -249,7 +250,7 @@ function OfferCard({
             <select
               value={offer.wlb}
               onChange={(e) => setOffer({ ...offer, wlb: Number(e.target.value) })}
-              className="h-11 w-full rounded-[var(--radius)] border border-border bg-card px-4 text-sm font-medium outline-none focus:border-primary"
+              className="h-11 w-full rounded-(--radius) border border-border bg-card px-4 text-sm font-medium outline-none focus:border-primary"
             >
               {[1, 2, 3, 4, 5].map((n) => (
                 <option key={n} value={n}>
@@ -263,7 +264,7 @@ function OfferCard({
             <select
               value={offer.growth}
               onChange={(e) => setOffer({ ...offer, growth: Number(e.target.value) })}
-              className="h-11 w-full rounded-[var(--radius)] border border-border bg-card px-4 text-sm font-medium outline-none focus:border-primary"
+              className="h-11 w-full rounded-(--radius) border border-border bg-card px-4 text-sm font-medium outline-none focus:border-primary"
             >
               {[1, 2, 3, 4, 5].map((n) => (
                 <option key={n} value={n}>

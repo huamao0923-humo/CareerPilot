@@ -34,7 +34,7 @@ export default function PostCard({ post }: { post: Post }) {
   return (
     <Link
       href={href}
-      className="group relative flex flex-col gap-3 rounded-[var(--radius-lg)] border border-border/60 bg-card p-5 transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
+      className="group relative flex flex-col gap-3 rounded-lg border border-border/60 bg-card p-5 transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
     >
       <div className="flex items-center justify-between gap-2">
         <Badge variant={isInterview ? 'primary' : 'emerald'} className="gap-1">
@@ -61,7 +61,7 @@ export default function PostCard({ post }: { post: Post }) {
         </p>
       </div>
 
-      <div className="rounded-[var(--radius)] bg-emerald-brand/10 p-3">
+      <div className="rounded-(--radius) bg-emerald-brand/10 p-3">
         <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-brand/80">
           {salary.label}
         </div>

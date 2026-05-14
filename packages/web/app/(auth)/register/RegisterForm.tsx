@@ -73,7 +73,7 @@ export default function RegisterForm() {
       }
     >
       {error && (
-        <div className="mb-5 flex items-start gap-2 rounded-[var(--radius)] border border-destructive/30 bg-destructive/5 p-3 text-sm font-medium text-destructive">
+        <div className="mb-5 flex items-start gap-2 rounded-(--radius) border border-destructive/30 bg-destructive/5 p-3 text-sm font-medium text-destructive">
           <AlertCircle className="mt-0.5 size-4 shrink-0" />
           {error}
         </div>
@@ -132,7 +132,7 @@ export default function RegisterForm() {
           />
         </div>
 
-        <div className="rounded-[var(--radius-md)] border border-primary/20 bg-primary/5 p-4">
+        <div className="rounded-(--radius-md) border border-primary/20 bg-primary/5 p-4">
           <p className="mb-3 text-sm font-bold text-foreground">年資資訊</p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1">

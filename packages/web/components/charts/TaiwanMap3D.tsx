@@ -67,9 +67,9 @@ export default function TaiwanMap3D({ data, onCityClick, className }: Props) {
       colorScale: scaleLinear<string>()
         .domain([min, mid, max])
         .range([
-          'oklch(0.85 0.05 230)', // 低薪：淺藍
-          'oklch(0.6 0.2 270)', // 中段：紫
-          'oklch(0.65 0.22 25)', // 高薪：珊瑚紅
+          'oklch(0.82 0.15 230)', // 低薪：Light Blue
+          'oklch(0.48 0.22 265)', // 中段：Icy Blue
+          'oklch(0.28 0.14 265)', // 高薪：Deep Navy
         ]),
       salaryRange: { min, mid, max },
     };
@@ -103,15 +103,15 @@ export default function TaiwanMap3D({ data, onCityClick, className }: Props) {
     <div
       ref={containerRef}
       className={cn(
-        'relative w-full overflow-hidden rounded-[var(--radius-lg)] border border-border/60 bg-gradient-to-b from-background via-card to-muted/30 shadow-sm',
-        'h-[480px] md:h-[600px]',
+        'relative w-full overflow-hidden rounded-lg border border-border/60 bg-linear-to-b from-background via-card to-muted/30 shadow-sm',
+        'h-120 md:h-150',
         className,
       )}
     >
       {/* 標題 */}
       <div className="pointer-events-none absolute left-5 top-5 z-20 select-none md:left-6 md:top-6">
         <div className="flex items-center gap-2">
-          <div className="flex size-10 items-center justify-center rounded-[var(--radius)] bg-primary/10 text-primary">
+          <div className="flex size-10 items-center justify-center rounded-(--radius) bg-primary/10 text-primary">
             <Map className="size-5" />
           </div>
           <div>
@@ -125,7 +125,7 @@ export default function TaiwanMap3D({ data, onCityClick, className }: Props) {
         </div>
 
         {/* Legend */}
-        <div className="mt-3 inline-block rounded-[var(--radius)] border border-border/60 bg-card/80 p-3 backdrop-blur-sm">
+        <div className="mt-3 inline-block rounded-(--radius) border border-border/60 bg-card/80 p-3 backdrop-blur-sm">
           <div className="mb-1.5 flex items-center justify-between gap-3 text-[10px] font-bold text-muted-foreground">
             <span className="tabular-nums">{salaryRange.min}k</span>
             <span className="tracking-widest">年薪熱度</span>
@@ -135,7 +135,7 @@ export default function TaiwanMap3D({ data, onCityClick, className }: Props) {
             className="h-2 w-44 rounded-full"
             style={{
               backgroundImage:
-                'linear-gradient(to right, oklch(0.85 0.05 230), oklch(0.6 0.2 270), oklch(0.65 0.22 25))',
+                'linear-gradient(to right, oklch(0.82 0.15 230), oklch(0.48 0.22 265), oklch(0.28 0.14 265))',
             }}
           />
         </div>
@@ -143,7 +143,7 @@ export default function TaiwanMap3D({ data, onCityClick, className }: Props) {
 
       {/* 右上 badge */}
       <div className="pointer-events-none absolute right-5 top-5 z-20 hidden md:block">
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-violet-brand/30 bg-violet-brand/10 px-3 py-1.5 text-[11px] font-bold text-violet-brand">
+        <div className="inline-flex items-center gap-1.5 rounded-full border border-brand-career-blue/30 bg-brand-mist/60 px-3 py-1.5 text-[11px] font-bold text-brand-career-blue">
           <Sparkles className="size-3" />
           3D Interactive
         </div>
@@ -243,7 +243,7 @@ export default function TaiwanMap3D({ data, onCityClick, className }: Props) {
             top: Math.max(tooltipPos.y - 12, 200),
           }}
         >
-          <div className="relative rounded-[var(--radius)] border border-border/40 bg-foreground/95 p-3.5 text-background shadow-lg backdrop-blur">
+          <div className="relative rounded-(--radius) border border-border/40 bg-foreground/95 p-3.5 text-background shadow-lg backdrop-blur">
             <div className="mb-2 flex items-start justify-between gap-2 border-b border-background/10 pb-2">
               <span className="text-base font-extrabold">{hovered.name}</span>
               {hovered.sourceType === 'PLATFORM' ? (
@@ -274,12 +274,12 @@ export default function TaiwanMap3D({ data, onCityClick, className }: Props) {
               <Row
                 label="優勢產業"
                 value={
-                  <span className="max-w-[120px] truncate text-xs font-bold text-amber-brand">
+                  <span className="max-w-30 truncate text-xs font-bold text-amber-brand">
                     {hovered.dominantIndustry}
                   </span>
                 }
               />
-              <div className="mt-2 flex items-center justify-between rounded-[var(--radius-sm)] bg-background/10 px-2.5 py-1.5">
+              <div className="mt-2 flex items-center justify-between rounded-sm bg-background/10 px-2.5 py-1.5">
                 <span className="text-[10px] font-medium text-background/60">站內情報</span>
                 <span className="text-xs font-bold tabular-nums">
                   📄 {hovered.realPostCount} 篇

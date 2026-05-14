@@ -4,7 +4,7 @@ export function Skeleton({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="skeleton"
-      className={cn('animate-pulse rounded-[var(--radius)] bg-muted', className)}
+      className={cn('animate-pulse rounded-(--radius) bg-muted', className)}
       {...props}
     />
   );
@@ -12,14 +12,14 @@ export function Skeleton({ className, ...props }: React.ComponentProps<'div'>) {
 
 export function CardSkeleton() {
   return (
-    <div className="bg-card rounded-[var(--radius-lg)] border border-border/60 p-6 animate-pulse">
+    <div className="bg-card rounded-lg border border-border/60 p-6 animate-pulse">
       <div className="flex items-center justify-between mb-3">
         <Skeleton className="h-5 w-16 rounded-full" />
         <Skeleton className="h-3 w-20" />
       </div>
       <Skeleton className="h-6 w-3/4 mb-2" />
       <Skeleton className="h-4 w-1/2 mb-4" />
-      <div className="bg-muted rounded-[var(--radius)] p-3 mb-3 space-y-2">
+      <div className="bg-muted rounded-(--radius) p-3 mb-3 space-y-2">
         <Skeleton className="h-3 w-12 bg-border" />
         <Skeleton className="h-5 w-24 bg-border" />
         <Skeleton className="h-3 w-20 bg-border" />

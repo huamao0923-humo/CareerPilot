@@ -122,7 +122,7 @@ export default function ProfileClient() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[20rem_1fr]">
         {/* 左側：個人資料卡 */}
         <aside className="space-y-4 lg:sticky lg:top-24 lg:h-fit">
-          <div className="rounded-[var(--radius-lg)] border border-border/60 bg-card p-6 text-center">
+          <div className="rounded-lg border border-border/60 bg-card p-6 text-center">
             <Avatar className="mx-auto mb-3 size-20 shadow-glow-primary">
               <AvatarFallback className="text-2xl">
                 {user.nickname.charAt(0).toUpperCase()}
@@ -132,14 +132,14 @@ export default function ProfileClient() {
             <p className="text-xs text-muted-foreground">{user.email}</p>
           </div>
 
-          <div className="rounded-[var(--radius-lg)] border border-amber-brand/30 bg-amber-brand/5 p-5 text-center">
+          <div className="rounded-lg border border-amber-brand/30 bg-amber-brand/5 p-5 text-center">
             <div className="flex items-center justify-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-brand/80">
               <Coins className="size-3.5" /> T 幣餘額
             </div>
             <div className="mt-1 text-3xl font-extrabold text-amber-brand">{user.t_coins}</div>
           </div>
 
-          <div className="rounded-[var(--radius-lg)] border border-border/60 bg-card p-5">
+          <div className="rounded-lg border border-border/60 bg-card p-5">
             {editing ? (
               <div className="space-y-3">
                 <div className="space-y-1">
@@ -238,7 +238,7 @@ export default function ProfileClient() {
 
         {/* 右側：文章列表 */}
         <main>
-          <div className="rounded-[var(--radius-lg)] border border-border/60 bg-card overflow-hidden">
+          <div className="rounded-lg border border-border/60 bg-card overflow-hidden">
             <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)} className="gap-0">
               <div className="border-b border-border/60 p-4">
                 <TabsList>
@@ -292,7 +292,7 @@ export default function ProfileClient() {
                         <Link
                           key={post.id}
                           href={href}
-                          className="group block rounded-[var(--radius-md)] border border-border/60 bg-card p-4 transition-all hover:border-primary/30 hover:bg-primary/5"
+                          className="group block rounded-(--radius-md) border border-border/60 bg-card p-4 transition-all hover:border-primary/30 hover:bg-primary/5"
                         >
                           <div className="mb-1 flex items-center justify-between">
                             <span className="text-sm font-bold text-foreground transition-colors group-hover:text-primary">

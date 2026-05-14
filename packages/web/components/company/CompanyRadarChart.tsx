@@ -31,7 +31,7 @@ export default function CompanyRadarChart({ ratings }: { ratings?: Ratings }) {
   ][];
 
   return (
-    <div className="rounded-[var(--radius-lg)] border border-border/60 bg-card p-6">
+    <div className="rounded-lg border border-border/60 bg-card p-6">
       <h3 className="mb-5 flex items-center gap-2 text-lg font-bold text-foreground">
         <BarChart3 className="size-5 text-primary" />
         多維度評分

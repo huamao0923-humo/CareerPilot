@@ -14,7 +14,7 @@ export function AuthCard({ title, description, children, footer, className }: Au
   return (
     <div
       className={cn(
-        'relative overflow-hidden rounded-[var(--radius-xl)] border border-border/60 bg-card p-7 shadow-xl shadow-primary/5 md:p-9',
+        'relative overflow-hidden rounded-(--radius-xl) border border-border/60 bg-card p-7 shadow-xl shadow-primary/5 md:p-9',
         className
       )}
     >
@@ -23,7 +23,7 @@ export function AuthCard({ title, description, children, footer, className }: Au
         className="absolute inset-x-0 top-0 h-1 bg-gradient-cta"
       />
       <Link href="/" className="mb-6 inline-flex items-center gap-2">
-        <span className="flex size-9 items-center justify-center rounded-[var(--radius)] bg-gradient-cta font-extrabold text-white shadow-glow-primary">
+        <span className="flex size-9 items-center justify-center rounded-(--radius) bg-gradient-cta font-extrabold text-white shadow-glow-primary">
           職
         </span>
         <span className="text-base font-extrabold tracking-tight text-foreground">

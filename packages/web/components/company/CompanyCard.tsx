@@ -21,17 +21,17 @@ export default function CompanyCard({ company, rank }: { company: RankCompany; r
   return (
     <Link
       href={`/companies/${company.id}`}
-      className="group relative flex h-full flex-col gap-4 rounded-[var(--radius-lg)] border border-border/60 bg-card p-5 transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
+      className="group relative flex h-full flex-col gap-4 rounded-lg border border-border/60 bg-card p-5 transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
     >
       {rank !== undefined && rank <= 3 && (
         <div
           className={
             'absolute -left-2 -top-2 flex size-9 items-center justify-center rounded-full text-sm font-extrabold text-white shadow-md ' +
             (rank === 1
-              ? 'bg-gradient-to-br from-amber-brand to-coral'
+              ? 'bg-linear-to-br from-amber-brand to-coral'
               : rank === 2
-                ? 'bg-gradient-to-br from-foreground/80 to-foreground'
-                : 'bg-gradient-to-br from-coral to-violet-brand')
+                ? 'bg-linear-to-br from-foreground/80 to-foreground'
+                : 'bg-linear-to-br from-coral to-violet-brand')
           }
         >
           #{rank}

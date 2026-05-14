@@ -31,10 +31,10 @@ export default function IndustryFilter() {
   };
 
   return (
-    <section className="mb-8 rounded-[var(--radius-lg)] border border-border/60 bg-card p-5 md:p-6">
+    <section className="mb-8 rounded-lg border border-border/60 bg-card p-5 md:p-6">
       <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="flex items-center gap-3">
-          <div className="flex size-10 items-center justify-center rounded-[var(--radius)] bg-primary/10 text-primary">
+          <div className="flex size-10 items-center justify-center rounded-(--radius) bg-primary/10 text-primary">
             <Filter className="size-5" />
           </div>
           <div>
@@ -45,7 +45,7 @@ export default function IndustryFilter() {
         <select
           value={current}
           onChange={(e) => handleChange(e.target.value)}
-          className="h-10 rounded-[var(--radius)] border border-border bg-card px-4 text-sm font-medium text-foreground outline-none transition-colors focus:border-primary"
+          className="h-10 rounded-(--radius) border border-border bg-card px-4 text-sm font-medium text-foreground outline-none transition-colors focus:border-primary"
         >
           <option value="">全部產業</option>
           {INDUSTRIES.map((i) => (

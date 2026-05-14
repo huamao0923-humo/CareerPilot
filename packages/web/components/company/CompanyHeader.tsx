@@ -48,7 +48,7 @@ export default function CompanyHeader({
 
       <Container className="relative z-10">
         <div className="mb-8 flex items-start gap-4">
-          <div className="flex size-16 shrink-0 items-center justify-center rounded-[var(--radius-lg)] bg-gradient-cta text-2xl font-extrabold text-white shadow-glow-primary">
+          <div className="flex size-16 shrink-0 items-center justify-center rounded-lg bg-gradient-cta text-2xl font-extrabold text-white shadow-glow-primary">
             {name.charAt(0)}
           </div>
           <div className="min-w-0 flex-1">
@@ -88,7 +88,7 @@ export default function CompanyHeader({
         </div>
 
         {(address || websiteUrl) && (
-          <div className="rounded-[var(--radius-md)] border border-border/60 bg-card/80 p-4 text-sm text-muted-foreground backdrop-blur space-y-1.5">
+          <div className="rounded-(--radius-md) border border-border/60 bg-card/80 p-4 text-sm text-muted-foreground backdrop-blur space-y-1.5">
             {address && (
               <p className="flex items-start gap-2">
                 <MapPin className="mt-0.5 size-4 shrink-0 text-primary" />

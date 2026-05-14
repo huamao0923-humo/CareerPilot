@@ -4,34 +4,43 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ----------------------------------------------------------------
- * 設計 Tokens — 活力品牌彩色風
+ * 設計 Tokens — Career Scope 深藍品牌系統
  * ---------------------------------------------------------------- */
 
 :root {
   /* Surface */
-  --background: oklch(0.985 0.002 90);
-  --foreground: oklch(0.13 0.02 280);
+  --background: oklch(0.985 0.005 250);
+  --foreground: oklch(0.18 0.04 265);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.13 0.02 280);
+  --card-foreground: oklch(0.18 0.04 265);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.13 0.02 280);
-  --muted: oklch(0.96 0.005 90);
-  --muted-foreground: oklch(0.5 0.02 280);
-  --border: oklch(0.92 0.005 90);
-  --input: oklch(0.94 0.005 90);
-  --ring: oklch(0.55 0.25 270);
+  --popover-foreground: oklch(0.18 0.04 265);
+  --muted: oklch(0.96 0.02 250);
+  --muted-foreground: oklch(0.5 0.04 265);
+  --border: oklch(0.92 0.03 250);
+  --input: oklch(0.94 0.02 250);
+  --ring: oklch(0.40 0.20 265);
 
-  /* Brand */
-  --primary: oklch(0.55 0.25 270);
+  /* Career Scope 品牌色票 */
+  --brand-deep-navy: oklch(0.28 0.14 265);   /* #03286B */
+  --brand-career-blue: oklch(0.40 0.20 265); /* #0034AF — 主色 */
+  --brand-icy: oklch(0.48 0.22 265);         /* #0A4CD0 */
+  --brand-sky: oklch(0.65 0.20 255);         /* #2D84FF */
+  --brand-light: oklch(0.82 0.15 230);       /* #67D6FF */
+  --brand-mist: oklch(0.96 0.02 250);        /* #E6F1FF */
+  --brand-cool-gray: oklch(0.92 0.03 250);   /* #D6E6FF */
+
+  /* Brand 角色映射（取代原紫色 primary） */
+  --primary: var(--brand-career-blue);
   --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.96 0.005 90);
-  --secondary-foreground: oklch(0.13 0.02 280);
-  --accent: oklch(0.96 0.02 270);
-  --accent-foreground: oklch(0.55 0.25 270);
+  --secondary: oklch(0.96 0.02 250);
+  --secondary-foreground: oklch(0.18 0.04 265);
+  --accent: var(--brand-mist);
+  --accent-foreground: var(--brand-career-blue);
   --destructive: oklch(0.62 0.22 27);
   --destructive-foreground: oklch(1 0 0);
 
-  /* 多彩品牌 accent */
+  /* 多彩 accent — 保留給狀態色 & 資料分類 */
   --coral: oklch(0.7 0.2 25);
   --coral-foreground: oklch(1 0 0);
   --emerald: oklch(0.69 0.16 162);
@@ -43,12 +52,12 @@
   --violet: oklch(0.62 0.22 295);
   --violet-foreground: oklch(1 0 0);
 
-  /* Chart palette (recharts 用) */
-  --chart-1: oklch(0.55 0.25 270);
+  /* Chart palette — chart-1 改藍與主色一致；其餘保留多彩 */
+  --chart-1: var(--brand-career-blue);
   --chart-2: oklch(0.69 0.16 162);
   --chart-3: oklch(0.78 0.16 70);
   --chart-4: oklch(0.7 0.2 25);
-  --chart-5: oklch(0.7 0.14 230);
+  --chart-5: var(--brand-light);
 
   /* 圓角 */
   --radius-sm: 8px;
@@ -57,18 +66,20 @@
   --radius-lg: 20px;
   --radius-xl: 32px;
 
-  /* 陰影 */
-  --shadow-glow-primary: 0 10px 30px -10px color-mix(in oklch, var(--primary) 45%, transparent);
+  /* 陰影 — primary glow 改為藍色 */
+  --shadow-glow-primary: 0 10px 30px -10px color-mix(in oklch, var(--brand-career-blue) 55%, transparent);
+  --shadow-glow-sky: 0 10px 30px -10px color-mix(in oklch, var(--brand-sky) 50%, transparent);
   --shadow-glow-coral: 0 10px 30px -10px color-mix(in oklch, var(--coral) 45%, transparent);
   --shadow-glow-emerald: 0 10px 30px -10px color-mix(in oklch, var(--emerald) 40%, transparent);
   --shadow-glow-amber: 0 10px 30px -10px color-mix(in oklch, var(--amber) 40%, transparent);
 
-  /* 漸層 */
-  --gradient-cta: linear-gradient(135deg, var(--primary) 0%, var(--coral) 100%);
+  /* 漸層 — 全藍 */
+  --gradient-cta: linear-gradient(135deg, var(--brand-deep-navy) 0%, var(--brand-career-blue) 55%, var(--brand-sky) 100%);
   --gradient-hero:
-    radial-gradient(at 20% 20%, color-mix(in oklch, var(--violet) 35%, transparent) 0px, transparent 50%),
-    radial-gradient(at 80% 0%, color-mix(in oklch, var(--coral) 30%, transparent) 0px, transparent 50%),
-    radial-gradient(at 50% 100%, color-mix(in oklch, var(--amber) 25%, transparent) 0px, transparent 50%);
+    radial-gradient(at 20% 20%, color-mix(in oklch, var(--brand-career-blue) 30%, transparent) 0px, transparent 50%),
+    radial-gradient(at 80% 0%, color-mix(in oklch, var(--brand-sky) 25%, transparent) 0px, transparent 50%),
+    radial-gradient(at 50% 100%, color-mix(in oklch, var(--brand-light) 30%, transparent) 0px, transparent 55%);
+  --gradient-hero-dark: linear-gradient(160deg, #03286B 0%, #0034AF 55%, #0A4CD0 100%);
 }
 
 /* ----------------------------------------------------------------
@@ -89,7 +100,7 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  /* Brand */
+  /* Brand 角色 */
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
@@ -98,6 +109,15 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+
+  /* Career Scope 品牌色 */
+  --color-brand-deep-navy: var(--brand-deep-navy);
+  --color-brand-career-blue: var(--brand-career-blue);
+  --color-brand-icy: var(--brand-icy);
+  --color-brand-sky: var(--brand-sky);
+  --color-brand-light: var(--brand-light);
+  --color-brand-mist: var(--brand-mist);
+  --color-brand-cool-gray: var(--brand-cool-gray);
 
   /* 多彩 accent */
   --color-coral: var(--coral);
@@ -118,10 +138,10 @@
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
 
-  /* 字型 */
-  --font-sans: var(--font-geist), var(--font-noto-sans-tc), ui-sans-serif, system-ui, sans-serif;
+  /* 字型 — Inter 取代 Geist */
+  --font-sans: var(--font-inter), var(--font-noto-sans-tc), ui-sans-serif, system-ui, sans-serif;
 
-  /* 字級階梯 (line-height 透過 / 隔開) */
+  /* 字級階梯 */
   --text-display: 4rem;
   --text-display--line-height: 1.1;
   --text-display--letter-spacing: -0.025em;
@@ -149,6 +169,8 @@
   /* 動畫 */
   --animate-blob: blob 14s ease-in-out infinite;
   --animate-shimmer: shimmer 2.5s linear infinite;
+  --animate-orbit: orbit 30s linear infinite;
+  --animate-twinkle: twinkle 3.5s ease-in-out infinite;
 }
 
 /* ----------------------------------------------------------------
@@ -175,11 +197,10 @@
   }
 
   ::selection {
-    background-color: color-mix(in oklch, var(--primary) 25%, transparent);
+    background-color: color-mix(in oklch, var(--brand-career-blue) 25%, transparent);
     color: var(--foreground);
   }
 
-  /* Focus ring 統一 */
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
@@ -201,14 +222,31 @@
   100% { background-position: 1000px 0; }
 }
 
-/* Marquee for NewsTicker */
 @keyframes marquee {
   0% { transform: translateX(0); }
   100% { transform: translateX(-50%); }
 }
 
+@keyframes orbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.4; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+
 .animate-marquee {
   animation: marquee 40s linear infinite;
+}
+
+.animate-orbit {
+  animation: orbit 30s linear infinite;
+}
+
+.animate-twinkle {
+  animation: twinkle 3.5s ease-in-out infinite;
 }
 
 /* ----------------------------------------------------------------
@@ -219,12 +257,24 @@
   background-image: var(--gradient-hero);
 }
 
+.bg-hero-dark {
+  background-image: var(--gradient-hero-dark);
+}
+
 .bg-gradient-cta {
   background-image: var(--gradient-cta);
 }
 
 .text-gradient-brand {
-  background-image: linear-gradient(135deg, var(--primary) 0%, var(--coral) 50%, var(--amber) 100%);
+  background-image: linear-gradient(135deg, var(--brand-deep-navy) 0%, var(--brand-career-blue) 50%, var(--brand-sky) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* 深藍底專用：白 → 亮藍，確保對比 */
+.text-gradient-brand-hero {
+  background-image: linear-gradient(135deg, #FFFFFF 0%, #67D6FF 55%, #2D84FF 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -232,6 +282,10 @@
 
 .shadow-glow-primary {
   box-shadow: var(--shadow-glow-primary);
+}
+
+.shadow-glow-sky {
+  box-shadow: var(--shadow-glow-sky);
 }
 
 .shadow-glow-coral {

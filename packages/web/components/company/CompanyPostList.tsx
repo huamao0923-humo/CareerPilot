@@ -53,7 +53,7 @@ export default function CompanyPostList({
   }, [tab, sortedInterviews, sortedWorks]);
 
   return (
-    <section className="rounded-[var(--radius-lg)] border border-border/60 bg-card p-6">
+    <section className="rounded-lg border border-border/60 bg-card p-6">
       <div className="mb-5 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <h3 className="flex items-center gap-2 text-lg font-bold text-foreground">
           <MessagesSquare className="size-5 text-primary" />
@@ -100,7 +100,7 @@ export default function CompanyPostList({
               <Link
                 key={`${post.type}-${post.id}`}
                 href={href}
-                className="group block rounded-[var(--radius-md)] border border-border/60 bg-card p-4 transition-all hover:border-primary/30 hover:bg-primary/5"
+                className="group block rounded-(--radius-md) border border-border/60 bg-card p-4 transition-all hover:border-primary/30 hover:bg-primary/5"
               >
                 <div className="mb-2 flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2">

@@ -44,7 +44,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     title: `${company.name} 評價薪資`,
     description: `${company.name}（${company.industry ?? '未分類'}）共 ${company.reviewCount} 篇面試心得與職場分享`,
     openGraph: {
-      title: `${company.name} | 台灣職人攻略網`,
+      title: `${company.name} | Career Scope`,
       description: `${company.name} 真實評價、薪資揭露`,
     },
   };
