@@ -67,10 +67,9 @@ export default function OGImage() {
           </div>
         </div>
 
-        <div style={{ fontSize: 64, fontWeight: 800, lineHeight: 1.15, maxWidth: 920 }}>
-          探索職涯方向
-          <br />
-          成就更好的你
+        <div style={{ display: 'flex', flexDirection: 'column', fontSize: 64, fontWeight: 800, lineHeight: 1.15, maxWidth: 920 }}>
+          <div style={{ display: 'flex' }}>探索職涯方向</div>
+          <div style={{ display: 'flex' }}>成就更好的你</div>
         </div>
         <div style={{ fontSize: 28, opacity: 0.78, marginTop: 28, maxWidth: 880 }}>
           Discover Your Direction, Achieve Greater You.
