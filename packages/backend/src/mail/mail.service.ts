@@ -4,17 +4,28 @@ import { Resend } from 'resend';
 @Injectable()
 export class MailService {
   private readonly logger = new Logger(MailService.name);
-  
-  // 🚀 使用你在 Render 設定的 MAIL_PASS (Resend API Key)
-  private resend = new Resend(process.env.MAIL_PASS);
+  private readonly resend: Resend | null;
+
+  constructor() {
+    const apiKey = process.env.MAIL_PASS;
+    if (!apiKey) {
+      this.logger.warn('MAIL_PASS not set — email sending is disabled');
+      this.resend = null;
+    } else {
+      this.resend = new Resend(apiKey);
+    }
+  }
 
   /**
    * 發送重設密碼信件
    */
   async sendResetPasswordEmail(to: string, username: string, token: string) {
-    // 🚀 關鍵修改：指向你剛建立成功的正式網域
+    if (!this.resend) {
+      this.logger.warn(`MAIL_PASS not configured — skipping reset email to ${to}`);
+      return false;
+    }
+
     const resetLink = `https://www.taiwan-career-x.com/reset-password?token=${token}`;
-    
     this.logger.log(`🔑 準備發送重設密碼信給: ${to}`);
 
     try {
@@ -58,6 +69,9 @@ export class MailService {
    * 保留原本的測試方法供除錯使用
    */
   async sendTestEmail(to: string) {
+    if (!this.resend) {
+      return { success: false, message: 'MAIL_PASS not configured on server' };
+    }
     this.logger.log(`🧪 發送測試信至: ${to}`);
     return this.resend.emails.send({
       from: process.env.MAIL_FROM || 'onboarding@resend.dev',
