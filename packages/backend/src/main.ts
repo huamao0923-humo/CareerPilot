@@ -4,7 +4,7 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ValidationPipe, Logger } from '@nestjs/common';
 
-const REQUIRED_ENV = ['JWT_SECRET'];
+const REQUIRED_ENV = ['JWT_SECRET', 'DATABASE_URL'];
 
 async function bootstrap() {
   const missing = REQUIRED_ENV.filter((k) => !process.env[k]);

@@ -68,14 +68,14 @@ function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void 
       onClick={() => onChange(!on)}
       aria-pressed={on}
       className={cn(
-        'relative w-10 h-[22px] rounded-full transition-colors duration-200 shrink-0',
+        'relative w-10 h-5.5 rounded-full transition-colors duration-200 shrink-0',
         on ? 'bg-brand-career-blue' : 'bg-brand-deep-navy/15'
       )}
     >
       <span
         className={cn(
-          'absolute top-[2px] size-[18px] rounded-full bg-white shadow-sm transition-all duration-200',
-          on ? 'left-[20px]' : 'left-[2px]'
+          'absolute top-0.5 size-4.5 rounded-full bg-white shadow-sm transition-all duration-200',
+          on ? 'left-5' : 'left-0.5'
         )}
       />
     </button>
@@ -146,7 +146,7 @@ function TabBar({ active, onTab, counts }: { active: TabId; onTab: (t: TabId) =>
               {t.en}
             </span>
             {on && (
-              <span className="absolute inset-x-3.5 bottom-0 h-[3px] rounded-t-full bg-brand-career-blue" />
+              <span className="absolute inset-x-3.5 bottom-0 h-0.75 rounded-t-full bg-brand-career-blue" />
             )}
           </button>
         );
@@ -294,7 +294,7 @@ function PersonalInfoCard({
 }) {
   return (
     <article
-      className="rounded-[20px] p-7"
+      className="rounded-lg p-7"
       style={{
         background: '#FFFFFF',
         border: '1px solid rgba(214,230,255,0.9)',
@@ -420,7 +420,7 @@ function NotifCard() {
 
   return (
     <article
-      className="rounded-[20px] p-7"
+      className="rounded-lg p-7"
       style={{
         background: '#FFFFFF',
         border: '1px solid rgba(214,230,255,0.9)',
@@ -461,7 +461,7 @@ function NotifCard() {
 // ─── Settings: Danger Zone ────────────────────────────────────────────────
 function DangerCard({ tCoins, postCount }: { tCoins: number; postCount: number }) {
   return (
-    <article className="rounded-[20px] border border-rose-200 bg-rose-50/40 p-7">
+    <article className="rounded-lg border border-rose-200 bg-rose-50/40 p-7">
       <div className="flex items-center gap-3">
         <div className="w-10 h-10 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center">
           <AlertCircle className="size-4" />
@@ -562,7 +562,7 @@ export default function ProfileClient() {
       style={{ background: 'linear-gradient(180deg, #F4F7FC 0%, #EEF3FB 100%)' }}
     >
       {/* ── Profile Header ─────────────────────────────────────── */}
-      <section className="max-w-[1320px] mx-auto px-4 sm:px-8 pt-10">
+      <section className="max-w-330 mx-auto px-4 sm:px-8 pt-10">
         <div className="mb-4 flex items-center gap-3">
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-career-blue/10 text-brand-career-blue font-mono font-extrabold text-[10px] tracking-[0.22em]">
             MY PROFILE · 個人檔案
@@ -573,7 +573,7 @@ export default function ProfileClient() {
         </div>
 
         <article
-          className="p-8 rounded-[20px]"
+          className="p-8 rounded-lg"
           style={{
             background: '#FFFFFF',
             border: '1px solid rgba(214,230,255,0.9)',
@@ -585,7 +585,7 @@ export default function ProfileClient() {
             <div className="flex items-center gap-5">
               <div className="relative shrink-0">
                 <div
-                  className="w-[88px] h-[88px] rounded-full text-white flex items-center justify-center font-extrabold"
+                  className="w-22 h-22 rounded-full text-white flex items-center justify-center font-extrabold"
                   style={{
                     background: 'linear-gradient(135deg, #0034AF, #2DB4FF)',
                     boxShadow: '0 18px 60px -12px rgba(0,52,175,0.55), 0 0 0 1px rgba(45,180,255,0.25)',
@@ -634,7 +634,7 @@ export default function ProfileClient() {
             </div>
 
             {/* Right: completeness + actions */}
-            <div className="flex-1 min-w-[280px] max-w-[480px]">
+            <div className="flex-1 min-w-70 max-w-120">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-[12.5px] font-bold text-brand-deep-navy inline-flex items-center gap-1.5">
                   <Target className="size-3.5 text-brand-career-blue" /> 個人檔案完整度
@@ -672,13 +672,13 @@ export default function ProfileClient() {
       </section>
 
       {/* ── Career Stats ──────────────────────────────────────── */}
-      <section className="max-w-[1320px] mx-auto px-4 sm:px-8 mt-6">
+      <section className="max-w-330 mx-auto px-4 sm:px-8 mt-6">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-5">
           {[
-            { label: '發布情報', en: 'POSTS', value: myPosts.length.toString(), sub: '篇 · 已公開分享', color: '#0034AF', icon: <PenLine className="size-[18px]" /> },
-            { label: '評論公司', en: 'COMPANIES', value: String(new Set(myPosts.map((p) => p.company.name)).size), sub: '家 · 真實評價', color: '#2DB4FF', icon: <Briefcase className="size-[18px]" /> },
-            { label: '累積貢獻值', en: 'T-COINS', value: String(user.t_coins), sub: '點 · 持續累積中', color: '#F59E0B', icon: <Coins className="size-[18px]" /> },
-            { label: '被收藏次數', en: 'HELPFUL', value: '—', sub: '次 · 感謝你的分享', color: '#10B981', icon: <ThumbsUp className="size-[18px]" /> },
+            { label: '發布情報', en: 'POSTS', value: myPosts.length.toString(), sub: '篇 · 已公開分享', color: '#0034AF', icon: <PenLine className="size-4.5" /> },
+            { label: '評論公司', en: 'COMPANIES', value: String(new Set(myPosts.map((p) => p.company.name)).size), sub: '家 · 真實評價', color: '#2DB4FF', icon: <Briefcase className="size-4.5" /> },
+            { label: '累積貢獻值', en: 'T-COINS', value: String(user.t_coins), sub: '點 · 持續累積中', color: '#F59E0B', icon: <Coins className="size-4.5" /> },
+            { label: '被收藏次數', en: 'HELPFUL', value: '—', sub: '次 · 感謝你的分享', color: '#10B981', icon: <ThumbsUp className="size-4.5" /> },
           ].map((s) => (
             <article
               key={s.label}
@@ -717,13 +717,13 @@ export default function ProfileClient() {
       </section>
 
       {/* ── Tab Navigation + Content ──────────────────────────── */}
-      <div className="max-w-[1320px] mx-auto px-4 sm:px-8 mt-8">
+      <div className="max-w-330 mx-auto px-4 sm:px-8 mt-8">
         <TabBar active={activeTab} onTab={setActiveTab} counts={tabCounts} />
       </div>
 
       {/* Reviews Tab */}
       {activeTab === 'reviews' && (
-        <section className="max-w-[1320px] mx-auto px-4 sm:px-8 mt-6">
+        <section className="max-w-330 mx-auto px-4 sm:px-8 mt-6">
           <div className="flex items-center justify-between mb-5 flex-wrap gap-3">
             <div>
               <h2 className="font-extrabold text-brand-deep-navy" style={{ fontSize: 22, letterSpacing: '-0.01em' }}>
@@ -766,7 +766,7 @@ export default function ProfileClient() {
 
       {/* Salary / Saved stubs */}
       {(activeTab === 'salary' || activeTab === 'saved') && (
-        <section className="max-w-[1320px] mx-auto px-4 sm:px-8 mt-6">
+        <section className="max-w-330 mx-auto px-4 sm:px-8 mt-6">
           <EmptyState
             variant="plain"
             icon={activeTab === 'salary' ? <Coins /> : <FileText />}
@@ -778,7 +778,7 @@ export default function ProfileClient() {
 
       {/* Settings Tab */}
       {activeTab === 'settings' && (
-        <section className="max-w-[1320px] mx-auto px-4 sm:px-8 mt-6 pb-12">
+        <section className="max-w-330 mx-auto px-4 sm:px-8 mt-6 pb-12">
           <div className="flex items-center justify-between mb-5 flex-wrap gap-3">
             <div>
               <h2 className="font-extrabold text-brand-deep-navy" style={{ fontSize: 22, letterSpacing: '-0.01em' }}>

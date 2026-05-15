@@ -103,11 +103,11 @@ export default function HomePage() {
         {/* CSS orbit rings — responsive, always fill section width */}
         <div aria-hidden className="pointer-events-none absolute inset-0">
           {/* Ring 1 — outermost */}
-          <div className="absolute left-1/2 top-1/2 h-[140%] w-[160%] -translate-x-1/2 -translate-y-1/2 -rotate-[15deg] rounded-[50%] border border-brand-light/20" />
+          <div className="absolute left-1/2 top-1/2 h-[140%] w-[160%] -translate-x-1/2 -translate-y-1/2 rotate-[-15deg] rounded-[50%] border border-brand-light/20" />
           {/* Ring 2 */}
           <div className="absolute left-1/2 top-1/2 h-[110%] w-[130%] -translate-x-1/2 -translate-y-1/2 rotate-[5deg] rounded-[50%] border border-brand-light/15" />
           {/* Ring 3 — innermost */}
-          <div className="absolute left-1/2 top-1/2 h-[80%] w-[100%] -translate-x-1/2 -translate-y-1/2 rotate-[22deg] rounded-[50%] border border-brand-sky/20" />
+          <div className="absolute left-1/2 top-1/2 h-[80%] w-full -translate-x-1/2 -translate-y-1/2 rotate-22 rounded-[50%] border border-brand-sky/20" />
           {/* Node dots on rings */}
           <div className="absolute right-[8%] top-1/2 size-2 -translate-y-1/2 rounded-full bg-brand-light shadow-[0_0_8px_2px_#67D6FF]" />
           <div className="absolute left-[12%] top-[38%] size-1.5 rounded-full bg-brand-sky shadow-[0_0_6px_1px_#2D84FF]" />
@@ -268,7 +268,7 @@ export default function HomePage() {
         <div className="relative overflow-hidden rounded-(--radius-xl) bg-brand-deep-navy px-8 py-16 text-center shadow-2xl md:px-16 md:py-24">
           {/* Orbit decoration */}
           <div aria-hidden className="pointer-events-none absolute inset-0">
-            <div className="absolute left-1/2 top-1/2 h-[200%] w-[180%] -translate-x-1/2 -translate-y-1/2 -rotate-[12deg] rounded-[50%] border border-brand-light/15" />
+            <div className="absolute left-1/2 top-1/2 h-[200%] w-[180%] -translate-x-1/2 -translate-y-1/2 -rotate-12 rounded-[50%] border border-brand-light/15" />
             <div className="absolute left-1/2 top-1/2 h-[150%] w-[130%] -translate-x-1/2 -translate-y-1/2 rotate-[8deg] rounded-[50%] border border-brand-sky/12" />
           </div>
           <div aria-hidden className="pointer-events-none absolute right-8 top-1/2 -translate-y-1/2 opacity-15 md:right-16">

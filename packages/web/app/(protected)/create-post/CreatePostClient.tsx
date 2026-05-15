@@ -514,7 +514,7 @@ function RatingRow({
             type="button"
             onClick={() => onChange(n)}
             className={cn(
-              'flex size-9 items-center justify-center rounded-[var(--radius-sm)] text-sm font-bold transition-all',
+              'flex size-9 items-center justify-center rounded-sm text-sm font-bold transition-all',
               n <= value
                 ? 'bg-amber-brand text-amber-brand-foreground shadow-glow-amber'
                 : 'bg-muted text-muted-foreground hover:bg-border'

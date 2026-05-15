@@ -54,7 +54,7 @@ function DropdownMenuItem({
       data-inset={inset}
       data-variant={variant}
       className={cn(
-        'relative flex cursor-pointer select-none items-center gap-2 rounded-[var(--radius-sm)] px-3 py-2 text-sm font-medium outline-none transition-colors',
+        'relative flex cursor-pointer select-none items-center gap-2 rounded-sm px-3 py-2 text-sm font-medium outline-none transition-colors',
         'focus:bg-muted focus:text-foreground',
         'data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10',
         'data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
@@ -126,7 +126,7 @@ function DropdownMenuSubTrigger({
     <DropdownMenuPrimitive.SubTrigger
       data-slot="dropdown-menu-sub-trigger"
       className={cn(
-        'flex cursor-pointer select-none items-center rounded-[var(--radius-sm)] px-3 py-2 text-sm outline-none focus:bg-muted',
+        'flex cursor-pointer select-none items-center rounded-sm px-3 py-2 text-sm outline-none focus:bg-muted',
         inset && 'pl-9',
         className
       )}
@@ -165,7 +165,7 @@ function DropdownMenuCheckboxItem({
       data-slot="dropdown-menu-checkbox-item"
       checked={checked}
       className={cn(
-        'relative flex cursor-pointer select-none items-center gap-2 rounded-[var(--radius-sm)] py-1.5 pl-8 pr-3 text-sm font-medium outline-none transition-colors focus:bg-muted',
+        'relative flex cursor-pointer select-none items-center gap-2 rounded-sm py-1.5 pl-8 pr-3 text-sm font-medium outline-none transition-colors focus:bg-muted',
         className
       )}
       {...props}
@@ -195,7 +195,7 @@ function DropdownMenuRadioItem({
     <DropdownMenuPrimitive.RadioItem
       data-slot="dropdown-menu-radio-item"
       className={cn(
-        'relative flex cursor-pointer select-none items-center gap-2 rounded-[var(--radius-sm)] py-1.5 pl-8 pr-3 text-sm font-medium outline-none transition-colors focus:bg-muted',
+        'relative flex cursor-pointer select-none items-center gap-2 rounded-sm py-1.5 pl-8 pr-3 text-sm font-medium outline-none transition-colors focus:bg-muted',
         className
       )}
       {...props}

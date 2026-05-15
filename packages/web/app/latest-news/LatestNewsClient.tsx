@@ -199,7 +199,7 @@ function FilterChip({
       <span>{label}</span>
       <span
         className={cn(
-          'inline-flex min-w-[1.5rem] items-center justify-center rounded-full px-1.5 text-xs tabular-nums',
+          'inline-flex min-w-6 items-center justify-center rounded-full px-1.5 text-xs tabular-nums',
           active
             ? 'bg-background/20 text-current'
             : 'bg-muted text-muted-foreground',
