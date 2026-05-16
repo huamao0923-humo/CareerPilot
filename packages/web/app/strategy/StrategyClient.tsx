@@ -199,6 +199,7 @@ export default function StrategyClient() {
       <PageHero
         variant="inner"
         tone="dark"
+        heroStyle="spotlight"
         eyebrow={<><Compass className="size-3.5" /> STRATEGY ROOM</>}
         title={<>求職<span className="text-gradient-brand-hero">戰情室</span></>}
         subtitle="輸入 Offer 或當前職位，系統用真實的薪資百分位與前輩轉職數據幫你做決策"

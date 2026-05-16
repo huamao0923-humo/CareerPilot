@@ -75,6 +75,7 @@ export default function LatestNewsClient({
       <PageHero
         variant="inner"
         tone="dark"
+        heroStyle="spotlight"
         eyebrow={
           <>
             <Newspaper className="size-3.5" /> LATEST NEWS

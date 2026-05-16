@@ -86,6 +86,7 @@ export default function SalaryRankClient({
       <PageHero
         variant="inner"
         tone="dark"
+        heroStyle="constellation"
         eyebrow={
           <>
             <TrendingUp className="size-3.5" /> DATA INSIGHTS

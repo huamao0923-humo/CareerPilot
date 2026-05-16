@@ -7,27 +7,37 @@ import { StarCompass } from '@/components/brand/StarCompass';
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <main className="min-h-[calc(100vh-4rem)] grid lg:grid-cols-[1.05fr_1fr]">
-      {/* 左側品牌敘事面板 — Deep Navy */}
-      <aside className="relative hidden flex-col justify-between overflow-hidden bg-brand-deep-navy px-12 py-16 lg:flex">
-        {/* Orbit ring decorations */}
-        <OrbitBackground
-          tone="dark"
-          className="-right-32 -top-24 h-200 w-200 opacity-60"
-        />
-        <OrbitBackground
-          tone="dark"
-          className="-left-48 -bottom-32 h-175 w-175 opacity-30 rotate-180"
-        />
+      {/* 左側品牌敘事面板 — Glass Layers */}
+      <aside className="relative hidden flex-col justify-between overflow-hidden px-12 py-16 lg:flex"
+        style={{ background: 'var(--gradient-hero-glass)' }}>
+        {/* Glass Layers 背景 */}
+        <div aria-hidden className="pointer-events-none absolute inset-0">
+          <div className="absolute -inset-40 opacity-30 animate-glass-shift"
+            style={{
+              background: 'linear-gradient(135deg, rgba(103, 214, 255, 0.2) 0%, rgba(45, 132, 255, 0.1) 100%)',
+            }}
+          />
+          <div className="absolute inset-0 opacity-20"
+            style={{
+              background: 'repeating-linear-gradient(90deg, transparent, transparent 50px, rgba(67, 160, 255, 0.1) 50px, rgba(67, 160, 255, 0.1) 100px)',
+            }}
+          />
+        </div>
 
-        {/* Star compass decorative */}
-        <div aria-hidden className="pointer-events-none absolute right-10 top-1/2 -translate-y-1/2 opacity-10">
+        {/* 微妙的軌道環 — 只顯示一層，不會太搶眼 */}
+        <div aria-hidden className="pointer-events-none absolute inset-0">
+          <div className="absolute left-1/2 top-1/2 h-[150%] w-[120%] -translate-x-1/2 -translate-y-1/2 rounded-[50%] border border-white/8" />
+        </div>
+
+        {/* Star compass decorative — 非常淡 */}
+        <div aria-hidden className="pointer-events-none absolute right-10 top-1/2 -translate-y-1/2 opacity-8">
           <StarCompass size={280} tone="dark" animated />
         </div>
 
-        {/* Glow blobs */}
+        {/* 極簡 glow blob */}
         <div aria-hidden className="pointer-events-none absolute inset-0">
-          <div className="absolute -top-16 left-1/4 size-80 rounded-full bg-brand-icy/20 blur-3xl" />
-          <div className="absolute bottom-0 right-1/4 size-64 rounded-full bg-brand-sky/15 blur-3xl" />
+          <div className="absolute -top-16 left-1/4 size-80 rounded-full bg-white/8 blur-3xl" />
+          <div className="absolute bottom-0 right-1/4 size-64 rounded-full bg-brand-sky/10 blur-3xl" />
         </div>
 
         {/* Logo */}

@@ -99,31 +99,50 @@ export default function HomePage() {
     <main className="min-h-screen">
 
       {/* ── Hero ────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden bg-brand-deep-navy">
-        {/* CSS orbit rings — responsive, always fill section width */}
+      <section className="relative overflow-hidden" style={{ background: 'var(--gradient-hero-pulse)' }}>
+        {/* Data Pulse Background — 散佈圖剪影 */}
+        <svg
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-8 w-full h-full"
+          viewBox="0 0 400 400"
+          preserveAspectRatio="xMidYMid slice"
+        >
+          <defs>
+            <linearGradient id="pulse-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#67D6FF" stopOpacity="0.3" />
+              <stop offset="100%" stopColor="#2D84FF" stopOpacity="0.1" />
+            </linearGradient>
+          </defs>
+          {/* 散點圖節點模擬 */}
+          {[...Array(12)].map((_, i) => (
+            <circle
+              key={i}
+              cx={Math.random() * 400}
+              cy={Math.random() * 400}
+              r={Math.random() * 3 + 1.5}
+              fill="url(#pulse-grad)"
+              className="animate-pulse-node"
+              style={{ animationDelay: `${i * 0.25}s` }}
+            />
+          ))}
+          {/* 趨勢線 */}
+          <polyline
+            points="50,350 100,300 150,280 200,250 250,200 300,150 350,100"
+            stroke="#67D6FF"
+            strokeWidth="1"
+            fill="none"
+            opacity="0.15"
+          />
+        </svg>
+
+        {/* 細微軌道環（保留但縮小） */}
         <div aria-hidden className="pointer-events-none absolute inset-0">
-          {/* Ring 1 — outermost */}
-          <div className="absolute left-1/2 top-1/2 h-[140%] w-[160%] -translate-x-1/2 -translate-y-1/2 rotate-[-15deg] rounded-[50%] border border-brand-light/20" />
-          {/* Ring 2 */}
-          <div className="absolute left-1/2 top-1/2 h-[110%] w-[130%] -translate-x-1/2 -translate-y-1/2 rotate-[5deg] rounded-[50%] border border-brand-light/15" />
-          {/* Ring 3 — innermost */}
-          <div className="absolute left-1/2 top-1/2 h-[80%] w-full -translate-x-1/2 -translate-y-1/2 rotate-22 rounded-[50%] border border-brand-sky/20" />
-          {/* Node dots on rings */}
-          <div className="absolute right-[8%] top-1/2 size-2 -translate-y-1/2 rounded-full bg-brand-light shadow-[0_0_8px_2px_#67D6FF]" />
-          <div className="absolute left-[12%] top-[38%] size-1.5 rounded-full bg-brand-sky shadow-[0_0_6px_1px_#2D84FF]" />
-          <div className="absolute right-[20%] bottom-[30%] size-1.5 rounded-full bg-brand-light/80 shadow-[0_0_6px_1px_#67D6FF]" />
-          <div className="absolute left-[30%] bottom-[25%] size-1 rounded-full bg-brand-sky/70" />
+          <div className="absolute left-1/2 top-1/2 h-[180%] w-[200%] -translate-x-1/2 -translate-y-1/2 -rotate-[20deg] rounded-[50%] border border-brand-light/10" />
         </div>
 
-        {/* Star compass — decorative anchor (right side, large) */}
-        <div aria-hidden className="pointer-events-none absolute right-[5%] top-1/2 -translate-y-1/2 opacity-20 md:opacity-30">
-          <StarCompass size={320} tone="dark" animated />
-        </div>
-
-        {/* Blue mesh glow blobs */}
+        {/* 微光 blob */}
         <div aria-hidden className="pointer-events-none absolute inset-0">
-          <div className="absolute -top-20 left-1/4 size-96 rounded-full bg-brand-icy/25 blur-3xl [animation:var(--animate-blob)]" />
-          <div className="absolute bottom-0 right-1/4 size-80 rounded-full bg-brand-sky/20 blur-3xl [animation:var(--animate-blob)] [animation-delay:-6s]" />
+          <div className="absolute -top-40 right-1/3 size-[500px] rounded-full bg-brand-sky/15 blur-3xl [animation:var(--animate-blob)] [animation-duration:8s]" />
         </div>
 
         {/* Hero content */}

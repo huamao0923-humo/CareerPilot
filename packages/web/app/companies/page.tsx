@@ -82,6 +82,7 @@ export default async function CompaniesPage({ searchParams }: PageProps) {
     <main className="min-h-screen">
       <PageHero
         tone="dark"
+        heroStyle="constellation"
         eyebrow={
           <>
             <Sparkles className="size-3.5" /> DISCOVER & CONNECT

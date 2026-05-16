@@ -558,9 +558,22 @@ export default function ProfileClient() {
 
   return (
     <div
-      className="min-h-screen pb-20"
-      style={{ background: 'linear-gradient(180deg, #F4F7FC 0%, #EEF3FB 100%)' }}
+      className="min-h-screen pb-20 relative"
+      style={{
+        background: 'var(--gradient-hero-glass)',
+      }}
     >
+      {/* Glass Layers 背景裝飾 */}
+      <div aria-hidden className="pointer-events-none fixed inset-0 z-0">
+        <div className="absolute -inset-40 opacity-20 animate-glass-shift"
+          style={{
+            background: 'linear-gradient(135deg, rgba(103, 214, 255, 0.15) 0%, rgba(45, 132, 255, 0.08) 100%)',
+          }}
+        />
+      </div>
+
+      {/* 內容層 */}
+      <div className="relative z-10">
       {/* ── Profile Header ─────────────────────────────────────── */}
       <section className="max-w-330 mx-auto px-4 sm:px-8 pt-10">
         <div className="mb-4 flex items-center gap-3">
@@ -801,6 +814,8 @@ export default function ProfileClient() {
           </div>
         </section>
       )}
+      </div>
+      {/* 關閉內容層 */}
     </div>
   );
 }

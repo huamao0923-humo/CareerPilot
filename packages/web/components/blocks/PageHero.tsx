@@ -13,6 +13,7 @@ interface PageHeroProps {
   variant?: 'home' | 'inner' | 'plain';
   tone?: 'light' | 'dark';
   className?: string;
+  heroStyle?: 'default' | 'constellation' | 'spotlight' | 'glass';
 }
 
 export function PageHero({
@@ -24,29 +25,108 @@ export function PageHero({
   variant = 'inner',
   tone = 'light',
   className,
+  heroStyle = 'default',
 }: PageHeroProps) {
   const isDark = tone === 'dark';
+
+  const getBackgroundStyle = () => {
+    if (!isDark) return {};
+    switch (heroStyle) {
+      case 'constellation':
+        return { background: 'var(--gradient-hero-constellation)' };
+      case 'spotlight':
+        return { background: 'var(--gradient-hero-spotlight)' };
+      case 'glass':
+        return { background: 'var(--gradient-hero-glass)' };
+      default:
+        return {};
+    }
+  };
 
   return (
     <section
       className={cn(
         'relative overflow-hidden border-b',
-        isDark ? 'border-white/10 bg-brand-deep-navy text-white' : 'border-border/50',
+        isDark ? 'border-white/10 text-white' : 'border-border/50',
+        !isDark && 'bg-white',
+        isDark && heroStyle === 'default' && 'bg-brand-deep-navy',
         variant === 'home' && 'pt-20 pb-32 md:pt-28 md:pb-40',
         variant === 'inner' && 'pt-14 pb-16 md:pt-20 md:pb-20',
         variant === 'plain' && 'pt-12 pb-10',
         className
       )}
+      style={getBackgroundStyle()}
     >
-      {variant !== 'plain' && (
+      {variant !== 'plain' && heroStyle === 'default' && (
         <MeshGradient
           tone={isDark ? 'dark' : 'light'}
           intensity={variant === 'home' ? 'normal' : 'subtle'}
         />
       )}
 
-      {/* dark hero 加上軌道裝飾 */}
-      {isDark && variant === 'home' && (
+      {/* Option B: Constellation Grid 背景 */}
+      {isDark && heroStyle === 'constellation' && (
+        <div aria-hidden className="pointer-events-none absolute inset-0">
+          <svg
+            className="absolute inset-0 w-full h-full opacity-30"
+            viewBox="0 0 1000 600"
+            preserveAspectRatio="xMidYMid slice"
+          >
+            <defs>
+              <filter id="constellation-glow">
+                <feGaussianBlur stdDeviation="1" result="coloredBlur" />
+                <feMerge>
+                  <feMergeNode in="coloredBlur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+            {/* 星座連線 */}
+            {[...Array(5)].map((_, i) => (
+              <g key={i} opacity={0.6}>
+                <circle cx={Math.random() * 1000} cy={Math.random() * 600} r="2" fill="#67D6FF" filter="url(#constellation-glow)" />
+                <circle cx={Math.random() * 1000} cy={Math.random() * 600} r="2" fill="#2D84FF" filter="url(#constellation-glow)" />
+              </g>
+            ))}
+            <polyline points="100,500 200,400 350,350 500,300 650,350 800,400 900,500" stroke="#2D84FF" strokeWidth="1" fill="none" opacity="0.4" />
+          </svg>
+        </div>
+      )}
+
+      {/* Option C: Spotlight Beam 背景 */}
+      {isDark && heroStyle === 'spotlight' && (
+        <div aria-hidden className="pointer-events-none absolute inset-0">
+          <div className="absolute -left-1/2 -top-1/2 w-full h-full rounded-full opacity-40 animate-spotlight-glow"
+            style={{
+              background: 'radial-gradient(circle at 30% 20%, rgba(45, 132, 255, 0.3) 0%, transparent 60%)',
+            }}
+          />
+          <div className="absolute inset-0" style={{
+            backgroundImage: 'radial-gradient(80px circle at 20% 30%, rgba(103, 214, 255, 0.15) 0%, transparent 100%)',
+            backgroundSize: '200px 200px',
+            opacity: 0.5,
+          }} />
+        </div>
+      )}
+
+      {/* Option D: Glass Layers 背景 */}
+      {isDark && heroStyle === 'glass' && (
+        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute -inset-40 opacity-30 animate-glass-shift"
+            style={{
+              background: 'linear-gradient(135deg, rgba(103, 214, 255, 0.2) 0%, rgba(45, 132, 255, 0.1) 100%)',
+            }}
+          />
+          <div className="absolute inset-0 opacity-20"
+            style={{
+              background: 'repeating-linear-gradient(90deg, transparent, transparent 50px, rgba(67, 160, 255, 0.1) 50px, rgba(67, 160, 255, 0.1) 100px)',
+            }}
+          />
+        </div>
+      )}
+
+      {/* dark hero 加上軌道裝飾 — 只在 default style 時顯示 */}
+      {isDark && heroStyle === 'default' && variant === 'home' && (
         <>
           <OrbitBackground
             tone="dark"
@@ -58,7 +138,7 @@ export function PageHero({
           />
         </>
       )}
-      {isDark && variant === 'inner' && (
+      {isDark && heroStyle === 'default' && variant === 'inner' && (
         <>
           <OrbitBackground
             tone="dark"

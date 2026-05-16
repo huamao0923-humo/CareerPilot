@@ -80,6 +80,13 @@
     radial-gradient(at 80% 0%, color-mix(in oklch, var(--brand-sky) 25%, transparent) 0px, transparent 50%),
     radial-gradient(at 50% 100%, color-mix(in oklch, var(--brand-light) 30%, transparent) 0px, transparent 55%);
   --gradient-hero-dark: linear-gradient(160deg, #03286B 0%, #0034AF 55%, #0A4CD0 100%);
+
+  /* Hero 變體漸層 */
+  --gradient-hero-aurora: linear-gradient(160deg, #0A4CD0 0%, #1656D8 50%, #2D84FF 100%);
+  --gradient-hero-constellation: #0A2F7A;
+  --gradient-hero-spotlight: #0F3DAE;
+  --gradient-hero-glass: linear-gradient(135deg, #103FA8 0%, #2D84FF 100%);
+  --gradient-hero-pulse: linear-gradient(135deg, #0B399E 0%, #2D84FF 100%);
 }
 
 /* ----------------------------------------------------------------
@@ -237,6 +244,32 @@
   50% { opacity: 1; transform: scale(1.05); }
 }
 
+/* Option E: Data Pulse — 數據脈動 */
+@keyframes pulse-node {
+  0%, 100% { opacity: 0.5; r: 2px; }
+  50% { opacity: 1; r: 4px; }
+}
+
+@keyframes aurora-sweep {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes float-up {
+  0% { opacity: 0; transform: translateY(20px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes spotlight-glow {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 0.9; }
+}
+
+@keyframes glass-shift {
+  0% { transform: translateX(-100%) translateY(-100%); }
+  100% { transform: translateX(100%) translateY(100%); }
+}
+
 .animate-marquee {
   animation: marquee 40s linear infinite;
 }
@@ -247,6 +280,26 @@
 
 .animate-twinkle {
   animation: twinkle 3.5s ease-in-out infinite;
+}
+
+.animate-pulse-node {
+  animation: pulse-node 3s ease-in-out infinite;
+}
+
+.animate-aurora-sweep {
+  animation: aurora-sweep 60s linear infinite;
+}
+
+.animate-float-up {
+  animation: float-up 0.8s ease-out;
+}
+
+.animate-spotlight-glow {
+  animation: spotlight-glow 4s ease-in-out infinite;
+}
+
+.animate-glass-shift {
+  animation: glass-shift 20s linear infinite;
 }
 
 /* ----------------------------------------------------------------
