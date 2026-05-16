@@ -52,9 +52,10 @@ type NavLink = {
 
 const NAV_LINKS: NavLink[] = [
   { href: '/latest-news', label: '最新情報', icon: Newspaper },
-  { href: '/companies', label: '公司檢索', icon: Building2 },
-  { href: '/salary-rank', label: '數據透視', icon: TrendingUp },
+  { href: '/companies', label: '公司搜索', icon: Building2 },
+  { href: '/salary-rank', label: '數據趨勢', icon: TrendingUp },
   { href: '/strategy', label: '求職策略', icon: Compass, badge: 'HOT' },
+  { href: '/enterprise', label: '企業客戶', icon: Building2 },
 ];
 
 export default function NavbarClient({ isLoggedIn }: { isLoggedIn: boolean }) {

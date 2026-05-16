@@ -90,8 +90,8 @@ const HOT_TAGS: Array<{ label: string; tone: Tone }> = [
 
 const ENTRY_LINKS: Array<{ icon: LucideIcon; title: string; desc: string; href: string }> = [
   { icon: Newspaper, title: '最新情報', desc: '面試心得 × 職場現況', href: '/latest-news' },
-  { icon: Building2, title: '公司檢索', desc: '5,200+ 家企業資料', href: '/companies' },
-  { icon: TrendingUp, title: '數據透視', desc: '薪資排行 + 散佈圖', href: '/salary-rank' },
+  { icon: Building2, title: '公司搜索', desc: '5,200+ 家企業資料', href: '/companies' },
+  { icon: TrendingUp, title: '數據趨勢', desc: '薪資排行 + 散佈圖', href: '/salary-rank' },
 ];
 
 export default function HomePage() {
@@ -190,15 +190,33 @@ export default function HomePage() {
           {/* Search bar */}
           <div className="mt-10 mx-auto max-w-xl">
             <CompanySearch />
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+              <span className="text-xs font-semibold text-white/50">熱門：</span>
+              {['聯發科', '鴻海', '華碩', 'Google Taiwan', '廣達'].map((tag) => (
+                <Link
+                  key={tag}
+                  href={`/companies?q=${encodeURIComponent(tag)}`}
+                  className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium text-white/80 backdrop-blur transition-colors hover:bg-white/20 hover:text-white"
+                >
+                  {tag}
+                </Link>
+              ))}
+            </div>
           </div>
 
           {/* Stats */}
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-white/70">
-            <StatBadge icon={<Building2 className="size-4" />} value="5,200+" label="家公司" />
-            <div className="hidden h-5 w-px bg-white/20 sm:block" />
-            <StatBadge icon={<Sparkles className="size-4" />} value="12,438" label="篇真實評論" />
-            <div className="hidden h-5 w-px bg-white/20 sm:block" />
-            <StatBadge icon={<Globe className="size-4" />} value="12" label="大產業涵蓋" />
+          <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {[
+              { value: '5,200+', label: '家公司' },
+              { value: '12,438', label: '萬筆評論' },
+              { value: '12', label: '大產業別' },
+              { value: '38萬', label: '薪資數據' },
+            ].map(({ value, label }) => (
+              <div key={label} className="flex flex-col items-center gap-0.5 rounded-(--radius-md) bg-white/10 py-4 backdrop-blur-sm border border-white/10">
+                <span className="text-2xl font-extrabold tabular-nums text-white md:text-3xl">{value}</span>
+                <span className="text-xs font-medium text-white/65">{label}</span>
+              </div>
+            ))}
           </div>
         </Container>
 
@@ -330,15 +348,6 @@ export default function HomePage() {
 
 // ── Helper components ──────────────────────────────────────────
 
-function StatBadge({ icon, value, label }: { icon: React.ReactNode; value: string; label: string }) {
-  return (
-    <div className="flex items-center gap-2 text-sm">
-      <span className="text-brand-light">{icon}</span>
-      <span className="font-extrabold tabular-nums text-white">{value}</span>
-      <span>{label}</span>
-    </div>
-  );
-}
 
 const TONE_BG: Record<Tone, string> = {
   primary: 'bg-primary/10 text-primary',
