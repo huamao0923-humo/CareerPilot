@@ -12,7 +12,6 @@ WORKDIR /app
 
 COPY package.json package-lock.json ./
 COPY packages/backend/package.json ./packages/backend/
-COPY packages/frontend/package.json ./packages/frontend/
 COPY packages/shared/package.json ./packages/shared/
 COPY packages/web/package.json ./packages/web/
 

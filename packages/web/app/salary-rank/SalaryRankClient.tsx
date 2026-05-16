@@ -121,7 +121,7 @@ export default function SalaryRankClient({
             }
           />
           {initialMap.length === 0 ? (
-            <EmptyState variant="plain" title="地圖資料載入中" />
+            <EmptyState variant="plain" title="尚無地圖資料" />
           ) : (
             <TaiwanMap3D data={initialMap} onCityClick={setSelectedCity} />
           )}

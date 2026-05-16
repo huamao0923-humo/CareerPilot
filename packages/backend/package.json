@@ -20,7 +20,7 @@
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "migration:generate": "ts-node ./node_modules/typeorm/cli.js -d ./src/database/data-source.ts migration:generate",
     "migration:run": "ts-node ./node_modules/typeorm/cli.js -d ./src/database/data-source.ts migration:run",
-    "seed:cold-start": "ts-node -r tsconfig-paths/register src/database/seeds/seed-cold-start.ts"
+    "seed:cold-start": "ts-node -r tsconfig-paths/register src/database/seeds/seed-cold-start-v10.ts"
   },
   "dependencies": {
     "@nestjs-modules/mailer": "^2.0.2",

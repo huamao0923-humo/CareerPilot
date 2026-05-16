@@ -9,9 +9,13 @@ export async function fetchFromBackend<T = unknown>(
       headers: { 'Content-Type': 'application/json' },
       ...init,
     });
-    if (!res.ok) return null;
+    if (!res.ok) {
+      console.error('[api-server]', path, 'status', res.status);
+      return null;
+    }
     return res.json() as Promise<T>;
-  } catch {
+  } catch (err) {
+    console.error('[api-server]', path, err);
     return null;
   }
 }

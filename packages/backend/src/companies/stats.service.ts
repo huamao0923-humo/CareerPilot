@@ -147,7 +147,163 @@ export class StatsService {
   }
 
   // ==========================================
-  // 4. 取得兩間公司 PK 數據
+  // 4. 薪資百分位（求職戰情室用）
+  // 依 jobTitle 聚合 Post.calculatedAverageMonthlySalary，回傳 P25/50/75/90
+  // 樣本 < 5 筆視為資料不足
+  // ==========================================
+  async getSalaryPercentile(params: {
+    jobTitle: string;
+    yourSalary?: number;
+    city?: string;
+  }) {
+    const { jobTitle, yourSalary, city } = params;
+    const MIN_SAMPLE = 5;
+
+    const qb = this.postRepo
+      .createQueryBuilder('post')
+      .select('COUNT(*)', 'sampleSize')
+      .addSelect(
+        'PERCENTILE_CONT(0.25) WITHIN GROUP (ORDER BY post.calculatedAverageMonthlySalary)',
+        'p25',
+      )
+      .addSelect(
+        'PERCENTILE_CONT(0.50) WITHIN GROUP (ORDER BY post.calculatedAverageMonthlySalary)',
+        'p50',
+      )
+      .addSelect(
+        'PERCENTILE_CONT(0.75) WITHIN GROUP (ORDER BY post.calculatedAverageMonthlySalary)',
+        'p75',
+      )
+      .addSelect(
+        'PERCENTILE_CONT(0.90) WITHIN GROUP (ORDER BY post.calculatedAverageMonthlySalary)',
+        'p90',
+      )
+      .where('COALESCE(post.jobTitle, post.currentJobTitle) ILIKE :jobTitle', {
+        jobTitle: `%${jobTitle}%`,
+      })
+      .andWhere('post.calculatedAverageMonthlySalary > 0');
+
+    if (city) qb.andWhere('post.city = :city', { city });
+
+    const row = await qb.getRawOne();
+    const sampleSize = Number(row?.sampleSize ?? 0);
+
+    if (sampleSize < MIN_SAMPLE) {
+      return {
+        jobTitle,
+        sampleSize,
+        sufficient: false,
+        message: '資料不足，貢獻一筆心得即可解鎖個人化分析',
+      };
+    }
+
+    const p25 = Math.round(Number(row.p25));
+    const p50 = Math.round(Number(row.p50));
+    const p75 = Math.round(Number(row.p75));
+    const p90 = Math.round(Number(row.p90));
+
+    let yourPercentile: number | null = null;
+    if (typeof yourSalary === 'number' && yourSalary > 0) {
+      const rankRow = await this.postRepo
+        .createQueryBuilder('post')
+        .select(
+          'SUM(CASE WHEN post.calculatedAverageMonthlySalary <= :yourSalary THEN 1 ELSE 0 END)::float / COUNT(*)::float',
+          'percentile',
+        )
+        .where('COALESCE(post.jobTitle, post.currentJobTitle) ILIKE :jobTitle', {
+          jobTitle: `%${jobTitle}%`,
+        })
+        .andWhere('post.calculatedAverageMonthlySalary > 0')
+        .setParameter('yourSalary', yourSalary)
+        .getRawOne();
+      yourPercentile = Number(rankRow?.percentile ?? 0);
+    }
+
+    return {
+      jobTitle,
+      sampleSize,
+      sufficient: true,
+      p25,
+      p50,
+      p75,
+      p90,
+      yourPercentile,
+      currency: 'TWD/month',
+    };
+  }
+
+  // ==========================================
+  // 5. 轉職路徑（求職戰情室用）
+  // 對每個 user 取其 Post 序列，用 LAG 找出 jobTitle 變化
+  // 樣本門檻：fromJobTitle 總轉職數 < 10 視為不足；單一目標 < 3 隱藏（隱私）
+  // ==========================================
+  async getCareerTransitions(fromJobTitle: string) {
+    const MIN_TOTAL = 10;
+    const MIN_PER_TARGET = 3;
+
+    // CTE：每筆 post 帶上同 user 的「上一個 jobTitle」
+    const sql = `
+      WITH ordered AS (
+        SELECT
+          p."userId" AS user_id,
+          COALESCE(p."jobTitle", p."currentJobTitle") AS job_title,
+          p."calculatedAverageMonthlySalary" AS salary,
+          LAG(COALESCE(p."jobTitle", p."currentJobTitle"))
+            OVER (PARTITION BY p."userId" ORDER BY p."createdAt") AS prev_job_title
+        FROM posts p
+        WHERE COALESCE(p."jobTitle", p."currentJobTitle") IS NOT NULL
+          AND COALESCE(p."jobTitle", p."currentJobTitle") <> ''
+      ),
+      transitions AS (
+        SELECT job_title AS target, salary
+        FROM ordered
+        WHERE prev_job_title ILIKE $1
+          AND job_title <> prev_job_title
+      )
+      SELECT
+        target,
+        COUNT(*)::int AS cnt,
+        PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY salary) AS p50_salary
+      FROM transitions
+      WHERE salary > 0
+      GROUP BY target
+      ORDER BY cnt DESC
+    `;
+
+    const rows: { target: string; cnt: number; p50_salary: string | null }[] =
+      await this.postRepo.query(sql, [`%${fromJobTitle}%`]);
+
+    const total = rows.reduce((sum, r) => sum + r.cnt, 0);
+
+    if (total < MIN_TOTAL) {
+      return {
+        fromJobTitle,
+        sampleSize: total,
+        sufficient: false,
+        transitions: [],
+        message: '資料不足，貢獻你的職涯路徑可幫助後人',
+      };
+    }
+
+    const transitions = rows
+      .filter((r) => r.cnt >= MIN_PER_TARGET)
+      .map((r) => ({
+        target: r.target,
+        percent: Math.round((r.cnt / total) * 100),
+        p50Salary: r.p50_salary ? Math.round(Number(r.p50_salary)) : null,
+        sampleSize: r.cnt,
+      }));
+
+    return {
+      fromJobTitle,
+      sampleSize: total,
+      sufficient: true,
+      transitions,
+    };
+  }
+
+  // ==========================================
+  // 6. 取得兩間公司 PK 數據
   // ==========================================
   async compareCompanies(companyIds: string[]) {
     if (!companyIds || companyIds.length !== 2) return [];

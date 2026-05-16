@@ -11,9 +11,11 @@ WORKDIR /app
 
 COPY package.json package-lock.json ./
 COPY packages/backend/package.json ./packages/backend/
-COPY packages/frontend/package.json ./packages/frontend/
+COPY packages/shared/package.json ./packages/shared/
+COPY packages/web/package.json ./packages/web/
 
 # 用 legacy-peer-deps 對齊 root package.json install:all 腳本
+# workspaces 解析需要看到所有 packages/*/package.json，即使 build 階段只用 backend
 RUN npm ci --legacy-peer-deps --workspaces --include-workspace-root
 
 # ── Stage 2: 建置 ────

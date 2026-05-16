@@ -28,6 +28,37 @@ export class StatsController {
     return this.statsService.getMapData();
   }
 
+  // 薪資百分位（求職戰情室用）
+  @Get('salary-percentile')
+  async getSalaryPercentile(
+    @Query('jobTitle') jobTitle: string,
+    @Query('yourSalary') yourSalary?: string,
+    @Query('city') city?: string,
+  ) {
+    if (!jobTitle || !jobTitle.trim()) {
+      return { sufficient: false, sampleSize: 0, message: '請提供 jobTitle' };
+    }
+    return this.statsService.getSalaryPercentile({
+      jobTitle: jobTitle.trim(),
+      yourSalary: yourSalary ? Number(yourSalary) : undefined,
+      city: city?.trim() || undefined,
+    });
+  }
+
+  // 轉職路徑（求職戰情室用）
+  @Get('career-transitions')
+  async getCareerTransitions(@Query('fromJobTitle') fromJobTitle: string) {
+    if (!fromJobTitle || !fromJobTitle.trim()) {
+      return {
+        sufficient: false,
+        sampleSize: 0,
+        transitions: [],
+        message: '請提供 fromJobTitle',
+      };
+    }
+    return this.statsService.getCareerTransitions(fromJobTitle.trim());
+  }
+
   // 公司 PK 接口 (接收 ?ids=1,2)
   @Get('compare')
   async compareCompanies(@Query('ids') ids: string) {
