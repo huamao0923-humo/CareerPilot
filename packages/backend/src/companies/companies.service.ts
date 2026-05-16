@@ -23,6 +23,22 @@ export interface FindAllOptions {
   keyword?: string;
 }
 
+export type CompanySort = 'popular' | 'rating' | 'salary' | 'newest';
+
+export interface FindListOptions {
+  page: number;
+  limit: number;
+  industries?: string[];
+  keyword?: string;
+  minRating?: number;
+  sort?: CompanySort;
+}
+
+export interface IndustryFacet {
+  industry: string;
+  count: number;
+}
+
 export interface CompanySearchResult {
   name: string;
   taxId: string;
@@ -84,6 +100,148 @@ export class CompaniesService {
         limit,
       },
     };
+  }
+
+  // ==========================================
+  // 1b. [Phase 2 列表] 帶聚合評分/薪資的可篩選列表
+  // ==========================================
+  async findListWithStats(options: FindListOptions) {
+    const {
+      page = 1,
+      limit = 12,
+      industries = [],
+      keyword,
+      minRating = 0,
+      sort = 'popular',
+    } = options;
+    const skip = (page - 1) * limit;
+
+    const base = this.companyRepo
+      .createQueryBuilder('company')
+      .leftJoin('company.workShares', 'ws', 'ws.salaryUnit = :unit', { unit: 'MONTHLY' })
+      .select([
+        'company.id AS id',
+        'company.name AS name',
+        'company.industry AS industry',
+        'company.capital AS capital',
+        'company.reviewCount AS "reviewCount"',
+      ])
+      .addSelect('COALESCE(ROUND(AVG(ws.salary)), 0)', 'avgSalary')
+      .addSelect('COALESCE(AVG(ws.environmentRating), 0)', 'avgEnv')
+      .addSelect('COALESCE(AVG(ws.workloadRating), 0)', 'avgWorkload')
+      .addSelect('COALESCE(AVG(ws.overtimeRating), 0)', 'avgOvertime')
+      .addSelect('COALESCE(AVG(ws.teamAtmosphereRating), 0)', 'avgAtmosphere')
+      .addSelect('COALESCE(AVG(ws.managerStyleRating), 0)', 'avgManager')
+      .groupBy('company.id');
+
+    if (industries.length) {
+      base.andWhere('company.industry IN (:...industries)', { industries });
+    }
+
+    if (keyword) {
+      base.andWhere('(company.name LIKE :kw OR company.taxId LIKE :kw)', {
+        kw: `%${keyword}%`,
+      });
+    }
+
+    // sort
+    switch (sort) {
+      case 'rating':
+        // 平均評分排序 — 需用 HAVING 過濾 minRating
+        base.orderBy(
+          '(COALESCE(AVG(ws.environmentRating), 0) + COALESCE(AVG(ws.workloadRating), 0) + COALESCE(AVG(ws.overtimeRating), 0) + COALESCE(AVG(ws.teamAtmosphereRating), 0) + COALESCE(AVG(ws.managerStyleRating), 0)) / 5',
+          'DESC',
+        );
+        break;
+      case 'salary':
+        base.orderBy('"avgSalary"', 'DESC');
+        break;
+      case 'newest':
+        base.orderBy('company.createdAt', 'DESC');
+        break;
+      case 'popular':
+      default:
+        base.orderBy('company.reviewCount', 'DESC').addOrderBy('company.capital', 'DESC');
+    }
+
+    if (minRating > 0) {
+      base.having(
+        '((COALESCE(AVG(ws.environmentRating), 0) + COALESCE(AVG(ws.workloadRating), 0) + COALESCE(AVG(ws.overtimeRating), 0) + COALESCE(AVG(ws.teamAtmosphereRating), 0) + COALESCE(AVG(ws.managerStyleRating), 0)) / 5) >= :minRating',
+        { minRating },
+      );
+    }
+
+    // 取 total（同條件，去掉 take/skip）
+    const countQuery = base.clone();
+    const rawCount = await countQuery.getRawMany();
+    const total = rawCount.length;
+
+    base.offset(skip).limit(limit);
+
+    const raw = await base.getRawMany();
+
+    const data = raw.map((item) => {
+      const ratings = [
+        parseFloat(item.avgEnv),
+        parseFloat(item.avgWorkload),
+        parseFloat(item.avgOvertime),
+        parseFloat(item.avgAtmosphere),
+        parseFloat(item.avgManager),
+      ].filter((v) => !isNaN(v) && v > 0);
+
+      const overallRating =
+        ratings.length > 0
+          ? Number((ratings.reduce((a, b) => a + b, 0) / ratings.length).toFixed(1))
+          : 0;
+
+      // 薪資滿意度 = 工作量與加班評分的綜合 (越高越輕鬆) → 視覺化用
+      const wlbScore =
+        ratings.length > 0
+          ? Math.round(
+              ((parseFloat(item.avgWorkload) + parseFloat(item.avgOvertime)) / 2 / 5) * 100,
+            )
+          : 0;
+
+      return {
+        id: item.id,
+        name: item.name,
+        industry: item.industry,
+        reviewCount: parseInt(item.reviewCount) || 0,
+        avgSalary: Math.round(parseFloat(item.avgSalary) || 0),
+        overallRating,
+        salarySatisfaction: wlbScore, // 0-100，僅供 UI 視覺化
+      };
+    });
+
+    return {
+      data,
+      meta: {
+        total,
+        page,
+        lastPage: Math.ceil(total / limit) || 1,
+        limit,
+      },
+    };
+  }
+
+  // ==========================================
+  // 1c. 取得產業列表 + 各產業公司數 (filter facet 用)
+  // ==========================================
+  async getIndustryFacets(): Promise<IndustryFacet[]> {
+    const rows = await this.companyRepo
+      .createQueryBuilder('company')
+      .select('company.industry', 'industry')
+      .addSelect('COUNT(*)', 'count')
+      .where("company.industry IS NOT NULL AND company.industry <> ''")
+      .groupBy('company.industry')
+      .orderBy('count', 'DESC')
+      .limit(20)
+      .getRawMany();
+
+    return rows.map((r) => ({
+      industry: r.industry,
+      count: parseInt(r.count, 10) || 0,
+    }));
   }
 
   // ==========================================

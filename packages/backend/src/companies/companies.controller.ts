@@ -11,7 +11,7 @@ import {
   DefaultValuePipe, 
   ParseIntPipe 
 } from '@nestjs/common';
-import { CompaniesService } from './companies.service';
+import { CompaniesService, CompanySort } from './companies.service';
 import { CreateCompanyDto } from './dto/create-company.dto'; // 建議將 DTO 獨立檔案
 import { GovernmentDataService } from './government-data.service';
 import { Public } from '../auth/decorators/public.decorator'; 
@@ -62,6 +62,45 @@ export class CompaniesController {
   @Get('top-salary')
   async findTopSalaryLegacy(@Query('industry') industry?: string) {
     return this.companiesService.findTopSalary(industry, 'SALARY');
+  }
+
+  // ==========================================
+  // 📋 4b. [Phase 2 列表] 多條件公司列表 (含聚合評分/薪資)
+  // ==========================================
+  @Public()
+  @Get('list')
+  async findList(
+    @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
+    @Query('limit', new DefaultValuePipe(12), ParseIntPipe) limit: number,
+    @Query('industries') industries?: string,
+    @Query('keyword') keyword?: string,
+    @Query('minRating') minRatingRaw?: string,
+    @Query('sort') sort?: string,
+  ) {
+    const minRating = minRatingRaw ? parseFloat(minRatingRaw) : 0;
+    const sortVal: CompanySort = (['popular', 'rating', 'salary', 'newest'] as const).includes(
+      sort as CompanySort,
+    )
+      ? (sort as CompanySort)
+      : 'popular';
+
+    return this.companiesService.findListWithStats({
+      page,
+      limit,
+      industries: industries ? industries.split(',').filter(Boolean) : [],
+      keyword,
+      minRating,
+      sort: sortVal,
+    });
+  }
+
+  // ==========================================
+  // 🏷️ 4c. [Filter facet] 產業列表 + 各產業公司數
+  // ==========================================
+  @Public()
+  @Get('industries')
+  async industries() {
+    return this.companiesService.getIndustryFacets();
   }
 
   // ==========================================
