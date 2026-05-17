@@ -117,28 +117,28 @@ export default function HomePage() {
       <section className="relative hero-bg noise overflow-hidden">
         <OrbitRings tone="#67D6FF" />
         <div aria-hidden className="absolute -right-32 top-1/2 -translate-y-1/2 pointer-events-none">
-          <StarCompass size={760} opacity={0.13} />
+          <StarCompass size={620} opacity={0.13} />
         </div>
         <div
           aria-hidden
-          className="absolute -left-40 top-40 w-[520px] h-[520px] rounded-full anim-blob"
+          className="absolute -left-40 top-32 w-[420px] h-[420px] rounded-full anim-blob"
           style={{ background: 'radial-gradient(closest-side, rgba(0,52,175,0.55), transparent 70%)', filter: 'blur(40px)' }}
         />
         <div
           aria-hidden
-          className="absolute right-10 -top-20 w-[460px] h-[460px] rounded-full anim-blob-2"
+          className="absolute right-10 -top-20 w-[380px] h-[380px] rounded-full anim-blob-2"
           style={{ background: 'radial-gradient(closest-side, rgba(45,180,255,0.35), transparent 70%)', filter: 'blur(50px)' }}
         />
 
-        <div className="relative max-w-[1280px] mx-auto px-5 md:px-8 pt-16 md:pt-20 pb-28 md:pb-32 text-center">
+        <div className="relative max-w-[1280px] mx-auto px-5 md:px-8 pt-10 md:pt-12 pb-20 md:pb-24 text-center">
           <Eyebrow>
             <span className="font-tc">Career Scope · AI 職涯副駕駛</span>
             <span className="ml-2 px-1.5 py-0.5 rounded text-[10px] font-bold tracking-wider bg-sky2-400/20 text-sky2-300">BETA</span>
           </Eyebrow>
 
           <h1
-            className="font-extrabold mt-7 text-white text-[44px] sm:text-[64px] md:text-[84px]"
-            style={{ lineHeight: 1.04, letterSpacing: '-0.035em' }}
+            className="font-extrabold mt-5 text-white text-[40px] sm:text-[56px] md:text-[68px]"
+            style={{ lineHeight: 1.02, letterSpacing: '-0.035em' }}
           >
             <span className="font-tc">探索 </span>
             <span className="text-gradient-hero font-tc">職涯方向</span>
@@ -147,15 +147,13 @@ export default function HomePage() {
             <span className="text-gradient-hero font-tc">更好的你</span>
           </h1>
 
-          <p className="font-tc mt-6 md:mt-7 mx-auto text-white/75 max-w-[720px] text-base md:text-xl" style={{ lineHeight: 1.55 }}>
+          <p className="font-tc mt-4 md:mt-5 mx-auto text-white/75 max-w-[720px] text-base md:text-lg" style={{ lineHeight: 1.55 }}>
             Career Scope 用真實數據導航你的職涯：<span className="text-sky2-300">薪資結構</span>、
             <span className="text-sky2-300">面試考題</span>、<span className="text-sky2-300">職場評價</span>，一站掌握。
-          </p>
-          <p className="mt-3 text-white/45 tracking-wide text-[13px] md:text-sm">
-            Discover Your Direction · Achieve Greater You.
+            <span className="ml-2 text-white/45 text-[12px] tracking-wide">Discover Your Direction · Achieve Greater You.</span>
           </p>
 
-          <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3 md:gap-4">
+          <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3 md:gap-4">
             <Link href="/salary-rank">
               <PrimaryBtn icon={<ITrending size={18} />} glow>
                 <span className="font-tc">探索薪資數據</span>
@@ -169,7 +167,7 @@ export default function HomePage() {
           </div>
 
           {/* Search bar */}
-          <div className="mt-8 mx-auto max-w-[640px]">
+          <div className="mt-6 mx-auto max-w-[640px]">
             <CompanySearch />
             <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-white/55 text-[12.5px]">
               <span className="font-tc">熱門：</span>
@@ -186,11 +184,11 @@ export default function HomePage() {
           </div>
 
           {/* Stats row */}
-          <div className="mt-12 md:mt-14 flex flex-wrap items-center justify-center gap-6 md:gap-10">
+          <div className="mt-8 md:mt-10 flex flex-wrap items-center justify-center gap-6 md:gap-10">
             {STATS.map((s, i) => (
               <Fragment key={s.l}>
                 <div className="text-center">
-                  <div className="stat-num font-extrabold tracking-tight text-2xl md:text-[36px]" style={{ letterSpacing: '-0.02em' }}>
+                  <div className="stat-num font-extrabold tracking-tight text-2xl md:text-[32px]" style={{ letterSpacing: '-0.02em' }}>
                     {s.n}
                   </div>
                   <div className="font-tc text-white/55 mt-1 text-[12.5px] tracking-wider">{s.l}</div>
@@ -203,13 +201,13 @@ export default function HomePage() {
 
         <div
           aria-hidden
-          className="absolute bottom-0 left-0 right-0 h-40 pointer-events-none"
+          className="absolute bottom-0 left-0 right-0 h-28 pointer-events-none"
           style={{ background: 'linear-gradient(180deg, transparent, #F4F7FC)' }}
         />
       </section>
 
       {/* ── Persona Cards ─────────────────────────────────────── */}
-      <section className="relative -mt-20 md:-mt-24 z-10">
+      <section className="relative -mt-14 md:-mt-16 z-10">
         <div className="max-w-[1280px] mx-auto px-5 md:px-8 grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6">
           {PERSONAS.map((c) => (
             <article
