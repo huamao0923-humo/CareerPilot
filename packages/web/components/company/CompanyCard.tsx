@@ -51,7 +51,7 @@ export default function CompanyCard({
       className="card-hover group relative flex h-full flex-col gap-4 rounded-2xl border border-navy-950/8 bg-white p-5 transition"
     >
       {isHot && (
-        <span className="absolute right-4 top-4 px-2 py-1 rounded-md text-[10px] font-extrabold tracking-wider text-white bg-gradient-to-r from-rose-500 to-orange-500">
+        <span className="absolute right-4 top-4 px-2 py-1 rounded-md text-[10px] font-extrabold tracking-wider text-white bg-linear-to-r from-rose-500 to-orange-500">
           HOT
         </span>
       )}

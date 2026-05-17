@@ -121,16 +121,16 @@ export default function HomePage() {
         </div>
         <div
           aria-hidden
-          className="absolute -left-40 top-32 w-[420px] h-[420px] rounded-full anim-blob"
+          className="absolute -left-40 top-32 w-105 h-105 rounded-full anim-blob"
           style={{ background: 'radial-gradient(closest-side, rgba(0,52,175,0.55), transparent 70%)', filter: 'blur(40px)' }}
         />
         <div
           aria-hidden
-          className="absolute right-10 -top-20 w-[380px] h-[380px] rounded-full anim-blob-2"
+          className="absolute right-10 -top-20 w-95 h-95 rounded-full anim-blob-2"
           style={{ background: 'radial-gradient(closest-side, rgba(45,180,255,0.35), transparent 70%)', filter: 'blur(50px)' }}
         />
 
-        <div className="relative max-w-[1280px] mx-auto px-5 md:px-8 pt-10 md:pt-12 pb-20 md:pb-24 text-center">
+        <div className="relative max-w-7xl mx-auto px-5 md:px-8 pt-10 md:pt-12 pb-20 md:pb-24 text-center">
           <Eyebrow>
             <span className="font-tc">Career Scope · AI 職涯副駕駛</span>
             <span className="ml-2 px-1.5 py-0.5 rounded text-[10px] font-bold tracking-wider bg-sky2-400/20 text-sky2-300">BETA</span>
@@ -147,7 +147,7 @@ export default function HomePage() {
             <span className="text-gradient-hero font-tc">更好的你</span>
           </h1>
 
-          <p className="font-tc mt-4 md:mt-5 mx-auto text-white/75 max-w-[720px] text-base md:text-lg" style={{ lineHeight: 1.55 }}>
+          <p className="font-tc mt-4 md:mt-5 mx-auto text-white/75 max-w-180 text-base md:text-lg" style={{ lineHeight: 1.55 }}>
             Career Scope 用真實數據導航你的職涯：<span className="text-sky2-300">薪資結構</span>、
             <span className="text-sky2-300">面試考題</span>、<span className="text-sky2-300">職場評價</span>，一站掌握。
             <span className="ml-2 text-white/45 text-[12px] tracking-wide">Discover Your Direction · Achieve Greater You.</span>
@@ -167,7 +167,7 @@ export default function HomePage() {
           </div>
 
           {/* Search bar */}
-          <div className="mt-6 mx-auto max-w-[640px]">
+          <div className="mt-6 mx-auto max-w-160">
             <CompanySearch />
             <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-white/55 text-[12.5px]">
               <span className="font-tc">熱門：</span>
@@ -208,7 +208,7 @@ export default function HomePage() {
 
       {/* ── Persona Cards ─────────────────────────────────────── */}
       <section className="relative -mt-14 md:-mt-16 z-10">
-        <div className="max-w-[1280px] mx-auto px-5 md:px-8 grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6">
+        <div className="max-w-7xl mx-auto px-5 md:px-8 grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6">
           {PERSONAS.map((c) => (
             <article
               key={c.title}
@@ -216,7 +216,7 @@ export default function HomePage() {
             >
               <div className="top-bar" style={{ background: `linear-gradient(90deg, ${c.tone}, ${c.tone}99)` }} />
               {c.hot && (
-                <span className="absolute right-4 top-5 px-2 py-1 rounded-md text-[10px] font-extrabold tracking-wider text-white bg-gradient-to-r from-rose-500 to-orange-500">
+                <span className="absolute right-4 top-5 px-2 py-1 rounded-md text-[10px] font-extrabold tracking-wider text-white bg-linear-to-r from-rose-500 to-orange-500">
                   HOT
                 </span>
               )}
@@ -258,7 +258,7 @@ export default function HomePage() {
 
       {/* ── Quick Start ───────────────────────────────────────── */}
       <section className="mt-20 md:mt-24">
-        <div className="max-w-[1280px] mx-auto px-5 md:px-8">
+        <div className="max-w-7xl mx-auto px-5 md:px-8">
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-3 md:gap-0 mb-6">
             <SectionLabel kicker="QUICK START · 想快速開始？" title="三條路徑，立刻上手" />
             <Link href="/companies" className="text-career font-semibold text-[14px] inline-flex items-center gap-1 mb-2 font-tc">
@@ -291,7 +291,7 @@ export default function HomePage() {
 
       {/* ── Company Spotlight ──────────────────────────────────── */}
       <section className="mt-20">
-        <div className="max-w-[1280px] mx-auto px-5 md:px-8">
+        <div className="max-w-7xl mx-auto px-5 md:px-8">
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-3 md:gap-0 mb-6">
             <SectionLabel
               kicker="COMPANY SPOTLIGHT · 本週聚焦"
@@ -366,7 +366,7 @@ export default function HomePage() {
 
       {/* ── Curated Collections ─────────────────────────────── */}
       <section className="mt-24">
-        <div className="max-w-[1280px] mx-auto px-5 md:px-8">
+        <div className="max-w-7xl mx-auto px-5 md:px-8">
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-3 md:gap-0 mb-6">
             <SectionLabel
               kicker="CURATED COLLECTIONS · 精選職場主題"
@@ -421,9 +421,9 @@ export default function HomePage() {
 
       {/* ── Trending Tags ───────────────────────────────────── */}
       <section className="mt-24 bg-mist/60 dot-grid border-y border-navy-950/8">
-        <div className="max-w-[1280px] mx-auto px-5 md:px-8 py-12 md:py-14">
+        <div className="max-w-7xl mx-auto px-5 md:px-8 py-12 md:py-14">
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-rose-500 text-white flex items-center justify-center shadow-lg shadow-orange-500/30">
+            <div className="w-10 h-10 rounded-xl bg-linear-to-br from-orange-500 to-rose-500 text-white flex items-center justify-center shadow-lg shadow-orange-500/30">
               <IFlame size={20} />
             </div>
             <div>
@@ -458,10 +458,10 @@ export default function HomePage() {
         </div>
         <div
           aria-hidden
-          className="absolute -left-40 -top-20 w-[460px] h-[460px] rounded-full anim-blob"
+          className="absolute -left-40 -top-20 w-115 h-115 rounded-full anim-blob"
           style={{ background: 'radial-gradient(closest-side, rgba(0,52,175,0.55), transparent 70%)', filter: 'blur(40px)' }}
         />
-        <div className="relative max-w-[1280px] mx-auto px-5 md:px-8 py-20 md:py-24 text-center">
+        <div className="relative max-w-7xl mx-auto px-5 md:px-8 py-20 md:py-24 text-center">
           <Eyebrow>
             <span className="font-tc">加入 Career Scope 社群</span>
           </Eyebrow>
@@ -470,7 +470,7 @@ export default function HomePage() {
             <br />
             <span className="text-gradient-hero">某個人的職涯</span>
           </h2>
-          <p className="font-tc mt-6 mx-auto text-white/70 max-w-[640px] text-base md:text-[17px]">
+          <p className="font-tc mt-6 mx-auto text-white/70 max-w-160 text-base md:text-[17px]">
             現在就加入，累積貢獻值、解鎖進階數據、看到別人不知道的薪資結構。
           </p>
           <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3 md:gap-4">

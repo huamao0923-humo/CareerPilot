@@ -57,7 +57,7 @@ function DropdownMenuItem({
         'relative flex cursor-pointer select-none items-center gap-2 rounded-sm px-3 py-2 text-sm font-medium outline-none transition-colors',
         'focus:bg-muted focus:text-foreground',
         'data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10',
-        'data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
+        'data-disabled:pointer-events-none data-disabled:opacity-50',
         '[&_svg]:size-4 [&_svg]:shrink-0',
         inset && 'pl-9',
         className

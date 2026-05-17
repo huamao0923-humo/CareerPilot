@@ -21,7 +21,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </div>
         <div
           aria-hidden
-          className="absolute -left-40 top-32 w-[480px] h-[480px] rounded-full anim-blob pointer-events-none"
+          className="absolute -left-40 top-32 w-120 h-120 rounded-full anim-blob pointer-events-none"
           style={{ background: 'radial-gradient(closest-side, rgba(0,52,175,0.5), transparent 70%)', filter: 'blur(40px)' }}
         />
 

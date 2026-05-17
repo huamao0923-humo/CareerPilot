@@ -85,7 +85,7 @@ export default async function CompaniesPage({ searchParams }: PageProps) {
         <div aria-hidden className="absolute -right-32 top-1/2 -translate-y-1/2 pointer-events-none">
           <StarCompass size={600} opacity={0.12} />
         </div>
-        <div className="relative max-w-[1280px] mx-auto px-5 md:px-8 pt-14 md:pt-20 pb-12 md:pb-16 text-center">
+        <div className="relative max-w-7xl mx-auto px-5 md:px-8 pt-14 md:pt-20 pb-12 md:pb-16 text-center">
           <Eyebrow>
             <span className="font-tc">DISCOVER & CONNECT · 公司檢索</span>
           </Eyebrow>
@@ -96,7 +96,7 @@ export default async function CompaniesPage({ searchParams }: PageProps) {
             <span className="font-tc">探索全台 </span>
             <span className="text-gradient-hero font-tc">幸福企業</span>
           </h1>
-          <p className="font-tc mt-4 mx-auto text-white/70 max-w-[640px] text-base md:text-[17px]">
+          <p className="font-tc mt-4 mx-auto text-white/70 max-w-160 text-base md:text-[17px]">
             海量職缺與真實評價，助你找到心目中的理想職場。
           </p>
           <div className="mt-8 mx-auto max-w-2xl">

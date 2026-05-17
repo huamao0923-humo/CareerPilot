@@ -48,14 +48,14 @@ export default function Footer() {
         <StarCompass size={420} opacity={0.08} />
       </div>
 
-      <div className="relative max-w-[1280px] mx-auto px-5 md:px-8 pt-16 md:pt-20 pb-10">
+      <div className="relative max-w-7xl mx-auto px-5 md:px-8 pt-16 md:pt-20 pb-10">
         <div className="grid grid-cols-2 gap-10 md:grid-cols-12">
           {/* Brand column */}
           <div className="col-span-2 md:col-span-4">
             <Link href="/" aria-label="Career Scope 職涯系統">
               <Logo size={40} dark />
             </Link>
-            <p className="font-tc mt-6 text-white/70 text-[14px] leading-relaxed max-w-[300px]">
+            <p className="font-tc mt-6 text-white/70 text-[14px] leading-relaxed max-w-75">
               用真實數據為台灣工作者導航 — 不再憑感覺選工作。
             </p>
             <p className="mt-4 text-white/40 text-[12.5px]">

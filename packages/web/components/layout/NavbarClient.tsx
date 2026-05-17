@@ -60,7 +60,7 @@ export default function NavbarClient({ isLoggedIn }: { isLoggedIn: boolean }) {
 
   return (
     <header className="sticky top-0 z-40 frost-nav border-b border-navy-950/10">
-      <div className="max-w-[1320px] mx-auto h-[72px] px-5 md:px-8 flex items-center justify-between gap-4">
+      <div className="max-w-330 mx-auto h-18 px-5 md:px-8 flex items-center justify-between gap-4">
         {/* Logo */}
         <Link href="/" aria-label="Career Scope 職涯系統" className="shrink-0">
           <Logo size={34} />
@@ -169,7 +169,7 @@ export default function NavbarClient({ isLoggedIn }: { isLoggedIn: boolean }) {
                 </svg>
               </button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-[300px]">
+            <SheetContent side="right" className="w-75">
               <SheetHeader>
                 <SheetTitle className="font-tc">選單</SheetTitle>
               </SheetHeader>

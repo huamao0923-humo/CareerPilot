@@ -19,7 +19,7 @@ export function AuthCard({ title, description, children, footer, className }: Au
     >
       <div
         aria-hidden
-        className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-navy-950 via-career to-sky2-400"
+        className="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-navy-950 via-career to-sky2-400"
       />
       <h2 className="font-tc mb-1.5 text-2xl font-extrabold tracking-tight text-navy-950 md:text-3xl">
         {title}

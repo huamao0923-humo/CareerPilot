@@ -202,7 +202,7 @@ export default function StrategyClient() {
         <div aria-hidden className="absolute -right-32 top-1/2 -translate-y-1/2 pointer-events-none">
           <StarCompass size={560} opacity={0.12} />
         </div>
-        <div className="relative max-w-[1280px] mx-auto px-5 md:px-8 pt-14 md:pt-20 pb-12 md:pb-16 text-center">
+        <div className="relative max-w-7xl mx-auto px-5 md:px-8 pt-14 md:pt-20 pb-12 md:pb-16 text-center">
           <Eyebrow icon={<Compass className="size-3.5 text-sky2-300" />}>
             <span className="font-tc">STRATEGY ROOM · 求職戰情室</span>
           </Eyebrow>
@@ -213,7 +213,7 @@ export default function StrategyClient() {
             <span className="font-tc">求職 </span>
             <span className="text-gradient-hero font-tc">戰情室</span>
           </h1>
-          <p className="font-tc mt-4 mx-auto text-white/70 max-w-[720px] text-base md:text-[17px]">
+          <p className="font-tc mt-4 mx-auto text-white/70 max-w-180 text-base md:text-[17px]">
             輸入 Offer 或當前職位，系統用真實的薪資百分位與前輩轉職數據幫你做決策。
           </p>
         </div>
