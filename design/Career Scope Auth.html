@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<title>登入 / 註冊 · Career Scope 職涯系統</title>
+<meta name="viewport" content="width=1440" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        navy: { 950: '#03286B', 900: '#062C75', 800: '#0A3590' },
+        career: { DEFAULT: '#0034AF', 600: '#0034AF', 500: '#0a4cd0' },
+        sky2: { 400: '#2DB4FF', 300: '#67D6FF', 100: '#E6F1FF' },
+        mist: '#E6F1FF', cool: '#D6E6FF',
+      },
+      fontFamily: {
+        sans: ['Inter', 'Noto Sans TC', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+      },
+      boxShadow: {
+        glow: '0 18px 60px -12px rgba(0,52,175,0.55), 0 0 0 1px rgba(45,180,255,0.25)',
+      },
+    },
+  },
+};
+</script>
+<style>
+  html, body { font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif; }
+  body { background: linear-gradient(180deg, #F4F7FC 0%, #EEF3FB 100%); color: #0A1A3A; }
+  .font-tc { font-family: 'Noto Sans TC', 'Inter', system-ui, sans-serif; }
+  .font-mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+
+  .panel-dark {
+    background:
+      radial-gradient(800px 500px at 80% 20%, rgba(103,214,255,0.20), transparent 60%),
+      radial-gradient(700px 400px at 10% 100%, rgba(124,58,237,0.15), transparent 60%),
+      radial-gradient(700px 420px at 50% 50%, rgba(45,180,255,0.10), transparent 70%),
+      linear-gradient(160deg, #03286B 0%, #062C75 50%, #0A3FAA 100%);
+  }
+  .text-gradient-hero {
+    background: linear-gradient(135deg, #FFFFFF 0%, #C7E7FF 40%, #67D6FF 75%, #2DB4FF 100%);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
+  }
+  .glass { background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.18); backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%); }
+
+  .auth-card {
+    background: #FFFFFF;
+    border: 1px solid rgba(214,230,255,0.9);
+    box-shadow: 0 30px 80px -30px rgba(3,40,107,0.35), 0 1px 0 rgba(20,72,200,0.04);
+    border-radius: 24px;
+  }
+
+  .field {
+    width: 100%; height: 48px; border-radius: 12px;
+    background: #FAFCFF;
+    border: 1.5px solid rgba(3,40,107,0.10);
+    padding: 0 14px; font: inherit; outline: none;
+    color: #0A1A3A;
+    transition: border-color .2s, background .2s, box-shadow .2s;
+  }
+  .field::placeholder { color: rgba(10,26,58,0.35); }
+  .field:focus { border-color: #0034AF; background: #FFFFFF; box-shadow: 0 0 0 4px rgba(0,52,175,0.10); }
+  .field.error { border-color: #F43F5E; background: rgba(254,242,242,0.5); }
+
+  .check { width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid rgba(3,40,107,0.25); background: #fff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all .2s; }
+  .check.on { background: #0034AF; border-color: #0034AF; color: #fff; }
+
+  .btn-primary {
+    width: 100%; height: 50px; border-radius: 12px;
+    background: linear-gradient(135deg, #0034AF 0%, #1448C8 100%);
+    color: #FFFFFF; font-weight: 700; font-size: 15px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    box-shadow: 0 16px 40px -12px rgba(0,52,175,0.55), inset 0 1px 0 rgba(255,255,255,0.18);
+    transition: transform .15s, box-shadow .2s;
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 20px 48px -12px rgba(0,52,175,0.65); }
+  .btn-oauth {
+    width: 100%; height: 48px; border-radius: 12px;
+    background: #FFFFFF; border: 1.5px solid rgba(3,40,107,0.10);
+    color: #0A1A3A; font-weight: 600; font-size: 14px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    transition: border-color .2s, background .2s;
+  }
+  .btn-oauth:hover { border-color: rgba(0,52,175,0.30); background: #FAFCFF; }
+
+  .device { width: 390px; height: 844px; border-radius: 48px; background: #03286B; padding: 14px; box-shadow: 0 50px 100px -40px rgba(3,40,107,0.55), inset 0 0 0 2px rgba(255,255,255,0.06); position: relative; }
+  .device-screen { width: 100%; height: 100%; border-radius: 34px; overflow: hidden; background: #FFFFFF; position: relative; }
+  .notch { position:absolute; top: 18px; left:50%; transform: translateX(-50%); width: 110px; height: 28px; background: #000; border-radius: 999px; z-index: 5; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  .dot-grid { background-image: radial-gradient(rgba(3,40,107,0.07) 1px, transparent 1.2px); background-size: 22px 22px; }
+
+  @keyframes twinkle { 0%, 100% { opacity: 0.12; transform: scale(1); } 50% { opacity: 0.18; transform: scale(1.04); } }
+  .anim-twinkle { animation: twinkle 6s ease-in-out infinite; transform-origin: center; }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+  .anim-blink { animation: blink 1.6s ease-in-out infinite; }
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body class="min-h-screen">
+<div id="root"></div>
+<script type="text/babel" src="icons.jsx"></script>
+<script type="text/babel" src="brand.jsx"></script>
+<script type="text/babel" src="auth.jsx"></script>
+<script type="text/babel" src="auth-mobile.jsx"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+<script type="text/babel" src="auth-app.jsx"></script>
+</body>
+</html>

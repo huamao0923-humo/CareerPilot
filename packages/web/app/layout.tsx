@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Inter, Noto_Sans_TC } from 'next/font/google';
+import { Inter, JetBrains_Mono, Noto_Sans_TC } from 'next/font/google';
 import './globals.css';
 import { AuthProvider } from '@/components/providers/AuthProvider';
 import Navbar from '@/components/layout/Navbar';
@@ -16,6 +16,12 @@ const notoSansTC = Noto_Sans_TC({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700', '800'],
   variable: '--font-noto-sans-tc',
+  display: 'swap',
+});
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-jetbrains-mono',
   display: 'swap',
 });
 
@@ -44,7 +50,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="zh-TW">
-      <body className={`${inter.variable} ${notoSansTC.variable} font-sans antialiased bg-background text-foreground`}>
+      <body className={`${inter.variable} ${notoSansTC.variable} ${jetbrainsMono.variable} font-sans antialiased bg-background text-foreground`}>
         <AuthProvider>
           <Navbar />
           {children}

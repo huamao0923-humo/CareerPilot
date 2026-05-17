@@ -3,22 +3,28 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import {
-  Menu,
-  PenLine,
-  LogOut,
-  User,
-  Coins,
-  Newspaper,
-  Building2,
-  TrendingUp,
-  Compass,
-  ChevronDown,
-} from 'lucide-react';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { Logo } from '@/components/brand/Logo';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import {
+  ILogIn,
+  INews,
+  IBuilding,
+  ITrending,
+  ICompass,
+  IPlus,
+  IMessage,
+  IUsers,
+  IArrow,
+  IChevronDown,
+} from '@/components/brand/icons';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
   Sheet,
@@ -28,34 +34,20 @@ import {
   SheetTitle,
   SheetClose,
 } from '@/components/ui/sheet';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 
 type NavLink = {
   href: string;
   label: string;
-  icon: typeof Newspaper;
-  badge?: string;
+  en: string;
+  icon: React.ComponentType<{ size?: number; className?: string }>;
 };
 
 const NAV_LINKS: NavLink[] = [
-  { href: '/latest-news', label: '最新情報', icon: Newspaper },
-  { href: '/companies', label: '公司搜索', icon: Building2 },
-  { href: '/salary-rank', label: '數據趨勢', icon: TrendingUp },
-  { href: '/strategy', label: '求職策略', icon: Compass, badge: 'HOT' },
-  { href: '/enterprise', label: '企業客戶', icon: Building2 },
+  { href: '/latest-news', label: '最新情報', en: 'Pulse', icon: INews },
+  { href: '/companies', label: '公司檢索', en: 'Companies', icon: IBuilding },
+  { href: '/salary-rank', label: '數據透視', en: 'Insights', icon: ITrending },
+  { href: '/strategy', label: '求職策略', en: 'Strategy', icon: ICompass },
 ];
 
 export default function NavbarClient({ isLoggedIn }: { isLoggedIn: boolean }) {
@@ -67,173 +59,165 @@ export default function NavbarClient({ isLoggedIn }: { isLoggedIn: boolean }) {
   const isActive = (path: string) => pathname === path;
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-border/50 bg-card/90 backdrop-blur-xl shadow-sm">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        {/* Logo + 桌機導覽 */}
-        <div className="flex items-center gap-8">
-          <Link
-            href="/"
-            className="group flex shrink-0 items-center transition-opacity hover:opacity-90"
-            aria-label="Career Scope 職涯系統"
+    <header className="sticky top-0 z-40 frost-nav border-b border-navy-950/10">
+      <div className="max-w-[1320px] mx-auto h-[72px] px-5 md:px-8 flex items-center justify-between gap-4">
+        {/* Logo */}
+        <Link href="/" aria-label="Career Scope 職涯系統" className="shrink-0">
+          <Logo size={34} />
+        </Link>
+
+        {/* Desktop nav */}
+        <nav className="hidden lg:flex items-center gap-1">
+          {NAV_LINKS.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              className={cn(
+                'relative px-4 h-10 inline-flex items-center text-[14.5px] font-semibold rounded-lg transition-colors',
+                isActive(l.href)
+                  ? 'text-career nav-active'
+                  : 'text-navy-950/70 hover:text-navy-950 hover:bg-navy-950/5',
+              )}
+            >
+              <span className="font-tc">{l.label}</span>
+            </Link>
+          ))}
+          <span className="mx-2 h-5 w-px bg-navy-950/10" />
+          <a
+            href="#"
+            className="px-3 h-10 inline-flex items-center text-[13px] text-navy-950/50 hover:text-navy-950 font-medium"
           >
-            <Logo size={36} withWordmark wordmarkClassName="hidden sm:flex" />
-          </Link>
+            <span className="font-tc">企業客戶</span>
+          </a>
+        </nav>
 
-          <div className="hidden items-center gap-1 lg:flex">
-            {NAV_LINKS.map(({ href, label, badge }) => (
-              <Link
-                key={href}
-                href={href}
-                className={cn(
-                  'relative rounded-(--radius) px-4 py-2 text-sm font-semibold tracking-wide transition-colors',
-                  isActive(href)
-                    ? 'text-primary bg-primary/10'
-                    : 'text-foreground/70 hover:bg-muted hover:text-foreground'
-                )}
-              >
-                {label}
-                {badge && (
-                  <Badge variant="hot" className="ml-1.5 px-1.5 py-0 text-[9px]">
-                    {badge}
-                  </Badge>
-                )}
-                {isActive(href) && (
-                  <span className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-primary" />
-                )}
-              </Link>
-            ))}
-          </div>
-        </div>
-
-        {/* 右側功能 */}
+        {/* Right side */}
         <div className="flex items-center gap-2">
-          <Button
-            onClick={() => router.push('/create-post')}
-            variant="gradient"
-            size="sm"
-            className="hidden sm:inline-flex"
-          >
-            <PenLine className="size-4" />
-            分享情報
-          </Button>
-
           {isLoggedIn ? (
             <>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Link
-                    href="/profile"
-                    className="hidden items-center gap-1.5 rounded-full border border-amber-brand/30 bg-amber-brand/10 px-3 py-1.5 text-amber-brand transition-colors hover:bg-amber-brand/15 md:inline-flex"
-                  >
-                    <Coins className="size-4" />
-                    <span className="text-sm font-bold">{user?.t_coins ?? '...'}</span>
-                  </Link>
-                </TooltipTrigger>
-                <TooltipContent>T-Coins · 你的貢獻值</TooltipContent>
-              </Tooltip>
-
+              <button
+                type="button"
+                onClick={() => router.push('/create-post')}
+                className="hidden sm:inline-flex items-center gap-1.5 px-4 h-10 rounded-lg text-career hover:bg-career/10 font-semibold text-[13.5px]"
+              >
+                <IPlus size={15} />
+                <span className="font-tc">分享情報</span>
+              </button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button
                     type="button"
-                    className="flex items-center gap-2 rounded-full p-1 pr-3 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="flex items-center gap-2 rounded-full p-1 pr-3 hover:bg-navy-950/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-career"
                   >
-                    <Avatar className="size-9 border-2 border-card">
-                      <AvatarFallback>
+                    <Avatar className="size-9 border-2 border-white shadow-sm">
+                      <AvatarFallback className="bg-career text-white font-bold">
                         {user?.nickname?.charAt(0).toUpperCase() ?? 'U'}
                       </AvatarFallback>
                     </Avatar>
-                    <span className="hidden text-sm font-semibold text-foreground md:inline">
+                    <span className="hidden md:inline text-sm font-semibold text-navy-950 font-tc">
                       {user?.nickname}
                     </span>
-                    <ChevronDown className="hidden size-4 text-muted-foreground md:inline" />
+                    <IChevronDown size={14} className="hidden md:inline text-navy-950/40" />
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
-                  <DropdownMenuLabel>已登入帳號</DropdownMenuLabel>
+                  <DropdownMenuLabel className="font-tc">已登入帳號</DropdownMenuLabel>
                   <DropdownMenuItem onClick={() => router.push('/profile')}>
-                    <User className="size-4" />
-                    個人檔案
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => router.push('/profile')} className="md:hidden">
-                    <Coins className="size-4 text-amber-brand" />
-                    T-Coins · {user?.t_coins ?? '...'}
+                    <IUsers size={15} />
+                    <span className="font-tc">個人檔案</span>
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => router.push('/create-post')}>
-                    <PenLine className="size-4" />
-                    分享情報
+                    <IMessage size={15} />
+                    <span className="font-tc">分享情報</span>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem variant="destructive" onClick={() => logout()}>
-                    <LogOut className="size-4" />
-                    登出
+                    <IArrow size={15} />
+                    <span className="font-tc">登出</span>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             </>
           ) : (
-            <div className="hidden items-center gap-2 sm:flex">
-              <Button asChild variant="ghost" size="sm">
-                <Link href="/login">登入</Link>
-              </Button>
-              <Button asChild variant="default" size="sm">
-                <Link href="/register">免費註冊</Link>
-              </Button>
+            <div className="hidden sm:flex items-center gap-2">
+              <Link
+                href="/login"
+                className="inline-flex items-center gap-1.5 px-4 h-10 rounded-lg text-navy-950/80 hover:bg-navy-950/5 font-semibold text-[14px]"
+              >
+                <ILogIn size={15} />
+                <span className="font-tc">登入</span>
+              </Link>
+              <Link
+                href="/register"
+                className="inline-flex items-center gap-1.5 px-5 h-10 rounded-lg bg-career text-white hover:bg-career-500 font-semibold text-[14px] shadow-sm shadow-career/30"
+              >
+                <span className="font-tc">免費註冊</span>
+              </Link>
             </div>
           )}
 
-          {/* 行動裝置漢堡選單 */}
+          {/* Mobile menu */}
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="lg:hidden" aria-label="開啟選單">
-                <Menu className="size-5" />
-              </Button>
+              <button
+                type="button"
+                aria-label="開啟選單"
+                className="lg:hidden inline-flex size-10 items-center justify-center rounded-lg text-navy-950 hover:bg-navy-950/5"
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                  <path d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+              </button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-75 sm:w-85">
+            <SheetContent side="right" className="w-[300px]">
               <SheetHeader>
-                <SheetTitle>選單</SheetTitle>
+                <SheetTitle className="font-tc">選單</SheetTitle>
               </SheetHeader>
-              <nav className="flex flex-col gap-1 px-4">
-                {NAV_LINKS.map(({ href, label, icon: Icon, badge }) => (
+              <nav className="flex flex-col gap-1 px-4 pt-2">
+                {NAV_LINKS.map(({ href, label, icon: Icon }) => (
                   <SheetClose key={href} asChild>
                     <Link
                       href={href}
                       className={cn(
-                        'flex items-center justify-between rounded-(--radius) px-4 py-3 text-sm font-semibold transition-colors',
+                        'flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-semibold transition-colors',
                         isActive(href)
-                          ? 'bg-primary/10 text-primary'
-                          : 'text-foreground hover:bg-muted'
+                          ? 'bg-career/10 text-career'
+                          : 'text-navy-950 hover:bg-navy-950/5',
                       )}
                     >
-                      <span className="flex items-center gap-2.5">
-                        <Icon className="size-4" />
-                        {label}
-                      </span>
-                      {badge && <Badge variant="hot" className="text-[9px]">{badge}</Badge>}
+                      <Icon size={16} />
+                      <span className="font-tc">{label}</span>
                     </Link>
                   </SheetClose>
                 ))}
-                <div className="my-3 h-px bg-border" />
-                <SheetClose asChild>
-                  <Link
-                    href="/create-post"
-                    className="flex items-center gap-2.5 rounded-(--radius) bg-gradient-cta px-4 py-3 text-sm font-bold text-white shadow-glow-primary"
-                  >
-                    <PenLine className="size-4" />
-                    分享情報
-                  </Link>
-                </SheetClose>
-                {!isLoggedIn && (
-                  <div className="mt-2 flex flex-col gap-2">
+                <div className="my-3 h-px bg-navy-950/10" />
+                {isLoggedIn ? (
+                  <SheetClose asChild>
+                    <Link
+                      href="/create-post"
+                      className="flex items-center gap-3 rounded-lg bg-career px-4 py-3 text-sm font-bold text-white shadow-glow"
+                    >
+                      <IPlus size={16} />
+                      <span className="font-tc">分享情報</span>
+                    </Link>
+                  </SheetClose>
+                ) : (
+                  <div className="flex flex-col gap-2">
                     <SheetClose asChild>
-                      <Button asChild variant="outline" className="w-full">
-                        <Link href="/login">登入</Link>
-                      </Button>
+                      <Link
+                        href="/login"
+                        className="flex items-center justify-center gap-2 rounded-lg border border-navy-950/15 px-4 py-3 text-sm font-semibold text-navy-950"
+                      >
+                        <span className="font-tc">登入</span>
+                      </Link>
                     </SheetClose>
                     <SheetClose asChild>
-                      <Button asChild variant="default" className="w-full">
-                        <Link href="/register">免費註冊</Link>
-                      </Button>
+                      <Link
+                        href="/register"
+                        className="flex items-center justify-center gap-2 rounded-lg bg-career px-4 py-3 text-sm font-bold text-white"
+                      >
+                        <span className="font-tc">免費註冊</span>
+                      </Link>
                     </SheetClose>
                   </div>
                 )}
@@ -242,6 +226,6 @@ export default function NavbarClient({ isLoggedIn }: { isLoggedIn: boolean }) {
           </Sheet>
         </div>
       </div>
-    </nav>
+    </header>
   );
 }

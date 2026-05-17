@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<title>個人檔案 · Career Scope 職涯系統</title>
+<meta name="viewport" content="width=1440" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        navy: { 950: '#03286B', 900: '#062C75', 800: '#0A3590' },
+        career: { DEFAULT: '#0034AF', 600: '#0034AF', 500: '#0a4cd0' },
+        sky2: { 400: '#2DB4FF', 300: '#67D6FF', 100: '#E6F1FF' },
+        mist: '#E6F1FF', cool: '#D6E6FF',
+      },
+      fontFamily: {
+        sans: ['Inter', 'Noto Sans TC', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+      },
+      boxShadow: {
+        glow: '0 18px 60px -12px rgba(0,52,175,0.55), 0 0 0 1px rgba(45,180,255,0.25)',
+      },
+    },
+  },
+};
+</script>
+<style>
+  html, body { font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif; }
+  body { background: linear-gradient(180deg, #F4F7FC 0%, #EEF3FB 100%); color: #0A1A3A; }
+  .font-tc { font-family: 'Noto Sans TC', 'Inter', system-ui, sans-serif; }
+  .font-mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+
+  .frost-nav { background: rgba(255,255,255,0.78); backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%); }
+  .nav-active::after { content:''; position: absolute; left: 16px; right: 16px; bottom: -22px; height: 2px; background: #0034AF; border-radius: 2px; }
+  .tab-active::after { content:''; position: absolute; left: 14px; right: 14px; bottom: 0; height: 3px; background: #0034AF; border-radius: 3px 3px 0 0; }
+
+  .clean-card {
+    background: #FFFFFF;
+    border: 1px solid rgba(214,230,255,0.9);
+    box-shadow: 0 1px 0 rgba(20,72,200,0.04), 0 18px 44px -22px rgba(3,40,107,0.18);
+    border-radius: 20px;
+  }
+  .review-card {
+    background: linear-gradient(155deg, rgba(255,255,255,0.92) 0%, rgba(220,234,255,0.55) 60%, rgba(195,222,255,0.45) 100%);
+    border: 1px solid rgba(103,214,255,0.32);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), 0 14px 36px -22px rgba(3,40,107,0.20);
+    border-radius: 18px;
+    transition: transform .3s, border-color .3s, box-shadow .3s;
+  }
+  .review-card:hover { transform: translateY(-2px); border-color: rgba(0,52,175,0.40); }
+
+  .stat-card {
+    background: linear-gradient(180deg, #FFFFFF 0%, #FAFCFF 100%);
+    border: 1px solid rgba(214,230,255,0.9);
+    box-shadow: 0 1px 0 rgba(20,72,200,0.04), 0 12px 30px -18px rgba(3,40,107,0.18);
+    border-radius: 18px; position: relative; overflow: hidden;
+  }
+
+  .field {
+    width: 100%; height: 44px; border-radius: 10px;
+    background: #FAFCFF;
+    border: 1.5px solid rgba(3,40,107,0.10);
+    padding: 0 12px; font: inherit; outline: none; color: #0A1A3A;
+    transition: border-color .2s, background .2s, box-shadow .2s;
+  }
+  .field:focus { border-color: #0034AF; background: #FFFFFF; box-shadow: 0 0 0 4px rgba(0,52,175,0.10); }
+  .field:disabled, .field[readonly] { background: rgba(3,40,107,0.04); color: rgba(10,26,58,0.55); }
+
+  .toggle {
+    width: 40px; height: 22px; border-radius: 999px; position: relative; cursor: pointer;
+    background: rgba(3,40,107,0.15);
+    transition: background .2s;
+  }
+  .toggle::after {
+    content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%;
+    background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    transition: left .2s;
+  }
+  .toggle.on { background: #0034AF; }
+  .toggle.on::after { left: 20px; }
+
+  .bar { height: 6px; border-radius: 999px; background: rgba(3,40,107,0.08); overflow: hidden; }
+  .bar > span { display: block; height: 100%; border-radius: 999px; }
+
+  .device { width: 390px; height: 844px; border-radius: 48px; background: #03286B; padding: 14px; box-shadow: 0 50px 100px -40px rgba(3,40,107,0.55), inset 0 0 0 2px rgba(255,255,255,0.06); position: relative; }
+  .device-screen { width: 100%; height: 100%; border-radius: 34px; overflow: hidden; background: #F4F7FC; position: relative; }
+  .notch { position:absolute; top: 18px; left:50%; transform: translateX(-50%); width: 110px; height: 28px; background: #000; border-radius: 999px; z-index: 5; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  .dot-grid { background-image: radial-gradient(rgba(3,40,107,0.07) 1px, transparent 1.2px); background-size: 22px 22px; }
+
+  .panel-dark {
+    background:
+      radial-gradient(700px 400px at 80% 20%, rgba(103,214,255,0.20), transparent 60%),
+      linear-gradient(160deg, #0A3FAA 0%, #1448C8 70%, #1B57E0 100%);
+  }
+
+  /* Section badge: tab state marker */
+  .state-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 3px 10px; border-radius: 999px;
+    background: rgba(0,52,175,0.10); color: #0034AF;
+    font-family: 'JetBrains Mono'; font-weight: 800; font-size: 10px; letter-spacing: 0.22em;
+  }
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body class="min-h-screen">
+<div id="root"></div>
+<script type="text/babel" src="icons.jsx"></script>
+<script type="text/babel" src="brand.jsx"></script>
+<script type="text/babel" src="profile.jsx"></script>
+<script type="text/babel" src="profile-mobile.jsx"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+<script type="text/babel" src="profile-app.jsx"></script>
+</body>
+</html>

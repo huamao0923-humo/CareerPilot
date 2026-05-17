@@ -5,8 +5,9 @@ import { Newspaper, Target, Briefcase, Inbox, Filter, ListPlus } from 'lucide-re
 import PostCard from '@/components/post/PostCard';
 import NewsTicker from '@/components/post/NewsTicker';
 import { Container } from '@/components/blocks/Container';
-import { PageHero } from '@/components/blocks/PageHero';
 import { EmptyState } from '@/components/blocks/EmptyState';
+import { Eyebrow } from '@/components/brand/Brand';
+import { OrbitRings, StarCompass } from '@/components/brand/icons';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -69,25 +70,30 @@ export default function LatestNewsClient({
   };
 
   return (
-    <main className="min-h-screen">
+    <main className="min-h-screen bg-[#F4F7FC]">
       <NewsTicker posts={tickerPosts} />
 
-      <PageHero
-        variant="inner"
-        tone="dark"
-        heroStyle="spotlight"
-        eyebrow={
-          <>
-            <Newspaper className="size-3.5" /> LATEST NEWS
-          </>
-        }
-        title={
-          <>
-            最新<span className="text-gradient-brand-hero">職場情報</span>
-          </>
-        }
-        subtitle="第一手面試心得 × 職場現況揭露"
-      />
+      <section className="relative hero-bg noise overflow-hidden">
+        <OrbitRings tone="#67D6FF" />
+        <div aria-hidden className="absolute -right-32 top-1/2 -translate-y-1/2 pointer-events-none">
+          <StarCompass size={560} opacity={0.12} />
+        </div>
+        <div className="relative max-w-[1280px] mx-auto px-5 md:px-8 pt-14 md:pt-20 pb-12 md:pb-16 text-center">
+          <Eyebrow icon={<Newspaper className="size-3.5 text-sky2-300" />}>
+            <span className="font-tc">LATEST NEWS · 最新情報</span>
+          </Eyebrow>
+          <h1
+            className="font-extrabold mt-6 text-white text-[36px] md:text-[56px]"
+            style={{ lineHeight: 1.1, letterSpacing: '-0.02em' }}
+          >
+            <span className="font-tc">最新 </span>
+            <span className="text-gradient-hero font-tc">職場情報</span>
+          </h1>
+          <p className="font-tc mt-4 mx-auto text-white/70 max-w-[640px] text-base md:text-[17px]">
+            第一手面試心得 × 職場現況揭露。
+          </p>
+        </div>
+      </section>
 
       <Container className="space-y-6 py-10">
         {/* Tab 切換 */}

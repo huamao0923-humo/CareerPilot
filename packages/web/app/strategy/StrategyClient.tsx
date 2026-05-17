@@ -6,8 +6,9 @@ import {
   TrendingUp, AlertCircle, Sparkles, Briefcase,
 } from 'lucide-react';
 import { Container } from '@/components/blocks/Container';
-import { PageHero } from '@/components/blocks/PageHero';
 import { SectionHeader } from '@/components/blocks/SectionHeader';
+import { Eyebrow } from '@/components/brand/Brand';
+import { OrbitRings, StarCompass } from '@/components/brand/icons';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -196,14 +197,27 @@ export default function StrategyClient() {
 
   return (
     <main className="min-h-screen pb-20">
-      <PageHero
-        variant="inner"
-        tone="dark"
-        heroStyle="spotlight"
-        eyebrow={<><Compass className="size-3.5" /> STRATEGY ROOM</>}
-        title={<>求職<span className="text-gradient-brand-hero">戰情室</span></>}
-        subtitle="輸入 Offer 或當前職位，系統用真實的薪資百分位與前輩轉職數據幫你做決策"
-      />
+      <section className="relative hero-bg noise overflow-hidden">
+        <OrbitRings tone="#67D6FF" />
+        <div aria-hidden className="absolute -right-32 top-1/2 -translate-y-1/2 pointer-events-none">
+          <StarCompass size={560} opacity={0.12} />
+        </div>
+        <div className="relative max-w-[1280px] mx-auto px-5 md:px-8 pt-14 md:pt-20 pb-12 md:pb-16 text-center">
+          <Eyebrow icon={<Compass className="size-3.5 text-sky2-300" />}>
+            <span className="font-tc">STRATEGY ROOM · 求職戰情室</span>
+          </Eyebrow>
+          <h1
+            className="font-extrabold mt-6 text-white text-[36px] md:text-[56px]"
+            style={{ lineHeight: 1.1, letterSpacing: '-0.02em' }}
+          >
+            <span className="font-tc">求職 </span>
+            <span className="text-gradient-hero font-tc">戰情室</span>
+          </h1>
+          <p className="font-tc mt-4 mx-auto text-white/70 max-w-[720px] text-base md:text-[17px]">
+            輸入 Offer 或當前職位，系統用真實的薪資百分位與前輩轉職數據幫你做決策。
+          </p>
+        </div>
+      </section>
 
       <Container className="py-10 space-y-10">
         {/* ─── Offer 決策矩陣 ───────────────────────────── */}

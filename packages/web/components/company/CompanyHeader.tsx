@@ -1,8 +1,14 @@
-import { TrendingUp, Star, Target, Wallet, MapPin, Globe, Hash } from 'lucide-react';
+import {
+  IBuilding,
+  IGlobe,
+  IMapPin,
+  IStar,
+  ITarget,
+  ITrending,
+  OrbitRings,
+  StarCompass,
+} from '@/components/brand/icons';
 import { Container } from '@/components/blocks/Container';
-import { MeshGradient } from '@/components/blocks/MeshGradient';
-import { StatCard } from '@/components/blocks/StatCard';
-import { Badge } from '@/components/ui/badge';
 
 interface CompanyHeaderProps {
   name: string;
@@ -27,6 +33,45 @@ function formatCapital(val?: number) {
   return `${(val / 10000).toFixed(0)} 萬`;
 }
 
+const STATS_TONE: Record<string, { tint: string; tone: string }> = {
+  emerald: { tint: 'bg-emerald-50', tone: 'text-emerald-600' },
+  amber: { tint: 'bg-amber-50', tone: 'text-amber-600' },
+  career: { tint: 'bg-mist', tone: 'text-career' },
+  violet: { tint: 'bg-violet-50', tone: 'text-violet-600' },
+};
+
+function StatTile({
+  label,
+  value,
+  hint,
+  icon,
+  toneKey = 'career',
+}: {
+  label: string;
+  value: string;
+  hint?: string;
+  icon: React.ReactNode;
+  toneKey?: keyof typeof STATS_TONE;
+}) {
+  const { tint, tone } = STATS_TONE[toneKey];
+  return (
+    <div className="card-hover rounded-2xl border border-navy-950/8 bg-white p-4 md:p-5">
+      <div className="flex items-center gap-3">
+        <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${tint} ${tone}`}>
+          {icon}
+        </div>
+        <div className="min-w-0">
+          <div className="font-tc text-[11.5px] text-navy-950/55 tracking-wide">{label}</div>
+          <div className="font-extrabold text-navy-950 text-[19px] mt-0.5 font-mono truncate">
+            {value}
+          </div>
+          {hint && <div className="text-[10.5px] text-navy-950/45 font-tc">{hint}</div>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function CompanyHeader({
   name,
   industry,
@@ -38,71 +83,88 @@ export default function CompanyHeader({
   reviewCount,
   stats,
 }: CompanyHeaderProps) {
-  const avgMonthly = stats?.avgSalary ? Math.round(stats.avgSalary).toLocaleString() : '-';
-  const overall = stats?.overallRating ? Number(stats.overallRating).toFixed(1) : '-';
-  const passRate = stats?.passRate ? `${Math.round(stats.passRate * 100)}%` : '-';
+  const avgMonthly = stats?.avgSalary ? `$${Math.round(stats.avgSalary).toLocaleString()}` : '—';
+  const overall = stats?.overallRating ? Number(stats.overallRating).toFixed(1) : '—';
+  const passRate = stats?.passRate ? `${Math.round(stats.passRate * 100)}%` : '—';
 
   return (
-    <section className="relative overflow-hidden border-b border-border/50 pb-12 pt-12">
-      <MeshGradient intensity="subtle" />
+    <section className="relative hero-bg noise overflow-hidden">
+      <OrbitRings tone="#67D6FF" />
+      <div aria-hidden className="absolute -right-24 top-1/2 -translate-y-1/2 pointer-events-none">
+        <StarCompass size={520} opacity={0.1} />
+      </div>
 
-      <Container className="relative z-10">
-        <div className="mb-8 flex items-start gap-4">
-          <div className="flex size-16 shrink-0 items-center justify-center rounded-lg bg-gradient-cta text-2xl font-extrabold text-white shadow-glow-primary">
+      <Container className="relative z-10 py-12 md:py-16">
+        <div className="flex items-start gap-4 md:gap-5">
+          <div
+            className="flex size-16 md:size-20 shrink-0 items-center justify-center rounded-2xl text-2xl md:text-3xl font-extrabold text-white shadow-glow"
+            style={{ background: 'linear-gradient(135deg, #0034AF 0%, #2D84FF 100%)' }}
+          >
             {name.charAt(0)}
           </div>
-          <div className="min-w-0 flex-1">
-            <h1 className="mb-2 text-2xl font-extrabold tracking-tight text-foreground md:text-4xl">
-              {name}
-            </h1>
-            <div className="mb-2 flex flex-wrap gap-2">
-              {industry && <Badge variant="primary">{industry}</Badge>}
+          <div className="min-w-0 flex-1 text-white">
+            <h1 className="font-tc font-extrabold text-3xl md:text-5xl tracking-tight">{name}</h1>
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-[12.5px]">
+              {industry && (
+                <span className="px-2.5 py-1 rounded-full bg-white/15 text-white/95 font-tc backdrop-blur">
+                  {industry}
+                </span>
+              )}
               {stockCode && (
-                <Badge variant="amber" className="gap-1">
-                  <TrendingUp className="size-3" /> {stockCode}
-                </Badge>
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-400/20 text-amber-200 font-mono">
+                  <ITrending size={12} /> {stockCode}
+                </span>
               )}
               {taxId && (
-                <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
-                  <Hash className="size-3" /> {taxId}
+                <span className="inline-flex items-center gap-1 text-white/55 font-mono">
+                  # {taxId}
                 </span>
               )}
             </div>
-            <p className="text-xs text-muted-foreground">
-              已收錄 <span className="font-bold text-foreground">{reviewCount}</span> 篇真實評論
+            <p className="font-tc mt-3 text-white/65 text-[13.5px]">
+              已收錄 <span className="font-bold text-white">{reviewCount}</span> 篇真實評論
             </p>
           </div>
         </div>
+      </Container>
 
-        <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
-          <StatCard label="平均月薪" value={`$${avgMonthly}`} tone="emerald" icon={<Wallet />} />
-          <StatCard
+      {/* 漸層淡入背景，讓 stats 浮在 hero/卡片之間 */}
+      <div
+        aria-hidden
+        className="absolute bottom-0 left-0 right-0 h-32 pointer-events-none"
+        style={{ background: 'linear-gradient(180deg, transparent, #F4F7FC)' }}
+      />
+
+      <Container className="relative z-20 pb-6 -mt-2">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+          <StatTile label="平均月薪" value={avgMonthly} icon={<IBuilding size={18} />} toneKey="emerald" />
+          <StatTile
             label="整體評分"
-            value={overall === '-' ? '-' : `${overall}`}
-            tone="amber"
-            icon={<Star />}
-            hint={overall === '-' ? undefined : '滿分 5.0'}
+            value={overall}
+            icon={<IStar size={18} />}
+            toneKey="amber"
+            hint={overall === '—' ? undefined : '滿分 5.0'}
           />
-          <StatCard label="錄取率" value={passRate} tone="primary" icon={<Target />} />
-          <StatCard label="資本額" value={formatCapital(capital)} tone="violet" icon={<Hash />} />
+          <StatTile label="錄取率" value={passRate} icon={<ITarget size={18} />} toneKey="career" />
+          <StatTile label="資本額" value={formatCapital(capital)} icon={<IBuilding size={18} />} toneKey="violet" />
         </div>
 
         {(address || websiteUrl) && (
-          <div className="rounded-(--radius-md) border border-border/60 bg-card/80 p-4 text-sm text-muted-foreground backdrop-blur space-y-1.5">
+          <div className="mt-4 rounded-2xl border border-navy-950/8 bg-white p-4 text-sm text-navy-950/65 space-y-1.5">
             {address && (
-              <p className="flex items-start gap-2">
-                <MapPin className="mt-0.5 size-4 shrink-0 text-primary" />
+              <p className="flex items-start gap-2 font-tc">
+                <IMapPin size={16} className="mt-0.5 shrink-0 text-career" />
                 <span>{address}</span>
               </p>
             )}
             {websiteUrl && (
-              <p className="flex items-start gap-2">
-                <Globe className="mt-0.5 size-4 shrink-0 text-primary" />
+              <p className="flex items-start gap-2 font-tc">
+                <IGlobe size={16} className="mt-0.5 shrink-0 text-career" />
                 <a
                   href={websiteUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="break-all text-primary hover:underline"
+                  className="break-all text-career hover:underline"
                 >
                   {websiteUrl}
                 </a>

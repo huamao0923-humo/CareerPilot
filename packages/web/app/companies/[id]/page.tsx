@@ -56,7 +56,7 @@ export default async function CompanyDetailPage({ params }: { params: Promise<{ 
   if (!company) notFound();
 
   return (
-    <main className="min-h-screen">
+    <main className="min-h-screen bg-[#F4F7FC]">
       <CompanyHeader
         name={company.name}
         industry={company.industry}

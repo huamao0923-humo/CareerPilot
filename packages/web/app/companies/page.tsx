@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
-import { Sparkles } from 'lucide-react';
 import { fetchFromBackend } from '@/lib/api-server';
 import CompanySearch from '@/components/company/CompanySearch';
 import { Container } from '@/components/blocks/Container';
-import { PageHero } from '@/components/blocks/PageHero';
+import { Eyebrow } from '@/components/brand/Brand';
+import { OrbitRings, StarCompass } from '@/components/brand/icons';
 import CompaniesClient from './CompaniesClient';
 import type { IndustryFacet } from '@/components/company/CompanyFilterPanel';
 import type { SortValue } from '@/components/company/CompanySortBar';
@@ -79,27 +79,31 @@ export default async function CompaniesPage({ searchParams }: PageProps) {
   };
 
   return (
-    <main className="min-h-screen">
-      <PageHero
-        tone="dark"
-        heroStyle="constellation"
-        eyebrow={
-          <>
-            <Sparkles className="size-3.5" /> DISCOVER & CONNECT
-          </>
-        }
-        title={
-          <>
-            探索全台<span className="text-gradient-brand-hero">幸福企業</span>
-          </>
-        }
-        subtitle="海量職缺與真實評價，助你找到心目中的理想職場。"
-        bottomSlot={
-          <div className="mx-auto max-w-2xl">
+    <main className="min-h-screen bg-[#F4F7FC]">
+      <section className="relative hero-bg noise overflow-hidden">
+        <OrbitRings tone="#67D6FF" />
+        <div aria-hidden className="absolute -right-32 top-1/2 -translate-y-1/2 pointer-events-none">
+          <StarCompass size={600} opacity={0.12} />
+        </div>
+        <div className="relative max-w-[1280px] mx-auto px-5 md:px-8 pt-14 md:pt-20 pb-12 md:pb-16 text-center">
+          <Eyebrow>
+            <span className="font-tc">DISCOVER & CONNECT · 公司檢索</span>
+          </Eyebrow>
+          <h1
+            className="font-extrabold mt-6 text-white text-[36px] md:text-[56px]"
+            style={{ lineHeight: 1.1, letterSpacing: '-0.02em' }}
+          >
+            <span className="font-tc">探索全台 </span>
+            <span className="text-gradient-hero font-tc">幸福企業</span>
+          </h1>
+          <p className="font-tc mt-4 mx-auto text-white/70 max-w-[640px] text-base md:text-[17px]">
+            海量職缺與真實評價，助你找到心目中的理想職場。
+          </p>
+          <div className="mt-8 mx-auto max-w-2xl">
             <CompanySearch />
           </div>
-        }
-      />
+        </div>
+      </section>
 
       <Container className="py-10" id="company-list-section">
         <CompaniesClient
