@@ -1,145 +1,114 @@
-# CareerPilot
+# CareerPilot 職場天眼
 
-職涯數據平台 monorepo（NestJS 後端 + Next.js 15 前端）。
+一個網站、兩個入口：**面試館**（面試心得）與**薪資館**（薪資查詢、Offer 比較）。兩邊共用公司頁、帳號、投稿與審核。
 
-## 架構總覽
-
-```
-┌────────────────────────┐        ┌──────────────────────────┐
-│   Web (Next.js 15)     │  HTTP  │   Backend (NestJS)       │
-│   React 19 + shadcn/ui │ ─────► │   TypeScript + TypeORM   │
-│   Tailwind v4, RHF/zod │        │   JWT Auth, Resend Mail  │
-│   Server Components    │        └────────────┬─────────────┘
-└────────────────────────┘                     │
-              ▲                                ▼
-              │                    ┌──────────────────────────┐
-              │                    │   PostgreSQL (Neon)      │
-              │                    │   users, posts, companies│
-              │                    └──────────────────────────┘
-              │
-   Railway (Dockerfile)            Railway (Dockerfile)
-   同 project 第二個 service       同 project 第一個 service
-```
-
-## 技術堆疊
-
-| 層級 | 技術 |
+| 路徑 | 內容 |
 |---|---|
-| 前端 | Next.js 15、React 19、TypeScript 5.9、Tailwind v4、shadcn/ui、react-hook-form、zod |
-| 後端 | NestJS 11、TypeORM 0.3、PostgreSQL、JWT + Passport、bcrypt、Resend |
-| 部署 | Railway（Docker）兩個 service、DB Neon |
-| CI | GitHub Actions（lint、build、test） |
+| `packages/web` | 前端：Next.js 15（App Router）、Tailwind CSS 4 |
+| `packages/backend` | 後端：NestJS 11、TypeORM、PostgreSQL |
+| `packages/shared` | 前後端共用的 API 型別，唯一的合約 |
+| `docs/SPEC.md` | 產品規格：公開規則、薪資公式、隱私門檻、審核流程 |
 
-## 環境變數
+## 在本機執行
 
-啟動前先複製 `.env.example`：
-
-```bash
-cp packages/backend/.env.example packages/backend/.env
-cp packages/web/.env.example packages/web/.env.local
-```
-
-### 必填（後端）
-- `JWT_SECRET` — JWT 簽章金鑰（32+ 字元隨機字串），缺少會 fail-fast
-- `DATABASE_URL` — Neon 連線字串（雲端優先，本地可改用 `DB_HOST` 等個別變數）
-- `CORS_ORIGINS` — 允許的前端網址，多個用逗號分隔
-
-### 選填（後端）
-- `PORT`（預設 3000）
-- `RESEND_API_KEY` / `MAIL_FROM` — 寄信功能
-- `RESET_PASSWORD_URL` — 忘記密碼信件中的連結基底
-
-### 必填（Web — Next.js）
-- `BACKEND_INTERNAL_URL` — 後端 API 位址
-  - 本地開發：`http://localhost:3001`
-  - Railway 部署：`http://backend.railway.internal:8080`（同 project internal network）
-
-## 快速開始
+需要 Node.js 24 與 Docker（或自備 PostgreSQL 16）。
 
 ```bash
-# 1. 安裝依賴
-npm install --legacy-peer-deps
+# 1. 安裝套件
+npm install
 
-# 2. 設定環境變數
-cp packages/backend/.env.example packages/backend/.env
+# 2. 建立本機資料庫
+docker run -d --name careerpilot-db -p 127.0.0.1:5432:5432 \
+  -e POSTGRES_USER=careerpilot -e POSTGRES_PASSWORD=careerpilot_local -e POSTGRES_DB=careerpilot \
+  postgres:16
+
+# 3. 建立環境變數檔，照檔案裡的說明填寫
+cp packages/backend/.env.example packages/backend/.env.local
 cp packages/web/.env.example packages/web/.env.local
 
-# 3. 開發模式（concurrently 同時跑 backend + web）
+# 4. 建立資料表、匯入政府資料、寫入職務分類、匯入編輯內容與公開職缺（需依序執行）
+cd packages/backend
+npm run migration:run
+npm run import:official
+npm run seed:roles
+npm run import:editorial
+npm run import:jobs
+cd ../..
+
+# 5. 啟動前後端
 npm run dev
-# 或單獨跑：
-npm run backend:dev      # 後端：http://localhost:3001
-npm run web:dev          # Next.js：http://localhost:3000
 ```
 
-## 建置 / 部署
+網站在 <http://localhost:3000>，後端在 <http://localhost:3001>。
+
+新網站沒有任何面試心得或網友薪資，這是正常的。不要用假投稿填補。
+
+## 命令列
+
+都在 `packages/backend` 執行：
+
+| 指令 | 用途 |
+|---|---|
+| `npm run migration:run` | 建立或更新資料表 |
+| `npm run import:official` | 匯入上市櫃公司、非主管薪資與勞動部職類薪資，可重複執行；政府每年更新後再跑一次 |
+| `npm run seed:roles` | 寫入職務分類，可重複執行；第一次要在 `import:official` 之後 |
+| `npm run import:editorial` | 匯入 `src/editorial/data/` 的編輯內容，可重複執行；第一次要在 `seed:roles` 之後。匯入後為待審，核可才會公開 |
+| `npm run import:jobs` | 匯入台灣就業通公開職缺，整批取代，約一分鐘；建議每天一次。筆數比上次少一半以上會中止；確認來源真的減少後，加上 `-- --allow-shrink` 放行 |
+| `npm run seed:dev` | 建立本機測試帳號與虛構公司，之後可用前端的 `/dev` 一鍵登入；只能對本機、而且沒有其他帳號的資料庫執行。跑過的資料庫含有公開密碼的審核員帳號，不可搬到正式環境 |
+| `npm run user:promote -- <email>` | 把已註冊的帳號升級為審核員，之後可進入 `/admin` |
+
+## 檢查
 
 ```bash
-npm run backend:build
-npm run web:build              # Next.js standalone (.next/standalone/)
+npm run lint -w packages/backend
+npm run type-check -w packages/backend
+npm test -w packages/backend
+npm run test:e2e -w packages/backend
+npm run lint -w packages/web
+npm test -w packages/web
+npm run build -w packages/web
 ```
 
-### Railway 部署（生產環境）
+`test:e2e` 每次都會清空它使用的資料庫，所以只接受名稱以 `_test` 結尾的資料庫。先建立一個，再指定連線：
 
-兩個 service 都在同一個 Railway project，透過 internal network 通訊。
-
-| Service | Dockerfile | railway.toml | 必填 env vars |
-|---|---|---|---|
-| `backend` | [packages/backend/Dockerfile](packages/backend/Dockerfile) | 根目錄 [railway.toml](railway.toml) | `JWT_SECRET`、`DATABASE_URL`、`CORS_ORIGINS`（含 web public URL） |
-| `web` | [packages/web/Dockerfile](packages/web/Dockerfile) | [packages/web/railway.toml](packages/web/railway.toml) | `BACKEND_INTERNAL_URL=http://backend.railway.internal:8080` |
-
-**初次設定 web service**：
-1. Railway UI 在現有 project 新增 service，連到同個 GitHub repo
-2. Settings → Source → Config-as-code Path 填 `packages/web/railway.toml`
-3. Settings → Variables 設 `BACKEND_INTERNAL_URL=http://backend.railway.internal:8080`
-4. Settings → Networking → Generate public domain（targetPort 對齊容器 PORT=8080）
-5. 把 web 的 public URL 加進 backend 的 `CORS_ORIGINS`
-
-## 專案結構
-
-```
-packages/
-├── backend/
-│   ├── src/
-│   │   ├── auth/         # JWT 策略、登入註冊、忘記密碼、DTO
-│   │   ├── users/        # 個資、密碼 hash（bcrypt rounds=12）
-│   │   ├── posts/        # 文章基底
-│   │   ├── interviews/   # 面試心得
-│   │   ├── work-shares/  # 職場現況
-│   │   ├── companies/    # 公司資料、排行 API
-│   │   ├── stats/        # 數據透視
-│   │   ├── mail/         # Resend 寄信
-│   │   ├── seeding/      # 資料種子
-│   │   └── main.ts       # 啟動入口（含 fail-fast）
-│   ├── Dockerfile        # multi-stage Node 20 alpine
-│   └── .env.example
-├── web/
-│   ├── app/              # Next.js App Router（(auth) / (protected) / companies / latest-news / salary-rank ...）
-│   ├── components/       # shadcn/ui + 自定義元件
-│   ├── lib/              # api-server.ts、auth、utils
-│   ├── middleware.ts     # 路由保護
-│   ├── Dockerfile        # Next.js standalone
-│   ├── railway.toml
-│   └── .env.example
-└── shared/               # 跨 package 共用型別
+```bash
+docker exec careerpilot-db createdb -U careerpilot careerpilot_test
+export TEST_DATABASE_URL=postgres://careerpilot:careerpilot_local@127.0.0.1:5432/careerpilot_test
 ```
 
-## 安全規範
+## 正式環境
 
-- 寫入操作必須驗證 session，無 session 回 401
-- 多租戶查詢需加 tenantId 過濾
-- 生產環境禁止 hardcoded secret fallback；本專案 `JWT_SECRET` 缺少會啟動失敗
-- CORS 透過 `CORS_ORIGINS` 環境變數白名單控管
+**必須使用全新的空資料庫。** 這一版不讀取、也不遷移舊網站的資料庫；不要把 `DATABASE_URL` 指向它。
 
-## 開發約定
+後端必填：
 
-- 所有 PR 須通過 GitHub Actions（lint + build）
-- 後端 API 需有 DTO + class-validator 標註
-- UI 組件優先使用 shadcn/ui，不用原生 `alert`
+| 變數 | 說明 |
+|---|---|
+| `NODE_ENV` | `production` |
+| `DATABASE_URL` | 新資料庫的連線字串。非本機主機一律使用 TLS 並驗證憑證，憑證無法驗證時會連不上 |
+| `JWT_SECRET` | 至少 32 字元的隨機字串，過短會拒絕啟動，不可沿用舊網站的 |
+| `INTERNAL_API_KEY` | 隨機字串，前後端必須相同 |
+| `WEB_URL` | 網站網址，用在信件連結 |
 
-## 常見問題
+`RESEND_API_KEY` 與 `MAIL_FROM` 沒有設定時網站仍可運作，但不會寄出重設密碼與請作者確認的信，忘記密碼的人就無法登入。
 
-**啟動後端時報 `JWT_SECRET environment variable is not set`？**
-請依 `.env.example` 設定 `JWT_SECRET`。
+`OPEN_ACCESS_UNTIL` 是全站免費閱讀面試全文的最後一天（台灣日期，例如 `2027-12-31`，含當天）。沒有設定或過期後，會自動恢復成投稿解鎖。
 
-**Web 連不到 backend？**
-本地開發確認 `BACKEND_INTERNAL_URL=http://localhost:3001` 且 backend 已啟動；Railway 部署確認 internal hostname 用 `http://backend.railway.internal:8080`（不是 3000）。
+前端必填：
+
+| 變數 | 說明 |
+|---|---|
+| `BACKEND_INTERNAL_URL` | 後端網址，只在伺服器端使用 |
+| `INTERNAL_API_KEY` | 與後端相同 |
+| `NEXT_PUBLIC_APP_URL` | 網站網址。**建置時**就要設定，之後修改需要重新建置 |
+
+部署步驟：
+
+1. 後端依 `railway.toml` 以 `packages/backend/Dockerfile` 建置，每次部署前會自動執行 migration。
+2. 第一次部署後，匯入政府資料、職務分類與編輯內容：在本機設定 `NODE_ENV=production` 與新資料庫的 `DATABASE_URL`，執行 `import:official`，再依序執行 `seed:roles`、`import:editorial` 與 `import:jobs`。職缺每天都會變，`import:jobs` 要另外設定每日排程。
+3. 前端執行 `npm run web:build` 與 `npm start -w packages/web`，或部署到支援 Next.js 的平台。前方必須有代理，並附加 `X-Forwarded-For`；代理改用其他標頭時，以 `CLIENT_IP_HEADER` 指定，而且代理一定要覆寫那個標頭，否則訪客可以偽造 IP 避開限流。
+4. 在網站註冊審核員的帳號，再用 `user:promote` 升級。
+
+限流次數存在後端的記憶體，目前只適合執行單一後端。
+
+上線前還要補上 `/privacy`、`/terms`、`/guidelines` 裡標示〔待填〕的內容，並請律師確認。

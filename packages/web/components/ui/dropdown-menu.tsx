@@ -28,7 +28,7 @@ function DropdownMenuContent({
         data-slot="dropdown-menu-content"
         sideOffset={sideOffset}
         className={cn(
-          'z-50 min-w-44 overflow-hidden rounded-(--radius-md) border border-border/60 bg-popover p-1.5 text-popover-foreground shadow-lg',
+          'z-50 min-w-44 overflow-hidden rounded-[var(--radius-md)] border border-border/60 bg-popover p-1.5 text-popover-foreground shadow-lg',
           'data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
           'data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95',
           className
@@ -54,10 +54,10 @@ function DropdownMenuItem({
       data-inset={inset}
       data-variant={variant}
       className={cn(
-        'relative flex cursor-pointer select-none items-center gap-2 rounded-sm px-3 py-2 text-sm font-medium outline-none transition-colors',
+        'relative flex cursor-pointer select-none items-center gap-2 rounded-[var(--radius-sm)] px-3 py-2 text-sm font-medium outline-none transition-colors',
         'focus:bg-muted focus:text-foreground',
         'data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10',
-        'data-disabled:pointer-events-none data-disabled:opacity-50',
+        'data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
         '[&_svg]:size-4 [&_svg]:shrink-0',
         inset && 'pl-9',
         className
@@ -126,7 +126,7 @@ function DropdownMenuSubTrigger({
     <DropdownMenuPrimitive.SubTrigger
       data-slot="dropdown-menu-sub-trigger"
       className={cn(
-        'flex cursor-pointer select-none items-center rounded-sm px-3 py-2 text-sm outline-none focus:bg-muted',
+        'flex cursor-pointer select-none items-center rounded-[var(--radius-sm)] px-3 py-2 text-sm outline-none focus:bg-muted',
         inset && 'pl-9',
         className
       )}
@@ -146,7 +146,7 @@ function DropdownMenuSubContent({
     <DropdownMenuPrimitive.SubContent
       data-slot="dropdown-menu-sub-content"
       className={cn(
-        'z-50 min-w-32 overflow-hidden rounded-(--radius-md) border border-border/60 bg-popover p-1.5 text-popover-foreground shadow-lg',
+        'z-50 min-w-32 overflow-hidden rounded-[var(--radius-md)] border border-border/60 bg-popover p-1.5 text-popover-foreground shadow-lg',
         className
       )}
       {...props}
@@ -165,7 +165,7 @@ function DropdownMenuCheckboxItem({
       data-slot="dropdown-menu-checkbox-item"
       checked={checked}
       className={cn(
-        'relative flex cursor-pointer select-none items-center gap-2 rounded-sm py-1.5 pl-8 pr-3 text-sm font-medium outline-none transition-colors focus:bg-muted',
+        'relative flex cursor-pointer select-none items-center gap-2 rounded-[var(--radius-sm)] py-1.5 pl-8 pr-3 text-sm font-medium outline-none transition-colors focus:bg-muted',
         className
       )}
       {...props}
@@ -195,7 +195,7 @@ function DropdownMenuRadioItem({
     <DropdownMenuPrimitive.RadioItem
       data-slot="dropdown-menu-radio-item"
       className={cn(
-        'relative flex cursor-pointer select-none items-center gap-2 rounded-sm py-1.5 pl-8 pr-3 text-sm font-medium outline-none transition-colors focus:bg-muted',
+        'relative flex cursor-pointer select-none items-center gap-2 rounded-[var(--radius-sm)] py-1.5 pl-8 pr-3 text-sm font-medium outline-none transition-colors focus:bg-muted',
         className
       )}
       {...props}

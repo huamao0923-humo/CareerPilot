@@ -1,0 +1,1060 @@
+{
+  "about": "公司部門草稿。部門名稱為事實資料，取自各公司官方來源；分類為編輯建議，尚未經人工審核，未匯入任何資料庫。",
+  "companies": [
+    {
+      "stockCode": "2454",
+      "companyName": "聯發科技股份有限公司",
+      "status": "HISTORICAL",
+      "asOf": "2024-02-29",
+      "readAt": "2026-12-25",
+      "sourceUrl": "https://www.mediatek.com/hubfs/728015/MediaTek%20Assets/Pdfs/Annual%20Reports/112%E8%81%AF%E7%99%BC%E7%A7%91%E6%8A%80%E5%B9%B4%E5%A0%B1.pdf",
+      "sourceForm": "text",
+      "note": "出自 112 年報",
+      "departments": [
+        {
+          "name": "無線產品",
+          "categories": [
+            "BIZ"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "智慧裝置平台",
+          "categories": [
+            "BIZ"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "SOC系統架構",
+          "categories": [
+            "RND"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "晶片設計研發",
+          "categories": [
+            "RND"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "無線通訊技術",
+          "categories": [
+            "RND"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "計算與人工智能",
+          "categories": [
+            "RND"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "多媒體研發",
+          "categories": [
+            "RND"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "工程設計研發",
+          "categories": [
+            "RND"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "前瞻技術",
+          "categories": [
+            "RND"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "產品安全",
+          "categories": [
+            "QAS"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "平台技術發展",
+          "categories": [
+            "RND"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "全球業務",
+          "categories": [
+            "SAL"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "企業行銷",
+          "categories": [
+            "MKT"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "製造營運與供應鏈管理",
+          "categories": [
+            "MFG",
+            "SCM"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "人力資源",
+          "categories": [
+            "HRA"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "資訊工程",
+          "categories": [
+            "ITD"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "法務暨智慧財產",
+          "categories": [
+            "LGR"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "財務",
+          "categories": [
+            "FIN"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "企業策略",
+          "categories": [
+            "STR"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "內部稽核",
+          "categories": [
+            "LGR"
+          ],
+          "needsReview": false
+        }
+      ]
+    },
+    {
+      "stockCode": "2317",
+      "companyName": "鴻海精密工業股份有限公司",
+      "status": "CURRENT",
+      "asOf": null,
+      "readAt": "2026-12-25",
+      "sourceUrl": "https://www.honhai.com/zh-tw/investor-relations/corporate-governance/organization",
+      "sourceForm": "text",
+      "note": "出自官網，未標日期",
+      "departments": [
+        {
+          "name": "董事長辦公室",
+          "categories": [
+            "STR"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "經營管理",
+          "categories": [
+            "STR"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "財務總處",
+          "categories": [
+            "FIN"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "會計總處",
+          "categories": [
+            "FIN"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "採購",
+          "categories": [
+            "SCM"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "人力資源",
+          "categories": [
+            "HRA"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "法務總處",
+          "categories": [
+            "LGR"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "智權總處",
+          "categories": [
+            "LGR"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "資訊",
+          "categories": [
+            "ITD"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "環保總處",
+          "categories": [
+            "ADM"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "工安總處",
+          "categories": [
+            "ADM"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "A事業群",
+          "categories": [
+            "BIZ"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "B事業群",
+          "categories": [
+            "BIZ"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "C事業群",
+          "categories": [
+            "BIZ"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "E事業群",
+          "categories": [
+            "BIZ"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "S事業群",
+          "categories": [
+            "BIZ"
+          ],
+          "needsReview": false
+        }
+      ]
+    },
+    {
+      "stockCode": "2308",
+      "companyName": "台達電子工業股份有限公司",
+      "status": "HISTORICAL",
+      "asOf": "2024-04-09",
+      "readAt": "2026-12-25",
+      "sourceUrl": "https://filecenter.deltaww.com/IR/download/annual_report/ch/2023%20Annual%20Report_chi.pdf",
+      "sourceForm": "text",
+      "note": "出自 112 年報",
+      "departments": [
+        {
+          "name": "電源及零組件",
+          "categories": [
+            "BIZ"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "交通",
+          "categories": [
+            "BIZ"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "基礎設施",
+          "categories": [
+            "BIZ"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "自動化",
+          "categories": [
+            "BIZ"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "全面品管",
+          "categories": [
+            "QAS"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "全球製造",
+          "categories": [
+            "MFG"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "全球供應鏈管理",
+          "categories": [
+            "SCM"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "企業策略客戶處",
+          "categories": [
+            "SAL"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "稽核",
+          "categories": [
+            "LGR"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "研發",
+          "categories": [
+            "RND"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "財務",
+          "categories": [
+            "FIN"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "企業信息",
+          "categories": [
+            "MKT"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "人力資源",
+          "categories": [
+            "HRA"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "法務",
+          "categories": [
+            "LGR"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "節能服務",
+          "categories": [
+            "ADM"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "知識管理",
+          "categories": [],
+          "needsReview": true
+        },
+        {
+          "name": "智能製造",
+          "categories": [
+            "MFG"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "資訊",
+          "categories": [
+            "ITD"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "解決方案管理",
+          "categories": [
+            "SAL"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "品牌管理",
+          "categories": [
+            "MKT"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "新事業發展管理",
+          "categories": [
+            "STR"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "企業永續發展",
+          "categories": [
+            "STR"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "企業投資",
+          "categories": [
+            "FIN"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "廠務",
+          "categories": [
+            "ADM"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "職業安全衛生",
+          "categories": [
+            "ADM"
+          ],
+          "needsReview": false
+        }
+      ]
+    },
+    {
+      "stockCode": "2882",
+      "companyName": "國泰金融控股股份有限公司",
+      "status": "HISTORICAL",
+      "asOf": null,
+      "readAt": "2026-12-25",
+      "sourceUrl": "https://www.cathayholdings.com/holdings/-/media/c19125468f8f4f6498fdfb1c0153d512.pdf?sc_lang=zh-tw",
+      "sourceForm": "image",
+      "note": "出自 112 年報組織圖，圖上未註日期",
+      "departments": [
+        {
+          "name": "稽核處",
+          "categories": [
+            "LGR"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "投資人關係部",
+          "categories": [
+            "FIN"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "法務室",
+          "categories": [
+            "LGR"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "人力資源部",
+          "categories": [
+            "HRA"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "服務支援企劃部",
+          "categories": [
+            "ADM"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "會計部",
+          "categories": [
+            "FIN"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "資金規劃部",
+          "categories": [
+            "FIN"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "風險管理處",
+          "categories": [
+            "LGR"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "資訊處",
+          "categories": [
+            "ITD"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "經濟研究處",
+          "categories": [],
+          "needsReview": true
+        },
+        {
+          "name": "策略投資部",
+          "categories": [
+            "FIN"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "投資管理部",
+          "categories": [
+            "STR"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "策略溝通部",
+          "categories": [
+            "MKT"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "公關發展部",
+          "categories": [
+            "MKT"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "行銷規劃部",
+          "categories": [
+            "MKT"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "專案企劃處",
+          "categories": [
+            "STR"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "數位架構發展部",
+          "categories": [
+            "ITD"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "數位生態發展部",
+          "categories": [
+            "ITD"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "數據暨人工智慧發展部",
+          "categories": [
+            "ITD"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "東南亞發展部",
+          "categories": [],
+          "needsReview": true
+        },
+        {
+          "name": "雲端策略發展部",
+          "categories": [
+            "ITD"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "用戶科技發展部",
+          "categories": [
+            "ITD"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "法令遵循部",
+          "categories": [
+            "LGR"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "資訊安全部",
+          "categories": [
+            "ITD"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "企業永續辦公室",
+          "categories": [
+            "STR"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "行政處",
+          "categories": [
+            "ADM"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "財務處",
+          "categories": [
+            "FIN"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "策略規劃處",
+          "categories": [
+            "STR"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "策略溝通行銷處",
+          "categories": [
+            "MKT"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "數位數據暨科技發展中心",
+          "categories": [
+            "ITD"
+          ],
+          "needsReview": false
+        }
+      ]
+    },
+    {
+      "stockCode": "2412",
+      "companyName": "中華電信股份有限公司",
+      "status": "CURRENT",
+      "asOf": null,
+      "readAt": "2026-12-25",
+      "sourceUrl": "https://www.cht.com.tw/zh-tw/home/cht/about-cht/introduction/organization-management-team",
+      "sourceForm": "image",
+      "note": "出自官網組織圖",
+      "departments": [
+        {
+          "name": "稽核處",
+          "categories": [
+            "LGR"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "董事會秘書室",
+          "categories": [
+            "STR"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "經營規劃處",
+          "categories": [
+            "STR"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "投資事業處",
+          "categories": [
+            "FIN"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "業務管理處",
+          "categories": [
+            "SAL"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "數據發展處",
+          "categories": [
+            "ITD"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "資通安全處",
+          "categories": [
+            "ITD"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "法律事務處",
+          "categories": [
+            "LGR"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "職業安全衛生處",
+          "categories": [
+            "ADM"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "供應處",
+          "categories": [
+            "SCM"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "行政暨資產發展處",
+          "categories": [
+            "ADM"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "組織暨人才發展處",
+          "categories": [
+            "HRA"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "財務處",
+          "categories": [
+            "FIN"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "會計處",
+          "categories": [
+            "FIN"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "企業溝通處",
+          "categories": [
+            "MKT"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "各營運處",
+          "categories": [
+            "OPS"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "電信學院",
+          "categories": [
+            "HRA"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "個人家庭分公司",
+          "categories": [
+            "BIZ"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "企業客戶分公司",
+          "categories": [
+            "BIZ"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "國際電信分公司",
+          "categories": [
+            "BIZ"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "網路技術分公司",
+          "categories": [
+            "OPS"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "資訊技術分公司",
+          "categories": [
+            "ITD"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "電信研究院",
+          "categories": [
+            "RND"
+          ],
+          "needsReview": false
+        }
+      ]
+    },
+    {
+      "stockCode": "2912",
+      "companyName": "統一超商股份有限公司",
+      "status": "HISTORICAL",
+      "asOf": "2024-02-29",
+      "readAt": "2026-12-25",
+      "sourceUrl": "https://www.ir-cloud.com/taiwan/2912/annual/2023/CH/1203_%E7%B5%B1%E4%B8%80%E8%B6%85%E5%95%86%E4%B8%AD%E6%96%87%E5%B9%B4%E5%A0%B1%E5%AE%8C%E6%95%B4%E4%B8%8A%E5%82%B3%E4%BF%AE%E6%94%B9P26_dHaHTKDb9MmJ.pdf",
+      "sourceForm": "text",
+      "note": "出自 112 年報",
+      "departments": [
+        {
+          "name": "稽核室",
+          "categories": [
+            "LGR"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "董事會秘書室",
+          "categories": [
+            "STR"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "勞安室",
+          "categories": [
+            "ADM"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "行銷群",
+          "categories": [
+            "MKT"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "營運群",
+          "categories": [
+            "OPS"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "AI數位群",
+          "categories": [
+            "ITD"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "支援服務群",
+          "categories": [],
+          "needsReview": true
+        },
+        {
+          "name": "總經理辦公室",
+          "categories": [],
+          "needsReview": true
+        },
+        {
+          "name": "財務室",
+          "categories": [
+            "FIN"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "會計室",
+          "categories": [
+            "FIN"
+          ],
+          "needsReview": false
+        }
+      ]
+    },
+    {
+      "stockCode": "2330",
+      "companyName": "台灣積體電路製造股份有限公司",
+      "status": "CURRENT",
+      "asOf": null,
+      "readAt": "2026-12-25",
+      "sourceUrl": "https://www.tsmc.com/chinese/aboutTSMC/organization",
+      "sourceForm": "image",
+      "note": "出自官網組織圖，未標日期",
+      "departments": [
+        {
+          "name": "營運",
+          "categories": [
+            "MFG"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "研究發展",
+          "categories": [
+            "RND"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "全球業務組織",
+          "categories": [
+            "SAL"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "業務開發",
+          "categories": [
+            "SAL"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "品質暨可靠性",
+          "categories": [
+            "QAS"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "資訊技術",
+          "categories": [
+            "ITD"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "資材管理",
+          "categories": [
+            "SCM"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "企業規劃組織",
+          "categories": [
+            "STR"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "企業策略發展組織",
+          "categories": [
+            "STR"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "財務",
+          "categories": [
+            "FIN"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "法務",
+          "categories": [
+            "LGR"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "人力資源",
+          "categories": [
+            "HRA"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "內部稽核",
+          "categories": [
+            "LGR"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "企業永續",
+          "categories": [
+            "STR"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "總裁辦公室",
+          "categories": [
+            "STR"
+          ],
+          "needsReview": false
+        },
+        {
+          "name": "共同營運長辦公室",
+          "categories": [
+            "STR"
+          ],
+          "needsReview": false
+        }
+      ]
+    }
+  ]
+}

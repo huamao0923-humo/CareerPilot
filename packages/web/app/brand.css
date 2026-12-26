@@ -1,0 +1,457 @@
+/* Common navigation and surfaces */
+.brand-shield {
+  width: 36px;
+  height: 42px;
+  filter: drop-shadow(0 3px 7px #075be530);
+  flex: none;
+}
+.pilot-nav {
+  box-shadow: 0 3px 20px #17386e05;
+  background: #ffffffea;
+}
+.pilot-nav nav a[aria-current] svg {
+  stroke-width: 2.35;
+}
+.pilot-primary {
+  background: linear-gradient(125deg, #115ff2, #0034af);
+}
+.pilot-primary:hover {
+  background: linear-gradient(120deg, #094ce2, #002b96);
+}
+[data-slot='button']:enabled,
+button[aria-haspopup],
+select {
+  cursor: pointer;
+}
+.hall-banner {
+  position: relative;
+  isolation: isolate;
+  z-index: 4;
+}
+.hall-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-bottom: 1px solid #cfdef6;
+  background: linear-gradient(110deg, #ecf5ff, #f4f9ff 36%, #badaff 70%, #377bf0);
+}
+.hall-sky {
+  position: absolute;
+  inset: 0;
+  background: url('/brand/prism.webp') right center/cover no-repeat;
+  mask-image: linear-gradient(100deg, transparent 18%, #000 100%);
+}
+.hall-art .pathway {
+  width: min(44%, 670px);
+  color: white;
+  opacity: 0.9;
+  right: 2%;
+  top: 4%;
+  z-index: 1;
+}
+[data-scene='company'] .hall-sky,
+[data-scene='jobs'] .hall-sky,
+[data-scene='share'] .hall-sky {
+  background-image: url('/brand/taipei.webp');
+  background-position: right 40%;
+  background-size: 68% 115%;
+  mask-image: linear-gradient(100deg, transparent 38%, #000 80%);
+}
+[data-scene='account'] .hall-sky,
+[data-scene='dev'] .hall-sky,
+[data-scene='interview'] .hall-sky {
+  background:
+    radial-gradient(ellipse 28% 135% at 72% 55%, #4086fb80, transparent),
+    linear-gradient(105deg, transparent 38%, #0c4abf90);
+}
+.hall-banner .orbit-shield {
+  height: 106%;
+  width: auto;
+  aspect-ratio: 850/650;
+  top: 50%;
+  left: min(68%, calc(50% + 305px));
+  transform: translate(-50%, -50%);
+  z-index: 0;
+}
+[data-scene='progress'] .hall-sky,
+[data-scene='salary'] .hall-sky {
+  background-position: right 67%;
+  mix-blend-mode: multiply;
+  opacity: 0.82;
+}
+
+.hall-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  justify-content: space-between;
+  padding-block: 34px 38px;
+}
+.hall-copy {
+  max-width: min(64%, 740px);
+  min-width: 0;
+}
+.hall-copy .compass-label {
+  font-size: 13px;
+  gap: 7px;
+}
+.hall-copy .compass-label span {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.17em;
+}
+.hall-copy h1 {
+  font-size: clamp(30px, 3.2vw, 44px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.28;
+  overflow-wrap: anywhere;
+  margin-top: 9px;
+}
+.hall-summary {
+  margin-top: 10px;
+  max-width: 38em;
+  color: #354d70;
+  line-height: 1.75;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.hall-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-self: flex-end;
+}
+.hall-actions [data-slot='button'] {
+  border-radius: 25px;
+  border: 1px solid #bbdaff;
+  box-shadow: 0 4px 17px #033e8a17;
+}
+.hall-search {
+  width: min(49vw, 610px);
+  margin-top: 20px;
+}
+.hall-search input {
+  border-color: #8ba8cc;
+  box-shadow: 0 4px 14px #225bb70c;
+}
+.filters,
+.data-panel,
+.company-list,
+.offer-card,
+.empty-view,
+.salary-directory > section:first-child,
+.salary-table {
+  background-color: #fff;
+  border-radius: 18px;
+  box-shadow: 0 5px 21px #11387908;
+  border: 1px solid var(--border);
+}
+.filters,
+.salary-directory > section:first-child {
+  padding: 21px 24px;
+}
+.filters label,
+.offer-card label {
+  color: #183660;
+  font-weight: 620;
+}
+.filters :is(input, select) {
+  min-width: 0;
+  background-color: #fbfdff;
+}
+.filters [data-slot='button'] {
+  min-width: 96px;
+}
+.share-panel form > section {
+  box-shadow: 0 5px 21px #11387908;
+}
+.share-panel form > section:first-of-type {
+  background: linear-gradient(145deg, #f7fbff, white 35%);
+}
+.reading-panel {
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: clamp(20px, 4vw, 44px);
+  background:
+    linear-gradient(95deg, white 12%, #ffffffdf 68%, #ffffffa6) top / 100% 150px no-repeat,
+    url('/brand/prism.webp') center top / 100% 150px no-repeat,
+    white;
+  box-shadow: 0 8px 28px #1138790a;
+}
+.empty-view {
+  background:
+    linear-gradient(#ffffffcf, #ffffffee),
+    url('/brand/prism.webp') center/100% 100%;
+  padding: 44px 20px;
+}
+.empty-view > span:first-child {
+  background: linear-gradient(130deg, #55bbff, #0644d1);
+  color: #fff;
+  box-shadow: 0 5px 16px #154fbe26;
+}
+.empty-view > p:first-of-type {
+  color: var(--heading);
+  font-size: 20px;
+  font-weight: 730;
+}
+.section-heading {
+  font-size: clamp(20px, 2vw, 24px);
+  letter-spacing: -0.025em;
+  font-weight: 760;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.section-heading::before {
+  content: '';
+  height: 23px;
+  width: 6px;
+  flex: none;
+  border-radius: 6px;
+  background: linear-gradient(#5cdfff, #0047cc);
+  transform: skew(-10deg);
+}
+.company-tabs a[aria-current] {
+  background: linear-gradient(transparent, #e7f1ff);
+}
+.data-panel {
+  background-image: linear-gradient(115deg, white 50%, #edf6ff);
+  padding: 24px;
+}
+.data-panel p:nth-child(2),
+.company-row strong,
+.salary-table td span.font-bold {
+  color: var(--brand-blue);
+}
+.company-list {
+  overflow: hidden;
+}
+.company-row:hover,
+.salary-table tr:hover td,
+.salary-table tr:hover th[scope='row'] {
+  background-color: #f3f8ff;
+}
+.company-row h3 {
+  font-size: 18px;
+}
+.company-row > p span {
+  color: var(--brand-blue);
+}
+.salary-directory > section:first-child {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+.salary-directory > section:first-child > div {
+  margin-top: 0;
+  flex: 1;
+}
+.pay-note {
+  margin-bottom: 18px;
+  background: #e6f1ff;
+  border-left: 3px solid #137cd1;
+  border-radius: 4px 13px 13px 4px;
+  padding: 13px 19px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: #264876;
+}
+.salary-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+}
+.salary-table thead {
+  background: #e3efff;
+}
+.salary-table thead tr {
+  color: #274c82;
+}
+.salary-table tr > *:first-child {
+  padding-left: 18px;
+}
+.salary-table tr > *:last-child {
+  padding-right: 18px;
+}
+.salary-table tbody tr + tr > * {
+  border-top: 1px solid #e0ebf8;
+}
+.offer-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 342px), 1fr));
+}
+.offer-card {
+  background: linear-gradient(150deg, #e6f1ff, white 45%);
+  padding: 24px;
+}
+.offer-card:nth-child(2) {
+  background: linear-gradient(150deg, #def7ff, white 45%);
+}
+.offer-card:nth-child(3) {
+  background: linear-gradient(150deg, #eceaff, white 45%);
+}
+.offer-label {
+  font-size: 19px;
+  font-weight: 760;
+  color: var(--primary);
+  margin-bottom: 12px;
+}
+.account-layout {
+  background:
+    linear-gradient(100deg, #e0efff, #f6faff88),
+    url('/brand/prism.webp') right center/cover;
+}
+.account-sky {
+  background:
+    linear-gradient(#031d5de0 25%, #002c99cc 62%, #0034af15 93%),
+    url('/brand/taipei.webp') 77% bottom/cover no-repeat,
+    #03286b;
+}
+.account-card {
+  border-color: white;
+  box-shadow: 0 20px 55px #002c8115;
+}
+@media (max-width: 1279px) {
+  .pilot-nav nav[aria-label='主要入口'] {
+    gap: 15px;
+  }
+  .pilot-nav nav[aria-label='主要入口'] svg {
+    display: none;
+  }
+}
+/* 盾牌在中間偏右，說明文字不能壓到它 */
+@media (min-width: 761px) and (max-width: 1100px) {
+  [data-scene='interview'] .hall-summary,
+  [data-scene='account'] .hall-summary,
+  [data-scene='dev'] .hall-summary {
+    max-width: 44vw;
+  }
+}
+@media (max-width: 1023px) {
+  .pilot-nav nav[aria-label='主要入口'] {
+    gap: 0;
+  }
+  .pilot-nav nav[aria-label='主要入口'] svg {
+    display: block;
+  }
+  .pilot-nav nav[aria-label='主要入口'] a[aria-current] {
+    background: linear-gradient(#e6f1ff, white);
+  }
+  .pilot-nav nav[aria-label='主要入口'] a[aria-current]::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    width: 38px;
+    height: 3px;
+    background: #0a50d7;
+    border-radius: 0 0 5px 5px;
+  }
+  .salary-directory > section:first-child {
+    display: block;
+  }
+  .salary-directory > section:first-child > div {
+    margin-top: 14px;
+  }
+  .hall-actions {
+    max-width: 31%;
+  }
+  .hall-banner .orbit-shield {
+    left: 65%;
+    height: 85%;
+  }
+}
+@media (max-width: 760px) {
+  .brand-shield {
+    width: 30px;
+    height: 35px;
+  }
+  .hall-inner {
+    padding-block: 24px;
+    display: block;
+  }
+  .hall-copy {
+    max-width: 100%;
+  }
+  .hall-copy h1 {
+    font-size: 28px;
+    max-width: 88%;
+  }
+  .hall-copy .compass-label {
+    font-size: 12px;
+  }
+  .hall-summary {
+    font-size: 14px;
+    max-width: 93%;
+    color: #243f68;
+    text-wrap: balance;
+  }
+  .hall-banner .hall-art .hall-sky {
+    inset: 0;
+    transform: none;
+    aspect-ratio: auto;
+    width: 100%;
+    background-size: auto 105%;
+    background-position: right center;
+    opacity: 0.82;
+    mask-image: linear-gradient(110deg, transparent 43%, black 99%), linear-gradient(black, transparent 80%);
+    mask-composite: intersect;
+  }
+  .hall-art {
+    background: linear-gradient(105deg, #eff7ff, #dcecfe 75%, #addaff);
+  }
+  .hall-art .pathway {
+    width: 58%;
+    right: -8%;
+  }
+  .hall-banner .orbit-shield {
+    width: min(40%, 183px);
+    height: auto;
+    top: 31%;
+    left: 81%;
+    opacity: 0.54;
+  }
+  .hall-banner[data-scene='dev'] .hall-summary,
+  .hall-banner[data-scene='interview'] .hall-summary {
+    max-width: 75%;
+  }
+  .hall-actions,
+  .hall-search {
+    max-width: none;
+    width: 100%;
+    margin-top: 16px;
+  }
+  .hall-actions [data-slot='button'] {
+    height: 40px;
+    padding-inline: 15px;
+  }
+  .hall-search input {
+    padding-right: 5px;
+  }
+  .filters,
+  .salary-directory > section:first-child,
+  .data-panel,
+  .offer-card {
+    padding: 16px;
+  }
+  .filters {
+    gap: 14px;
+  }
+  .account-layout {
+    min-height: 70dvh;
+  }
+  .salary-table tr > *:first-child {
+    padding-left: 8px;
+  }
+  .salary-table tr > *:last-child {
+    padding-right: 8px;
+  }
+  .salary-table td:nth-child(3) {
+    padding-right: 8px;
+  }
+  .pay-note {
+    font-size: 13px;
+    padding: 12px 14px;
+  }
+}

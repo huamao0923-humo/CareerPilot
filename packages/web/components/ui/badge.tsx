@@ -4,7 +4,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 const badgeVariants = cva(
-  'inline-flex items-center justify-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-bold tracking-wide whitespace-nowrap shrink-0 [&>svg]:size-3 [&>svg]:pointer-events-none transition',
+  'inline-flex items-center justify-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap shrink-0 [&>svg]:size-3 [&>svg]:pointer-events-none transition',
   {
     variants: {
       variant: {
@@ -14,20 +14,14 @@ const badgeVariants = cva(
           'border-transparent bg-muted text-foreground',
         outline:
           'border-border bg-transparent text-foreground',
-        coral:
-          'border-transparent bg-coral/10 text-coral',
-        emerald:
-          'border-transparent bg-emerald-brand/10 text-emerald-brand',
-        amber:
-          'border-transparent bg-amber-brand/15 text-amber-brand',
-        sky:
-          'border-transparent bg-sky-brand/10 text-sky-brand',
-        violet:
-          'border-transparent bg-violet-brand/10 text-violet-brand',
-        primary:
-          'border-transparent bg-primary/10 text-primary',
-        hot:
-          'border-transparent bg-gradient-cta text-white shadow-glow-coral',
+        accent:
+          'border-transparent bg-accent text-accent-foreground',
+        success:
+          'border-transparent bg-success-soft text-success',
+        warning:
+          'border-transparent bg-warning-soft text-warning',
+        destructive:
+          'border-transparent bg-destructive-soft text-destructive',
       },
     },
     defaultVariants: {

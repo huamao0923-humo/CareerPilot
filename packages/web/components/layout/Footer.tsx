@@ -1,127 +1,130 @@
 import Link from 'next/link';
+import {
+  ArrowUp,
+  ArrowUpRight,
+  BriefcaseBusiness,
+  ChartNoAxesCombined,
+  ClipboardList,
+  MapPinned,
+  MessagesSquare,
+  PenLine,
+  Scale,
+  Search,
+} from 'lucide-react';
+import { Container } from '@/components/blocks/Container';
 import { Logo } from '@/components/brand/Logo';
-import { StarCompass } from '@/components/brand/icons';
+import { NorthStar } from '@/components/brand/Pathway';
+import { HALLS } from '@/lib/halls';
+import { SITE_NAME, TAGLINE } from '@/lib/site';
+import { OFFICIAL_SOURCES, OPEN_DATA_LICENSE } from '@/lib/sources';
+import styles from './Footer.module.css';
 
-const FOOTER_COLS: { title: string; items: { label: string; href: string }[] }[] = [
-  {
-    title: '探索',
-    items: [
-      { label: '最新情報', href: '/latest-news' },
-      { label: '公司檢索', href: '/companies' },
-      { label: '數據透視', href: '/salary-rank' },
-      { label: '求職策略', href: '/strategy' },
-    ],
-  },
-  {
-    title: '帳號',
-    items: [
-      { label: '登入', href: '/login' },
-      { label: '免費註冊', href: '/register' },
-      { label: '個人檔案', href: '/profile' },
-      { label: '分享情報', href: '/create-post' },
-    ],
-  },
-  {
-    title: '關於',
-    items: [
-      { label: 'Career Scope', href: '#' },
-      { label: '編輯室', href: '#' },
-      { label: '資料來源', href: '#' },
-      { label: '加入我們', href: '#' },
-    ],
-  },
-  {
-    title: '支援',
-    items: [
-      { label: '幫助中心', href: '#' },
-      { label: '聯絡我們', href: '#' },
-      { label: '隱私政策', href: '#' },
-      { label: '服務條款', href: '#' },
-    ],
-  },
+const tools = [
+  { ...HALLS.interview, Icon: MessagesSquare },
+  { ...HALLS.salary, Icon: ChartNoAxesCombined },
+  { href: '/companies', name: '公司搜尋', Icon: Search },
+  { href: '/salary/offer', name: 'Offer 比較', Icon: Scale },
+  { href: '/jobs', name: '職缺地圖', Icon: BriefcaseBusiness },
+  { href: '/salary/map', name: '薪資地圖', Icon: MapPinned },
+  { href: '/progress', name: '我的應徵紀錄', Icon: ClipboardList },
 ];
 
-export default function Footer() {
+const policies = [
+  { href: '/guidelines', name: '投稿與檢舉規範' },
+  { href: '/terms', name: '服務條款' },
+  { href: '/privacy', name: '隱私權政策' },
+];
+
+export function Footer() {
   return (
-    <footer className="relative bg-navy-950 text-white overflow-hidden">
-      <div aria-hidden className="absolute -top-20 -right-20 pointer-events-none">
-        <StarCompass size={420} opacity={0.08} />
-      </div>
-
-      <div className="relative max-w-7xl mx-auto px-5 md:px-8 pt-16 md:pt-20 pb-10">
-        <div className="grid grid-cols-2 gap-10 md:grid-cols-12">
-          {/* Brand column */}
-          <div className="col-span-2 md:col-span-4">
-            <Link href="/" aria-label="Career Scope 職涯系統">
-              <Logo size={40} dark />
+    <footer id="footer" className={`on-dark ${styles.footer}`}>
+      <div className={styles.horizon} aria-hidden />
+      <svg className={styles.orbit} aria-hidden viewBox="0 0 560 320" fill="none">
+        <g transform="rotate(-24 225 165)" stroke="currentColor">
+          <ellipse cx="225" cy="165" rx="305" ry="88" />
+          <ellipse cx="225" cy="165" rx="260" ry="68" opacity=".5" />
+          <path d="M225 59Q226 76 241 77Q226 78 225 95Q224 78 209 77Q224 76 225 59Z" />
+          <circle cx="89" cy="107" r="2.5" fill="white" />
+          <circle cx="409" cy="95" r="2" fill="white" />
+          <circle cx="313" cy="230" r="2" fill="white" />
+        </g>
+      </svg>
+      <Container className="relative">
+        <div className={styles.columns}>
+          <div className={styles.identity}>
+            <Link href="/" aria-label={`${SITE_NAME} CareerPilot 首頁`} className={styles.logo}>
+              <Logo />
             </Link>
-            <p className="font-tc mt-6 text-white/70 text-[14px] leading-relaxed max-w-75">
-              用真實數據為台灣工作者導航 — 不再憑感覺選工作。
+            <p>
+              <strong>{TAGLINE.join('')}</strong>
+              面試心得與職務薪資由網友匿名分享，經人工審核後公開，內容代表投稿者的個人經驗。
             </p>
-            <p className="mt-4 text-white/40 text-[12.5px]">
-              Discover Your Direction · Achieve Greater You.
-            </p>
-            <div className="mt-6 flex items-center gap-2 p-1.5 rounded-xl glass">
-              <input
-                className="flex-1 h-10 bg-transparent outline-none text-white/90 placeholder:text-white/40 text-[13.5px] px-3 font-tc"
-                placeholder="輸入 e-mail 訂閱每週情報"
-                aria-label="訂閱電子報"
-              />
-              <button
-                type="button"
-                className="h-10 px-4 rounded-lg bg-career hover:bg-career-500 font-semibold text-[13px]"
-              >
-                <span className="font-tc">訂閱</span>
-              </button>
-            </div>
-            <div className="mt-6 flex items-center gap-2">
-              {['IG', 'FB', 'X', 'LinkedIn', 'Threads'].map((s) => (
-                <a
-                  key={s}
-                  href="#"
-                  aria-label={s}
-                  className="w-9 h-9 rounded-lg glass flex items-center justify-center text-[11px] font-bold tracking-wide hover:bg-white/15"
-                >
-                  {s}
-                </a>
+            <Link href="/share" className={styles.share}>
+              <PenLine aria-hidden size={16} />
+              匿名分享經驗
+            </Link>
+          </div>
+          <nav aria-label="職涯工具">
+            <h2>
+              <NorthStar />
+              職涯工具
+            </h2>
+            <ul>
+              {tools.map(({ href, name, Icon }) => (
+                <li key={href}>
+                  <Link href={href}>
+                    <Icon aria-hidden size={16} />
+                    {name}
+                  </Link>
+                </li>
               ))}
-            </div>
-          </div>
-
-          {FOOTER_COLS.map((col) => (
-            <div key={col.title} className="md:col-span-2">
-              <h5 className="font-tc font-extrabold text-white/90 text-[14px] tracking-wider mb-4">
-                {col.title}
-              </h5>
-              <ul className="space-y-2.5">
-                {col.items.map((it) => (
-                  <li key={it.label}>
-                    <Link
-                      href={it.href}
-                      className="font-tc text-white/55 hover:text-white text-[13.5px]"
-                    >
-                      {it.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+            </ul>
+          </nav>
+          <nav aria-label="規則與政策">
+            <h2>
+              <NorthStar />
+              規則與政策
+            </h2>
+            <ul>
+              {policies.map(({ href, name }) => (
+                <li key={href}>
+                  <Link href={href}>{name}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <nav aria-label="官方資料來源" className={styles.sources}>
+            <h2>
+              <NorthStar />
+              官方資料來源
+            </h2>
+            <ul>
+              {Object.values(OFFICIAL_SOURCES).map(({ name, href }) => (
+                <li key={href}>
+                  <a href={href} target="_blank" rel="noreferrer">
+                    {name}
+                    <ArrowUpRight size={15} aria-hidden />
+                    <span className="sr-only">另開分頁</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
-
-        <div className="mt-14 pt-6 border-t border-white/10 flex flex-col gap-3 md:flex-row md:items-center md:justify-between text-[12px] text-white/40">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <span>© {new Date().getFullYear()} Career Scope. 職涯系統股份有限公司</span>
-            <span className="hidden md:inline">·</span>
-            <span className="font-tc">台北市信義區基隆路一段 178 號 5 樓</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="font-mono tracking-wider">DISCOVER YOUR DIRECTION</span>
-            <span className="w-1 h-1 rounded-full bg-white/30" />
-            <span className="font-tc">v3.2 · build 2026.05</span>
-          </div>
+        <div className={styles.bottom}>
+          <small>
+            © {new Date().getFullYear()} {SITE_NAME} CareerPilot
+          </small>
+          <a href={OPEN_DATA_LICENSE.href} target="_blank" rel="noreferrer">
+            {OPEN_DATA_LICENSE.name}
+            <ArrowUpRight size={14} aria-hidden />
+            <span className="sr-only">另開分頁</span>
+          </a>
+          <a href="#main" aria-label="回到頂端" className={styles.top}>
+            回到頂端 <ArrowUp size={16} aria-hidden />
+          </a>
         </div>
-      </div>
+      </Container>
     </footer>
   );
 }

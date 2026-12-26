@@ -3,8 +3,9 @@ builder = "DOCKERFILE"
 dockerfilePath = "packages/backend/Dockerfile"
 
 [deploy]
-startCommand = "node packages/backend/dist/src/main.js"
-healthcheckPath = "/"
+preDeployCommand = "npx typeorm migration:run -d packages/backend/dist/database/data-source.js"
+startCommand = "node packages/backend/dist/main.js"
+healthcheckPath = "/health"
 healthcheckTimeout = 30
 restartPolicyType = "ON_FAILURE"
 restartPolicyMaxRetries = 3

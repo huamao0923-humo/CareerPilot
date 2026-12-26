@@ -1,49 +1,50 @@
-// src/auth/auth.controller.ts
-import { Controller, Post, Body, UnauthorizedException, Get, UseGuards, Request } from '@nestjs/common';
+import type { AuthResult } from '@careerpilot/shared';
+import { Body, Controller, HttpCode, Post } from '@nestjs/common';
+import { hours, minutes, Throttle } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
-import { UsersService } from '../users/users.service';
-import { JwtAuthGuard } from './jwt-auth.guard';
-import { LoginDto } from './dto/login.dto';
-import { SignupDto } from './dto/signup.dto';
-import { ForgotPasswordDto } from './dto/forgot-password.dto';
-import { ResetPasswordDto } from './dto/reset-password.dto';
+import {
+  ForgotPasswordDto,
+  LoginDto,
+  ResetPasswordDto,
+  SignupDto,
+  VerifyEmailDto,
+} from './dto/auth.dto';
 
 @Controller('auth')
 export class AuthController {
-  constructor(
-    private readonly authService: AuthService,
-    private readonly usersService: UsersService,
-  ) {}
-
-  @Post('login')
-  async login(@Body() body: LoginDto) {
-    const user = await this.authService.validateUser(body.email, body.password);
-    if (!user) {
-      throw new UnauthorizedException('帳號或密碼錯誤');
-    }
-    return this.authService.login(user);
-  }
+  constructor(private readonly auth: AuthService) {}
 
   @Post('signup')
-  async signup(@Body() body: SignupDto) {
-    const newUser = await this.authService.register(body);
-    return this.authService.login(newUser);
+  @Throttle({ default: { limit: 10, ttl: hours(1) } })
+  signup(@Body() body: SignupDto): Promise<AuthResult> {
+    return this.auth.signup(body);
+  }
+
+  @Post('login')
+  @HttpCode(200)
+  @Throttle({ default: { limit: 10, ttl: minutes(5) } })
+  login(@Body() body: LoginDto): Promise<AuthResult> {
+    return this.auth.login(body);
   }
 
   @Post('forgot-password')
-  async forgotPassword(@Body() body: ForgotPasswordDto) {
-    return await this.authService.forgotPassword(body.email);
+  @HttpCode(200)
+  @Throttle({ default: { limit: 5, ttl: hours(1) } })
+  forgotPassword(@Body() body: ForgotPasswordDto): { message: string } {
+    return this.auth.forgotPassword(body.email);
   }
 
   @Post('reset-password')
-  async resetPassword(@Body() body: ResetPasswordDto) {
-    return await this.authService.resetPassword(body.token, body.newPass);
+  @HttpCode(200)
+  @Throttle({ default: { limit: 10, ttl: hours(1) } })
+  resetPassword(@Body() body: ResetPasswordDto): Promise<{ message: string }> {
+    return this.auth.resetPassword(body.token, body.password);
   }
 
-  @UseGuards(JwtAuthGuard)
-  @Get('profile')
-  async getProfile(@Request() req) {
-    const user = await this.usersService.findOne(req.user.id);
-    return user;
+  @Post('verify-email')
+  @HttpCode(200)
+  @Throttle({ default: { limit: 10, ttl: hours(1) } })
+  verifyEmail(@Body() { token }: VerifyEmailDto): Promise<{ message: string }> {
+    return this.auth.verifyEmail(token);
   }
 }

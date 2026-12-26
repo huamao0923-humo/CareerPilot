@@ -1,503 +1,323 @@
 import Link from 'next/link';
-import { Fragment } from 'react';
+import { cache, Suspense } from 'react';
+import { connection } from 'next/server';
 import {
-  IArrow,
-  IBuilding,
-  ICheck,
-  IClock,
-  ICoin,
-  IFlame,
-  IGlobe,
-  IMessage,
-  INews,
-  IPlus,
-  IRocket,
-  ISearch,
-  IShield,
-  ISparkle,
-  IStar,
-  ITrending,
-  IUsers,
-  OrbitRings,
-  StarCompass,
-} from '@/components/brand/icons';
-import { Eyebrow, GhostBtn, PrimaryBtn, SectionLabel } from '@/components/brand/Brand';
-import CompanySearch from '@/components/company/CompanySearch';
+  ArrowRight,
+  BriefcaseBusiness,
+  Calculator,
+  ChartNoAxesCombined,
+  ClipboardList,
+  Database,
+  Landmark,
+  LockKeyholeOpen,
+  MapPinned,
+  MessagesSquare,
+  PenLine,
+  Scale,
+  ShieldCheck,
+  TrendingUp,
+} from 'lucide-react';
+import type { CompanyListItem, Overview, Paginated } from '@careerpilot/shared';
+import { Container } from '@/components/blocks/Container';
+import { OfficialSourceNote } from '@/components/blocks/OfficialDataCard';
+import { OrbitShield } from '@/components/brand/OrbitShield';
+import { NorthStar, Pathway } from '@/components/brand/Pathway';
+import { HomeSearch } from '@/components/company/HomeSearch';
+import { MapCredit } from '@/components/map/MapCredit';
+import { TaiwanMap } from '@/components/map/TaiwanMap';
+import { Button } from '@/components/ui/button';
+import { getPublic } from '@/lib/backend';
+import { companyHref, HALLS } from '@/lib/halls';
+import { formatDate, formatWan } from '@/lib/format';
+import { COUNTY_MAP } from '@/lib/maps';
+import { openAccessUntil } from '@/lib/open-access';
+import { buildHref } from '@/lib/search-params';
+import { TAGLINE } from '@/lib/site';
+import { LATEST_WAGES, NATIONAL, WAGE_YEAR } from '@/lib/wages';
 
-export const revalidate = 21600; // 6h
+const tools = [
+  { ...HALLS.interview, code: 'Interview', Icon: MessagesSquare, text: '面試流程、考題與心得' },
+  { ...HALLS.salary, code: 'Salary', Icon: ChartNoAxesCombined, text: '公司與職務薪資行情' },
+  { name: 'Offer 比較', href: '/salary/offer', code: 'Offer', Icon: Scale, text: '比較底薪、獎金與總年薪' },
+];
 
-type Persona = {
-  tone: string;
-  icon: React.ReactNode;
-  hot?: boolean;
-  title: string;
-  en: string;
-  desc: string;
-  cta: string;
-  href: string;
-};
+const MAP_LINKS = [
+  { href: '/salary/map', title: '薪資地圖', body: '各縣市、各年齡層的年薪中位數，還有歷年變化。', Icon: MapPinned },
+  { href: '/salary/map#rank', title: '我的年薪落在哪裡', body: '輸入年薪，看看在全國的位置。金額不會上傳。', Icon: Calculator },
+  { href: '/jobs', title: '職缺地圖', body: '點縣市看鄉鎮市區，找離你最近的公開職缺。', Icon: BriefcaseBusiness },
+];
 
-const PERSONAS: Persona[] = [
+const CITY_MEDIANS = Object.fromEntries(
+  Object.entries(LATEST_WAGES).flatMap(([name, wages]) => (name === NATIONAL ? [] : [[name, wages.all]]))
+);
+
+const notes = [
   {
-    tone: '#2DB4FF',
-    icon: <IRocket size={22} />,
-    title: '我是求職新手',
-    en: 'New to the market',
-    desc: '畢業生 / 第一份工作？查看新人薪情、面試準備、公司文化評價。',
-    cta: '查看最新情報',
-    href: '/latest-news',
+    title: '政府公開資料',
+    Icon: Landmark,
+    text: '公司薪資來自證交所與櫃買中心，職務薪資與職缺取自勞動部，各縣市薪資由主計總處公布。',
   },
   {
-    tone: '#10B981',
-    icon: <ITrending size={22} />,
-    hot: true,
-    title: '我想轉職加薪',
-    en: 'Levelling up',
-    desc: '3–7 年工作者必看。同職位薪資分佈、目標公司面試題庫、跳槽時機分析。',
-    cta: '探索薪資數據',
-    href: '/salary-rank',
-  },
-  {
-    tone: '#F97066',
-    icon: <IUsers size={22} />,
-    title: '我是資深職人',
-    en: 'Senior contributor',
-    desc: '分享你的職場心得、面試經驗、薪資情報，解鎖更多進階數據與報告。',
-    cta: '發布職場情報',
-    href: '/create-post',
+    title: '匿名分享，人工審核',
+    Icon: ShieldCheck,
+    text: '投稿通過審核才會公開。同一家公司或職務至少有 3 人投稿，才會顯示網友薪資統計；人數不夠時，有合適的政府資料就先放推估值。',
   },
 ];
-
-const QUICK_START = [
-  { icon: <INews size={22} />, title: '最新情報', desc: '今日企業動態 · 裁員、加薪、招聘潮', tag: 'PULSE', href: '/latest-news' },
-  { icon: <IBuilding size={22} />, title: '公司檢索', desc: '5,200+ 家公司的真實評價與薪資資料', tag: 'COMPANIES', href: '/companies' },
-  { icon: <ITrending size={22} />, title: '數據透視', desc: '產業薪資中位數、職等對照、年成長率', tag: 'INSIGHTS', href: '/salary-rank' },
-];
-
-const SPOTLIGHT = [
-  { name: '台積電', en: 'TSMC', industry: '半導體', rating: 4.3, reviews: '2,184', salary: '中位 NT$1.65M', trend: '+8.2%', logo: 'TSMC', tone: '#0034AF' },
-  { name: '聯發科', en: 'MediaTek', industry: '半導體', rating: 4.1, reviews: '986', salary: '中位 NT$1.42M', trend: '+6.1%', logo: 'MTK', tone: '#16A34A' },
-  { name: '玉山銀行', en: 'E.SUN', industry: '金融', rating: 4.0, reviews: '623', salary: '中位 NT$980K', trend: '+3.4%', logo: 'ESN', tone: '#0EA5E9' },
-  { name: '蝦皮台灣', en: 'Shopee', industry: '電商科技', rating: 3.8, reviews: '512', salary: '中位 NT$1.12M', trend: '+4.7%', logo: 'SHP', tone: '#F97316' },
-];
-
-const COLLECTIONS = [
-  { tone: '#F59E0B', tint: 'rgba(245,158,11,0.12)', icon: <ICoin size={22} />, title: '年薪百萬俱樂部', en: 'Million Club', desc: '收錄通報年薪 NT$1M+ 的職位與公司，附上等級對照與分紅結構。', count: '187 家公司', href: '/companies?tag=high-salary' },
-  { tone: '#10B981', tint: 'rgba(16,185,129,0.12)', icon: <IClock size={22} />, title: '準時下班好去處', en: 'Work-Life Sanctuary', desc: '社群實測平均加班時數 < 4hr/週的公司清單，含彈性與遠端制度。', count: '94 家公司', href: '/companies?tag=wlb' },
-  { tone: '#F97066', tint: 'rgba(249,112,102,0.12)', icon: <IRocket size={22} />, title: '成長飛快獨角獸', en: 'Unicorn Track', desc: '近 3 年估值翻倍的新創與成長期公司，附融資輪與 ESOP 概況。', count: '42 家公司', href: '/companies?tag=startup' },
-  { tone: '#2DB4FF', tint: 'rgba(45,180,255,0.14)', icon: <IGlobe size={22} />, title: '外商福利大揭密', en: 'Foreign Co. Perks', desc: '在台美商、歐商、日商的真實福利、薪資結構與簽證支援。', count: '63 家公司', href: '/companies?tag=foreign' },
-];
-
-const TRENDING_TAGS = [
-  { t: '台積電', n: '12.4k' },
-  { t: '遠端工作', n: '9.1k' },
-  { t: '分紅', n: '7.8k' },
-  { t: '無經驗可', n: '6.2k' },
-  { t: '軟體工程師', n: '5.9k' },
-  { t: '外派機會', n: '4.7k' },
-  { t: '不加班', n: '4.5k' },
-  { t: '面試有筆試', n: '3.8k' },
-  { t: 'PM 缺', n: '3.2k' },
-  { t: '英文工作環境', n: '2.9k' },
-];
-
-const STATS = [
-  { n: '5,200+', l: '家公司' },
-  { n: '12,438', l: '篇真實評論' },
-  { n: '12', l: '大產業類別' },
-  { n: '38萬', l: '筆薪資數據' },
-];
-
-const HOT_COMPANIES = ['聯發科', '鴻海', '華碩', 'Google Taiwan', '宏達電'];
 
 export default function HomePage() {
   return (
-    <main className="min-h-screen bg-[#F4F7FC]">
-      {/* ── Hero ───────────────────────────────────────────────── */}
-      <section className="relative hero-bg noise overflow-hidden">
-        <OrbitRings tone="#67D6FF" />
-        <div aria-hidden className="absolute -right-32 top-1/2 -translate-y-1/2 pointer-events-none">
-          <StarCompass size={620} opacity={0.13} />
+    <>
+      <section className="pilot-hero" aria-labelledby="home-title">
+        <div aria-hidden className="hero-art">
+          <div className="skyline" />
         </div>
-        <div
-          aria-hidden
-          className="absolute -left-40 top-32 w-105 h-105 rounded-full anim-blob"
-          style={{ background: 'radial-gradient(closest-side, rgba(0,52,175,0.55), transparent 70%)', filter: 'blur(40px)' }}
-        />
-        <div
-          aria-hidden
-          className="absolute right-10 -top-20 w-95 h-95 rounded-full anim-blob-2"
-          style={{ background: 'radial-gradient(closest-side, rgba(45,180,255,0.35), transparent 70%)', filter: 'blur(50px)' }}
-        />
-
-        <div className="relative max-w-7xl mx-auto px-5 md:px-8 pt-10 md:pt-12 pb-20 md:pb-24 text-center">
-          <Eyebrow>
-            <span className="font-tc">Career Scope · AI 職涯副駕駛</span>
-            <span className="ml-2 px-1.5 py-0.5 rounded text-[10px] font-bold tracking-wider bg-sky2-400/20 text-sky2-300">BETA</span>
-          </Eyebrow>
-
-          <h1
-            className="font-extrabold mt-5 text-white text-[40px] sm:text-[56px] md:text-[68px]"
-            style={{ lineHeight: 1.02, letterSpacing: '-0.035em' }}
-          >
-            <span className="font-tc">探索 </span>
-            <span className="text-gradient-hero font-tc">職涯方向</span>
-            <br />
-            <span className="font-tc">成就 </span>
-            <span className="text-gradient-hero font-tc">更好的你</span>
-          </h1>
-
-          <p className="font-tc mt-4 md:mt-5 mx-auto text-white/75 max-w-180 text-base md:text-lg" style={{ lineHeight: 1.55 }}>
-            Career Scope 用真實數據導航你的職涯：<span className="text-sky2-300">薪資結構</span>、
-            <span className="text-sky2-300">面試考題</span>、<span className="text-sky2-300">職場評價</span>，一站掌握。
-            <span className="ml-2 text-white/45 text-[12px] tracking-wide">Discover Your Direction · Achieve Greater You.</span>
-          </p>
-
-          <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3 md:gap-4">
-            <Link href="/salary-rank">
-              <PrimaryBtn icon={<ITrending size={18} />} glow>
-                <span className="font-tc">探索薪資數據</span>
-              </PrimaryBtn>
+        <Container className="hero-content">
+          <OrbitShield />
+          <div className="home-copy">
+            <p className="compass-label">
+              <NorthStar />
+              台灣公司面試與薪資查詢
+            </p>
+            <h1 id="home-title">
+              {TAGLINE[0]}<span>{TAGLINE[1]}</span>
+            </h1>
+            <p className="hero-intro">面試怎麼問、薪水怎麼開？把親身經驗寫下來，讓大家少踩雷。</p>
+          </div>
+          <HomeSearch />
+          <div className="progress-entry">
+            <Link href="/progress/new">
+              <ClipboardList aria-hidden size={17} /> 回報我的進度 <ArrowRight aria-hidden size={15} />
             </Link>
-            <Link href="/latest-news">
-              <GhostBtn icon={<INews size={18} />} dark>
-                <span className="font-tc">最新情報</span>
-              </GhostBtn>
-            </Link>
+            <p>記下投了哪家、等了幾天。紀錄預設僅自己可見，經你同意才匿名計入統計。</p>
           </div>
-
-          {/* Search bar */}
-          <div className="mt-6 mx-auto max-w-160">
-            <CompanySearch />
-            <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-white/55 text-[12.5px]">
-              <span className="font-tc">熱門：</span>
-              {HOT_COMPANIES.map((t) => (
-                <Link
-                  key={t}
-                  href={`/companies?q=${encodeURIComponent(t)}`}
-                  className="px-2.5 py-1 rounded-full glass text-white/80 hover:bg-white/15 font-tc"
-                >
-                  {t}
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          {/* Stats row */}
-          <div className="mt-8 md:mt-10 flex flex-wrap items-center justify-center gap-6 md:gap-10">
-            {STATS.map((s, i) => (
-              <Fragment key={s.l}>
-                <div className="text-center">
-                  <div className="stat-num font-extrabold tracking-tight text-2xl md:text-[32px]" style={{ letterSpacing: '-0.02em' }}>
-                    {s.n}
-                  </div>
-                  <div className="font-tc text-white/55 mt-1 text-[12.5px] tracking-wider">{s.l}</div>
-                </div>
-                {i < STATS.length - 1 && <div className="divider-v hidden md:block" />}
-              </Fragment>
-            ))}
-          </div>
-        </div>
-
-        <div
-          aria-hidden
-          className="absolute bottom-0 left-0 right-0 h-28 pointer-events-none"
-          style={{ background: 'linear-gradient(180deg, transparent, #F4F7FC)' }}
-        />
+        </Container>
       </section>
-
-      {/* ── Persona Cards ─────────────────────────────────────── */}
-      <section className="relative -mt-14 md:-mt-16 z-10">
-        <div className="max-w-7xl mx-auto px-5 md:px-8 grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6">
-          {PERSONAS.map((c) => (
-            <article
-              key={c.title}
-              className="card-hover relative bg-white rounded-2xl shadow-lift overflow-hidden border border-navy-950/5"
-            >
-              <div className="top-bar" style={{ background: `linear-gradient(90deg, ${c.tone}, ${c.tone}99)` }} />
-              {c.hot && (
-                <span className="absolute right-4 top-5 px-2 py-1 rounded-md text-[10px] font-extrabold tracking-wider text-white bg-linear-to-r from-rose-500 to-orange-500">
-                  HOT
-                </span>
-              )}
-              <div className="p-7">
-                <div
-                  className="w-12 h-12 rounded-xl flex items-center justify-center text-white"
-                  style={{ background: c.tone, boxShadow: `0 10px 24px -8px ${c.tone}` }}
-                >
-                  {c.icon}
-                </div>
-                <div className="mt-5">
-                  <div className="font-mono text-[11px] tracking-[0.18em]" style={{ color: c.tone }}>
-                    {c.en.toUpperCase()}
-                  </div>
-                  <h3 className="font-tc font-extrabold text-navy-950 mt-1.5 text-[22px]">{c.title}</h3>
-                  <p className="font-tc mt-3 text-navy-950/60 text-[14.5px] leading-relaxed">{c.desc}</p>
-                </div>
-                <Link
-                  href={c.href}
-                  className="mt-6 inline-flex items-center gap-1.5 font-tc font-semibold text-[14.5px]"
-                  style={{ color: c.tone }}
-                >
-                  {c.cta}
-                  <IArrow size={15} />
-                </Link>
-              </div>
-              <div className="px-7 pb-6 pt-4 border-t border-navy-950/5 flex items-center justify-between text-[12px] text-navy-950/50 font-tc">
-                <div className="flex items-center gap-1.5">
-                  <ICheck size={13} className="text-emerald-500" /> 已驗證真實資料
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <IUsers size={13} /> 12.4k 已使用
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {/* ── Quick Start ───────────────────────────────────────── */}
-      <section className="mt-20 md:mt-24">
-        <div className="max-w-7xl mx-auto px-5 md:px-8">
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-3 md:gap-0 mb-6">
-            <SectionLabel kicker="QUICK START · 想快速開始？" title="三條路徑，立刻上手" />
-            <Link href="/companies" className="text-career font-semibold text-[14px] inline-flex items-center gap-1 mb-2 font-tc">
-              查看全部入口 <IArrow size={14} />
-            </Link>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {QUICK_START.map((it) => (
-              <Link
-                key={it.title}
-                href={it.href}
-                className="card-hover group flex items-center gap-5 p-5 bg-white rounded-2xl border border-navy-950/8 shadow-sm"
-              >
-                <div className="w-14 h-14 rounded-xl flex items-center justify-center bg-mist text-career group-hover:bg-career group-hover:text-white transition">
-                  {it.icon}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <h4 className="font-tc font-bold text-navy-950 text-[17px]">{it.title}</h4>
-                    <span className="font-mono text-[10px] tracking-[0.18em] text-navy-950/40">{it.tag}</span>
-                  </div>
-                  <p className="font-tc text-navy-950/55 mt-1 text-[13.5px]">{it.desc}</p>
-                </div>
-                <IArrow size={18} className="text-navy-950/30 group-hover:text-career transition" />
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Company Spotlight ──────────────────────────────────── */}
-      <section className="mt-20">
-        <div className="max-w-7xl mx-auto px-5 md:px-8">
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-3 md:gap-0 mb-6">
-            <SectionLabel
-              kicker="COMPANY SPOTLIGHT · 本週聚焦"
-              title="社群熱議公司"
-              sub="即時更新的薪資與職場評價數據。"
-            />
-            <div className="flex items-center gap-2 mb-2 overflow-x-auto">
-              {['全部', '半導體', '金融', '軟體', '電商'].map((t, i) => (
-                <button
-                  key={t}
-                  type="button"
-                  className={`px-3 h-8 rounded-lg text-[13px] font-tc font-medium whitespace-nowrap ${
-                    i === 0
-                      ? 'bg-navy-950 text-white'
-                      : 'bg-white border border-navy-950/10 text-navy-950/70 hover:border-career hover:text-career'
-                  }`}
-                >
-                  {t}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {SPOTLIGHT.map((c) => (
-              <Link
-                key={c.name}
-                href={`/companies?q=${encodeURIComponent(c.name)}`}
-                className="card-hover bg-white rounded-2xl border border-navy-950/8 p-5 block"
-              >
-                <div className="flex items-start justify-between">
-                  <div
-                    className="w-12 h-12 rounded-xl flex items-center justify-center font-extrabold text-white text-[13px] tracking-wide"
-                    style={{ background: c.tone }}
-                  >
-                    {c.logo}
-                  </div>
-                  <div className="text-right">
-                    <div className="flex items-center gap-1 justify-end">
-                      {Array.from({ length: 5 }).map((_, i) => (
-                        <IStar
-                          key={i}
-                          size={12}
-                          className={i < Math.round(c.rating) ? 'text-amber-400' : 'text-navy-950/15'}
-                        />
-                      ))}
-                    </div>
-                    <div className="text-[11px] text-navy-950/45 mt-0.5 font-mono">
-                      {c.rating} · {c.reviews}
-                    </div>
-                  </div>
-                </div>
-                <div className="mt-4">
-                  <div className="font-tc font-extrabold text-navy-950 text-[18px]">{c.name}</div>
-                  <div className="font-mono text-[11px] text-navy-950/45 mt-0.5">
-                    {c.en} · <span className="font-tc">{c.industry}</span>
-                  </div>
-                </div>
-                <div className="mt-4 pt-4 border-t border-navy-950/8 flex items-center justify-between">
-                  <div>
-                    <div className="text-[10.5px] text-navy-950/45 font-tc tracking-wide">年薪</div>
-                    <div className="font-bold text-navy-950 text-[14px] font-mono">{c.salary}</div>
-                  </div>
-                  <div className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-emerald-50 text-emerald-600 text-[12px] font-bold font-mono">
-                    <ITrending size={12} /> {c.trend}
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Curated Collections ─────────────────────────────── */}
-      <section className="mt-24">
-        <div className="max-w-7xl mx-auto px-5 md:px-8">
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-3 md:gap-0 mb-6">
-            <SectionLabel
-              kicker="CURATED COLLECTIONS · 精選職場主題"
-              title="編輯精選的職涯系列"
-              sub="由社群與編輯團隊定期更新的主題清單，找到最適合你的下一步。"
-            />
-            <Link href="/companies" className="text-career font-semibold text-[14px] inline-flex items-center gap-1 mb-2 font-tc">
-              所有精選 <IArrow size={14} />
-            </Link>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {COLLECTIONS.map((c) => (
-              <Link
-                key={c.title}
-                href={c.href}
-                className="card-hover group relative bg-white rounded-2xl border border-navy-950/8 p-6 overflow-hidden block"
-              >
-                <div
-                  aria-hidden
-                  className="absolute -top-10 -right-10 w-40 h-40 rounded-full"
-                  style={{ background: c.tint }}
-                />
-                <div className="relative">
-                  <div
-                    className="w-12 h-12 rounded-xl flex items-center justify-center text-white"
-                    style={{ background: c.tone, boxShadow: `0 10px 24px -8px ${c.tone}` }}
-                  >
-                    {c.icon}
-                  </div>
-                  <div className="mt-5">
-                    <div className="font-mono text-[10.5px] tracking-[0.18em]" style={{ color: c.tone }}>
-                      {c.en.toUpperCase()}
-                    </div>
-                    <h4 className="font-tc font-extrabold text-navy-950 mt-1.5 text-[19px]">{c.title}</h4>
-                    <p className="font-tc text-navy-950/60 mt-2.5 text-[13.5px] leading-relaxed">{c.desc}</p>
-                  </div>
-                  <div className="mt-5 flex items-center justify-between">
-                    <span className="font-mono text-[11px] text-navy-950/45">{c.count}</span>
-                    <span
-                      className="font-tc font-semibold text-[13px] inline-flex items-center gap-1 transition opacity-70 group-hover:opacity-100"
-                      style={{ color: c.tone }}
-                    >
-                      探索 <IArrow size={14} />
-                    </span>
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Trending Tags ───────────────────────────────────── */}
-      <section className="mt-24 bg-mist/60 dot-grid border-y border-navy-950/8">
-        <div className="max-w-7xl mx-auto px-5 md:px-8 py-12 md:py-14">
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-linear-to-br from-orange-500 to-rose-500 text-white flex items-center justify-center shadow-lg shadow-orange-500/30">
-              <IFlame size={20} />
+      <Container as="nav" className="portal-grid" aria-label="職涯工具">
+        {tools.map(({ name, href, code, Icon, text }, index) => (
+          <Link className="portal-card" href={href} key={code}>
+            <span className="portal-icon" aria-hidden>
+              <Icon strokeWidth={1.65} />
+            </span>
+            <span className="portal-copy">
+              <span aria-hidden className="portal-code">
+                0{index + 1}　/　{code}
+              </span>
+              <strong>{name}</strong>
+              <span className="portal-hint">{text}</span>
+            </span>
+            <ArrowRight aria-hidden className="portal-arrow" />
+          </Link>
+        ))}
+      </Container>
+      <Container className="home-body">
+        <Suspense fallback={<div aria-busy className="min-h-64" />}>
+          <SalarySnapshot />
+        </Suspense>
+        <section data-hall="salary" className="mt-6 md:mt-9" aria-labelledby="map-title">
+          <div className="grid gap-8 rounded-[22px] border bg-linear-to-br from-white via-white to-accent/60 p-5 shadow-sm sm:p-8 lg:grid-cols-2 lg:items-center lg:gap-12">
+            <div>
+              <p aria-hidden className="compass-label">
+                <NorthStar /> TAIWAN MAP
+              </p>
+              <h2 id="map-title" className="mt-2 text-2xl font-extrabold tracking-tight md:text-3xl">
+                在哪裡工作，薪水差多少？
+              </h2>
+              <p className="mt-3 leading-relaxed text-muted-foreground">
+                全國本國籍全時員工的年薪中位數是 {formatWan(LATEST_WAGES[NATIONAL].all)}。點地圖看你的縣市。
+              </p>
+              <ul className="mt-6 divide-y border-y">
+                {MAP_LINKS.map(({ href, title, body, Icon }) => (
+                  <li key={href}>
+                    <Link href={href} className="group flex items-center gap-4 py-4">
+                      <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-[var(--radius)] bg-accent text-accent-foreground">
+                        <Icon className="size-5" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-bold text-heading group-hover:underline">{title}</span>
+                        <span className="mt-0.5 block text-sm leading-relaxed text-muted-foreground">{body}</span>
+                      </span>
+                      <ArrowRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
             <div>
-              <div className="font-mono text-[11px] tracking-[0.22em] text-rose-500">TRENDING NOW · 大家都在搜</div>
-              <h3 className="font-tc font-extrabold text-navy-950 mt-0.5 text-2xl md:text-[26px]" style={{ letterSpacing: '-0.02em' }}>
-                本週熱搜標籤
-              </h3>
+              <TaiwanMap
+                shape={COUNTY_MAP}
+                label="各縣市年薪中位數地圖"
+                values={CITY_MEDIANS}
+                format={formatWan}
+                legend={`年薪中位數，主計總處 ${WAGE_YEAR} 年`}
+                emptyLabel="沒有公布"
+                hrefFor={(city) => buildHref('/salary/map', { city })}
+                className="mx-auto max-w-sm"
+              />
+              <div className="mx-auto mt-4 max-w-sm space-y-3">
+                <details className="text-sm">
+                  <summary className="cursor-pointer text-muted-foreground hover:text-foreground">用清單看各縣市年薪中位數</summary>
+                  <ul className="mt-3 grid grid-cols-2 gap-x-6 tabular-nums">
+                    {Object.entries(CITY_MEDIANS)
+                      .sort(([, a], [, b]) => b - a)
+                      .map(([city, median]) => (
+                        <li key={city} className="border-b">
+                          <Link
+                            href={buildHref('/salary/map', { city })}
+                            prefetch={false}
+                            className="flex justify-between gap-2 py-2 hover:text-primary"
+                          >
+                            <span className="font-semibold">{city}</span>
+                            <span>{formatWan(median)}</span>
+                          </Link>
+                        </li>
+                      ))}
+                  </ul>
+                </details>
+                <MapCredit />
+              </div>
             </div>
-            <div className="ml-auto text-[12px] text-navy-950/45 font-tc hidden sm:block">即時更新 · 5 分鐘前</div>
           </div>
-          <div className="flex flex-wrap gap-2.5">
-            {TRENDING_TAGS.map((tg, i) => (
-              <Link
-                key={tg.t}
-                href={`/companies?q=${encodeURIComponent(tg.t)}`}
-                className="pill tag inline-flex items-center gap-2 px-4 h-10 rounded-full text-[14px] font-tc font-medium"
-              >
-                <span className="font-mono text-[11px] tabular-nums text-career/70">#{String(i + 1).padStart(2, '0')}</span>
-                <span>#{tg.t}</span>
-                <span className="font-mono text-[11px] text-navy-950/40">{tg.n}</span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Bottom CTA ──────────────────────────────────────── */}
-      <section className="relative mt-24 overflow-hidden hero-bg noise">
-        <OrbitRings tone="#67D6FF" />
-        <div aria-hidden className="absolute -right-20 top-1/2 -translate-y-1/2 pointer-events-none">
-          <StarCompass size={520} opacity={0.16} />
-        </div>
-        <div
-          aria-hidden
-          className="absolute -left-40 -top-20 w-115 h-115 rounded-full anim-blob"
-          style={{ background: 'radial-gradient(closest-side, rgba(0,52,175,0.55), transparent 70%)', filter: 'blur(40px)' }}
-        />
-        <div className="relative max-w-7xl mx-auto px-5 md:px-8 py-20 md:py-24 text-center">
-          <Eyebrow>
-            <span className="font-tc">加入 Career Scope 社群</span>
-          </Eyebrow>
-          <h2 className="font-tc font-extrabold mt-6 text-white text-[36px] md:text-[56px]" style={{ lineHeight: 1.1, letterSpacing: '-0.02em' }}>
-            你的經驗，能改變
-            <br />
-            <span className="text-gradient-hero">某個人的職涯</span>
+        </section>
+        <section className="source-section">
+          <h2 className="compass-title">
+            <NorthStar />
+            資料來源與使用方式
           </h2>
-          <p className="font-tc mt-6 mx-auto text-white/70 max-w-160 text-base md:text-[17px]">
-            現在就加入，累積貢獻值、解鎖進階數據、看到別人不知道的薪資結構。
-          </p>
-          <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3 md:gap-4">
-            <Link href="/create-post">
-              <PrimaryBtn icon={<IMessage size={17} />} glow>
-                <span className="font-tc">立即分享心得</span>
-              </PrimaryBtn>
-            </Link>
-            <Link href="/register">
-              <GhostBtn icon={<IPlus size={17} />} dark>
-                <span className="font-tc">免費註冊會員</span>
-              </GhostBtn>
-            </Link>
-          </div>
-          <div className="mt-10 inline-flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-6 py-3 rounded-2xl glass text-white/70 text-[12.5px] font-tc">
-            <div className="flex items-center gap-2">
-              <ICheck size={14} className="text-sky2-300" /> 匿名分享保護
-            </div>
-            <div className="flex items-center gap-2">
-              <IShield size={14} className="text-sky2-300" /> 數據加密儲存
-            </div>
-            <div className="flex items-center gap-2">
-              <IUsers size={14} className="text-sky2-300" /> 6.8 萬位社群成員
-            </div>
-          </div>
+          <dl>
+            {notes.map(({ title, text, Icon }) => (
+              <div key={title}>
+                <dt>
+                  <Icon aria-hidden size={21} />
+                  {title}
+                </dt>
+                <dd>{text}</dd>
+              </div>
+            ))}
+            <Suspense fallback={null}>
+              <AccessNote />
+            </Suspense>
+          </dl>
+        </section>
+      </Container>
+    </>
+  );
+}
+
+const getOverview = cache(async () => {
+  await connection();
+  return getPublic<Overview>('/stats/overview').catch(() => null);
+});
+
+async function AccessNote() {
+  const until = openAccessUntil(await getOverview());
+  return (
+    <div>
+      <dt>
+        <LockKeyholeOpen aria-hidden size={21} />
+        {until ? '免費開放' : '免費查詢薪資'}
+      </dt>
+      <dd>
+        {until
+          ? `面試心得全文、薪資統計與地圖都免費看，不用登入，開放到 ${formatDate(until)}。`
+          : '薪資統計與地圖不用登入就能查。投稿通過審核後，可增加 14 天的面試心得全文閱讀期限。'}
+      </dd>
+    </div>
+  );
+}
+
+async function SalarySnapshot() {
+  const [overview, list] = await Promise.all([
+    getOverview(),
+    getPublic<Paginated<CompanyListItem>>('/companies?sort=median&limit=5').catch(() => null),
+  ]);
+  const year = overview?.officialSalaryYear;
+  const rows =
+    list?.data.flatMap((company) => {
+      const pay = company.official;
+      return year && pay?.year === year && pay.medianAnnual ? [{ company, salary: pay.medianAnnual }] : [];
+    }) ?? [];
+  const highest = Math.max(1, ...rows.map(({ salary }) => salary));
+  return (
+    <div className="snapshot">
+      <section className="pay-panel">
+        <div className="pay-title">
+          <h2>
+            <TrendingUp aria-hidden />
+            公司薪資排行
+          </h2>
+          <Link href="/salary">
+            完整排行 <ArrowRight aria-hidden size={16} />
+          </Link>
         </div>
+        {year && overview && (
+          <p className="pay-year">
+            <Database aria-hidden size={15} />
+            {year} 年非主管全時員工年薪中位數
+            <span>共 {overview.companiesWithOfficialSalary.toLocaleString('zh-TW')} 家公司</span>
+          </p>
+        )}
+        {rows.length && year ? (
+          <>
+            <ol>
+              {rows.map(({ company, salary }, i) => (
+                <li key={company.id}>
+                  <Link href={companyHref(company.id, 'salary')}>
+                    <span className="rank">{i + 1}</span>
+                    <span>
+                      {company.shortName ?? company.name}
+                      <small>{company.stockCode}</small>
+                    </span>
+                    <span className="meter" aria-hidden>
+                      <span style={{ width: `${(100 * salary) / highest}%` }} />
+                    </span>
+                    <strong>{formatWan(salary)}</strong>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+            <OfficialSourceNote year={year} sources={['TWSE', 'TPEX']} />
+          </>
+        ) : (
+          <p className="my-6 text-sm text-muted-foreground" role="status">
+            目前無法顯示薪資排行，可前往薪資館查詢。
+          </p>
+        )}
       </section>
-    </main>
+      <section id="share-experience" className="contribution on-dark">
+        <Pathway />
+        <p className="compass-label">
+          <NorthStar />
+          匿名分享
+        </p>
+        <h2>
+          前人踩雷，
+          <br />
+          後人繞道
+        </h2>
+        <p>
+          {openAccessUntil(overview)
+            ? '匿名分享面試流程或薪資，讓下一個面試的人知道該問什麼、怎麼談。'
+            : '分享面試流程或薪資，審核通過後可閱讀全部面試心得 14 天。'}
+        </p>
+        {overview && (
+          <p className="mb-5 flex flex-wrap gap-x-4 gap-y-1 text-sm text-white">
+            {overview.publishedInterviews > 0 ? (
+              <span>{overview.publishedInterviews.toLocaleString('zh-TW')} 篇公開面試心得</span>
+            ) : (
+              <span>還沒有公開的面試心得，歡迎寫下第一篇。</span>
+            )}
+            {overview.salaryContributors !== null && (
+              <span>{overview.salaryContributors.toLocaleString('zh-TW')} 位網友分享過薪資</span>
+            )}
+          </p>
+        )}
+        <Button asChild>
+          <Link href="/share">
+            <PenLine />
+            分享我的經驗
+          </Link>
+        </Button>
+      </section>
+    </div>
   );
 }

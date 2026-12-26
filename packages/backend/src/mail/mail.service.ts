@@ -1,83 +1,87 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Resend } from 'resend';
+import { readAppEnv } from '../config/env';
 
 @Injectable()
 export class MailService {
   private readonly logger = new Logger(MailService.name);
-  private readonly resend: Resend | null;
 
-  constructor() {
-    const apiKey = process.env.MAIL_PASS;
-    if (!apiKey) {
-      this.logger.warn('MAIL_PASS not set — email sending is disabled');
-      this.resend = null;
-    } else {
-      this.resend = new Resend(apiKey);
-    }
+  sendPasswordReset(
+    to: string,
+    nickname: string,
+    token: string,
+  ): Promise<boolean> {
+    const link = `${readAppEnv().webUrl}/reset-password?token=${encodeURIComponent(token)}`;
+    return this.send(
+      to,
+      '【職場天眼】重設密碼',
+      `<p>${escapeHtml(nickname)} 您好：</p>
+<p>我們收到重設密碼的請求，請在 1 小時內點選以下連結設定新密碼：</p>
+<p><a href="${escapeHtml(link)}">重設密碼</a></p>
+<p>如果不是您本人提出的請求，請忽略這封信，您的密碼不會改變。</p>`,
+    );
   }
 
-  /**
-   * 發送重設密碼信件
-   */
-  async sendResetPasswordEmail(to: string, username: string, token: string) {
-    if (!this.resend) {
-      this.logger.warn(`MAIL_PASS not configured — skipping reset email to ${to}`);
-      return false;
-    }
-
-    const resetLink = `https://www.taiwan-career-x.com/reset-password?token=${token}`;
-    this.logger.log(`🔑 準備發送重設密碼信給: ${to}`);
-
-    try {
-      const { data, error } = await this.resend.emails.send({
-        // 🚀 使用你在 Render 設定的專業寄件者
-        from: process.env.MAIL_FROM || '台灣職人攻略 <noreply@taiwan-career-x.com>',
-        to: [to],
-        subject: '【台灣職人攻略】重設您的帳號密碼',
-        html: `
-          <div style="font-family: 'Microsoft JhengHei', Arial, sans-serif; max-width: 600px; margin: auto; border: 1px solid #e1e1e1; padding: 20px; border-radius: 10px;">
-            <div style="text-align: center; margin-bottom: 20px;">
-              <h2 style="color: #4f46e5;">重設密碼請求</h2>
-            </div>
-            <p>您好 <strong>${username}</strong>，</p>
-            <p>我們收到了您重設密碼的請求。請點擊下方的按鈕來設定新密碼：</p>
-            <div style="text-align: center; margin: 40px 0;">
-              <a href="${resetLink}" style="background-color: #4f46e5; color: white; padding: 14px 28px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block;">立即重設密碼</a>
-            </div>
-            <p style="color: #666; font-size: 14px; line-height: 1.6;">
-              此連結將在 <strong>1 小時</strong> 後失效。如果您沒有要求重設密碼，請忽略此信件，您的帳號目前仍是安全的。
-            </p>
-            <hr style="border: none; border-top: 1px solid #eee; margin: 30px 0;">
-            <p style="color: #999; font-size: 12px; text-align: center;">
-              此為系統自動發送，請勿直接回覆。<br>
-              © 台灣職人攻略 Taiwan Career X
-            </p>
-          </div>
-        `,
-      });
-
-      if (error) throw error;
-      this.logger.log(`✅ 重設密碼信已成功寄出: ${data?.id}`);
-      return true;
-    } catch (error) {
-      this.logger.error(`❌ 發信失敗: ${error.message}`);
-      return false;
-    }
+  /** 收件人還沒證明是本人，所以不放註冊者填的暱稱，也不提這個帳號會用來做什麼 */
+  sendEmailVerification(to: string, token: string): Promise<boolean> {
+    const link = `${readAppEnv().webUrl}/verify-email?token=${encodeURIComponent(token)}`;
+    return this.send(
+      to,
+      '【職場天眼】請驗證您的 Email',
+      `<p>您好：</p>
+<p>有人用這個 Email 註冊了帳號。如果是您本人，請在 24 小時內點選以下連結完成驗證：</p>
+<p><a href="${escapeHtml(link)}">驗證 Email</a></p>
+<p>如果不是您本人，請忽略這封信。</p>`,
+    );
   }
 
-  /**
-   * 保留原本的測試方法供除錯使用
-   */
-  async sendTestEmail(to: string) {
-    if (!this.resend) {
-      return { success: false, message: 'MAIL_PASS not configured on server' };
+  /** 信中不寫公司名稱，避免從信箱看出投稿過哪家公司 */
+  sendConfirmationRequest(
+    to: string,
+    nickname: string,
+    note: string,
+  ): Promise<boolean> {
+    const link = `${readAppEnv().webUrl}/profile`;
+    return this.send(
+      to,
+      '【職場天眼】請確認您的投稿內容',
+      `<p>${escapeHtml(nickname)} 您好：</p>
+<p>審核員想請您確認一篇投稿的內容，說明如下：</p>
+<p>${escapeHtml(note).replaceAll('\n', '<br>')}</p>
+<p>請登入後到<a href="${escapeHtml(link)}">我的投稿</a>查看，內容無誤請按「確認」，有誤可以刪除後重新投稿。</p>`,
+    );
+  }
+
+  /** 沒有設定郵件金鑰時略過並回傳 false。日誌不記錄收件人與內容。 */
+  private async send(
+    to: string,
+    subject: string,
+    html: string,
+  ): Promise<boolean> {
+    const { RESEND_API_KEY, MAIL_FROM } = process.env;
+    if (!RESEND_API_KEY || !MAIL_FROM) {
+      this.logger.warn('未設定 RESEND_API_KEY 或 MAIL_FROM，略過寄信');
+      return false;
     }
-    this.logger.log(`🧪 發送測試信至: ${to}`);
-    return this.resend.emails.send({
-      from: process.env.MAIL_FROM || 'onboarding@resend.dev',
-      to: [to],
-      subject: 'Resend 運作測試',
-      html: '<strong>Resend 運作正常！您的後端已成功連線。</strong>',
+    const { error } = await new Resend(RESEND_API_KEY).emails.send({
+      from: MAIL_FROM,
+      to,
+      subject,
+      html,
     });
+    if (error) {
+      this.logger.error(`寄信失敗：${error.name}`);
+      return false;
+    }
+    return true;
   }
+}
+
+export function escapeHtml(text: string): string {
+  return text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
 }

@@ -11,14 +11,13 @@
     "backend:build": "npm run build -w packages/backend",
     "web:dev": "npm run dev -w packages/web",
     "web:build": "npm run build -w packages/web",
-    "install:all": "npm install --legacy-peer-deps",
-    "clean": "rm -rf node_modules packages/*/node_modules"
+    "install:all": "npm install"
   },
   "devDependencies": {
     "concurrently": "^9.1.0"
   },
   "engines": {
-    "node": ">=18.0.0",
+    "node": ">=24.0.0",
     "npm": ">=9.0.0"
   }
 }

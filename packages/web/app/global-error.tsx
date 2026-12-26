@@ -1,56 +1,27 @@
 'use client';
 
-export default function GlobalError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+/** 根版面本身出錯時使用，樣式表可能尚未載入，所以用行內樣式。 */
+export default function GlobalError() {
   return (
-    <html lang="zh-TW">
-      <body
-        style={{
-          backgroundColor: '#FAFAF9',
-          color: '#0B0B12',
-          minHeight: '100vh',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: '1rem',
-          fontFamily: 'ui-sans-serif, system-ui, sans-serif',
-        }}
-      >
-        <main style={{ maxWidth: '28rem', textAlign: 'center' }}>
-          <div
-            style={{
-              fontSize: '4rem',
-              fontWeight: 800,
-              letterSpacing: '-0.025em',
-              backgroundImage: 'linear-gradient(135deg, #5B4BFF, #FF6B6B, #F59E0B)',
-              WebkitBackgroundClip: 'text',
-              backgroundClip: 'text',
-              color: 'transparent',
-              marginBottom: '1rem',
-            }}
-          >
-            500
-          </div>
-          <h1 style={{ fontSize: '1.5rem', fontWeight: 800, marginBottom: '0.5rem', letterSpacing: '-0.02em' }}>
-            系統發生錯誤
-          </h1>
-          <p style={{ fontSize: '0.875rem', color: '#6B6B7A', marginBottom: '2rem' }}>
-            請稍後再試，或聯絡網站管理員。
-          </p>
+    <html lang="zh-Hant-TW">
+      <body style={{ margin: 0, background: '#f3f7ff', fontFamily: 'ui-sans-serif, system-ui, sans-serif', color: '#062358' }}>
+        <main style={{ maxWidth: '28rem', margin: '20vh auto 0', padding: '1rem', textAlign: 'center' }}>
+          <h1 style={{ fontSize: '1.5rem' }}>網站暫時發生錯誤</h1>
+          <p style={{ color: '#555b69', lineHeight: 1.7 }}>請稍後再重新載入。</p>
           <button
-            onClick={reset}
+            onClick={() => window.location.reload()}
             style={{
               padding: '0.75rem 1.5rem',
-              backgroundImage: 'linear-gradient(135deg, #5B4BFF, #FF6B6B)',
-              color: 'white',
-              border: 'none',
-              borderRadius: '12px',
-              fontWeight: 700,
-              fontSize: '0.875rem',
+              border: 0,
+              borderRadius: 10,
+              background: '#0034af',
+              color: '#fff',
+              font: 'inherit',
+              fontWeight: 600,
               cursor: 'pointer',
-              boxShadow: '0 10px 30px -10px rgba(91, 75, 255, 0.45)',
             }}
           >
-            重新整理
+            重新載入
           </button>
         </main>
       </body>

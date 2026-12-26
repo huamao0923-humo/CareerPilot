@@ -1,0 +1,103 @@
+import type {
+  AdminQaPost,
+  AdminReport,
+  AdminSubmission,
+  CompanyDetail,
+  CompanySearchItem,
+  CreateAnswer,
+  CreateQuestion,
+  CreateReport,
+  CreateSubmission,
+  LoginInput,
+  Me,
+  ModerationAction,
+  MyProgress,
+  MyQaPost,
+  MySubmission,
+  Paginated,
+  ProgressReview,
+  ProgressReviewResult,
+  QaAction,
+  RoleDetail,
+  RoleItem,
+  SaveProgress,
+  SignupInput,
+  SubmissionStatus,
+} from '@careerpilot/shared';
+import { toApiRequestError } from './api-error';
+
+async function request<T>(
+  method: string,
+  path: string,
+  body?: unknown,
+  signal?: AbortSignal,
+): Promise<T> {
+  const res = await fetch(`/api${path}`, {
+    method,
+    signal,
+    ...(body !== undefined && {
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    }),
+  });
+  if (!res.ok) throw await toApiRequestError(res);
+  return (res.status === 204 ? undefined : await res.json()) as T;
+}
+
+function query(params: Record<string, string | number | undefined>): string {
+  const entries = Object.entries(params).filter(([, value]) => value !== undefined);
+  return new URLSearchParams(entries.map(([key, value]) => [key, String(value)])).toString();
+}
+
+/** 瀏覽器端唯一的 API 入口。失敗時拋出 ApiRequestError，用 readableError 轉成訊息。 */
+export const api = {
+  session: () => request<{ user: Me | null }>('GET', '/auth/session'),
+  login: (input: LoginInput) => request<{ user: Me }>('POST', '/auth/login', input),
+  signup: (input: SignupInput) => request<{ user: Me }>('POST', '/auth/signup', input),
+  logout: () => request<void>('POST', '/auth/logout'),
+  forgotPassword: (email: string) =>
+    request<{ message: string }>('POST', '/auth/forgot-password', { email }),
+  resetPassword: (input: { token: string; password: string }) =>
+    request<{ message: string }>('POST', '/auth/reset-password', input),
+  verifyEmail: (token: string) =>
+    request<{ message: string }>('POST', '/auth/verify-email', { token }),
+  resendVerification: () => request<{ sent: boolean }>('POST', '/me/verify-email'),
+
+  updateMe: (nickname: string) => request<Me>('PATCH', '/me', { nickname }),
+  deleteMe: (password: string) => request<void>('DELETE', '/me', { password }),
+  mySubmissions: () => request<MySubmission[]>('GET', '/me/submissions'),
+  confirmSubmission: (id: number) =>
+    request<MySubmission>('POST', `/me/submissions/${id}/confirm`),
+  deleteSubmission: (id: number) => request<void>('DELETE', `/me/submissions/${id}`),
+  createProgress: (input: SaveProgress) => request<MyProgress>('POST', '/me/progress', input),
+  updateProgress: (id: number, input: SaveProgress) =>
+    request<MyProgress>('PUT', `/me/progress/${id}`, input),
+  deleteProgress: (id: number) => request<void>('DELETE', `/me/progress/${id}`),
+
+  searchCompanies: (q: string, signal?: AbortSignal) =>
+    request<CompanySearchItem[]>('GET', `/companies/search?${query({ q })}`, undefined, signal),
+  company: (id: number) => request<CompanyDetail>('GET', `/companies/${id}`),
+  roles: () => request<RoleItem[]>('GET', '/roles'),
+  role: (slug: string) => request<RoleDetail>('GET', `/roles/${slug}`),
+  createSubmission: (input: CreateSubmission) =>
+    request<MySubmission>('POST', '/submissions', input),
+  createQuestion: (slug: string, input: CreateQuestion) =>
+    request<MyQaPost>('POST', `/roles/${slug}/questions`, input),
+  createAnswer: (slug: string, input: CreateAnswer) =>
+    request<MyQaPost>('POST', `/roles/${slug}/answers`, input),
+  deleteQaPost: (id: number) => request<void>('DELETE', `/me/qa/${id}`),
+  createReport: (input: CreateReport) => request<{ received: true }>('POST', '/reports', input),
+
+  adminSubmissions: (params: { status?: SubmissionStatus; page?: number; limit?: number }) =>
+    request<Paginated<AdminSubmission>>('GET', `/admin/submissions?${query(params)}`),
+  moderate: (id: number, input: ModerationAction) =>
+    request<AdminSubmission>('POST', `/admin/submissions/${id}/actions`, input),
+  adminReports: (params: { status?: AdminReport['status']; page?: number }) =>
+    request<Paginated<AdminReport>>('GET', `/admin/reports?${query(params)}`),
+  resolveReport: (id: number, resolution: string) =>
+    request<AdminReport>('POST', `/admin/reports/${id}/resolve`, { resolution }),
+  moderateQa: (id: number, input: QaAction) =>
+    request<AdminQaPost>('POST', `/admin/qa/${id}/actions`, input),
+  reviewProgress: (input: ProgressReview) =>
+    request<ProgressReviewResult>('POST', '/admin/progress/actions', input),
+};

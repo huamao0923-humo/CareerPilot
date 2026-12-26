@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 56" aria-hidden="true">
+ <defs>
+ <linearGradient id="ice" x1=".25" y1=".96" x2=".71" y2=".04">
+ <stop stop-color="#fff"/><stop offset=".34" stop-color="#99daff"/><stop offset=".63" stop-color="#307fff"/><stop offset="1" stop-color="#0034af"/></linearGradient>
+ <linearGradient id="spark" x1=".1" y1="1" x2="1" y2=".2"><stop stop-color="#113cb2"/><stop offset="1" stop-color="#000d47"/></linearGradient>
+ </defs>
+ <path d="M24 1 Q34 7 46 9 C46 32 43 42 24 55 C5 42 2 32 2 9 Q14 7 24 1Z" fill="url(#ice)" stroke="#b7eaff" stroke-width="1"/>
+ <path d="M24 2Q13 8 3 10 Q3 41 24 54Z" fill="#fff" opacity=".23"/>
+ <path d="M24 1 Q26 14 36 16 Q27.2 18 26.8 24 L24 54 L21.2 24 Q21 19 12 16 Q22 14 24 1" fill="url(#spark)" stroke="#dcf6ff" stroke-width="1"/></svg>

@@ -1,27 +1,44 @@
-// Path: src/interviews/interviews.controller.ts
-import { Controller, Get, Post, Body, Param, UseGuards, Request } from '@nestjs/common';
+import type {
+  InterviewDetail,
+  InterviewListItem,
+  Paginated,
+} from '@careerpilot/shared';
+import {
+  Controller,
+  Get,
+  NotFoundException,
+  Param,
+  ParseUUIDPipe,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
+import { CurrentUser } from '../auth/current-user.decorator';
+import { OptionalJwtAuthGuard } from '../auth/guards';
+import { User } from '../users/user.entity';
+import { InterviewListQuery } from './interviews.dto';
 import { InterviewsService } from './interviews.service';
-import { CreateInterviewDto } from './dto/create-interview.dto';
-import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+
+const publicIdPipe = new ParseUUIDPipe({
+  exceptionFactory: () => new NotFoundException('找不到這篇面試心得'),
+});
 
 @Controller('interviews')
 export class InterviewsController {
-  constructor(private readonly interviewsService: InterviewsService) {}
-
-  @UseGuards(JwtAuthGuard)
-  @Post()
-  create(@Body() createInterviewDto: CreateInterviewDto, @Request() req) {
-    // req.user 是從 JWT 解析出來的使用者資訊
-    return this.interviewsService.create(createInterviewDto, req.user);
-  }
+  constructor(private readonly interviews: InterviewsService) {}
 
   @Get()
-  findAll() {
-    return this.interviewsService.findAll();
+  list(
+    @Query() query: InterviewListQuery,
+  ): Promise<Paginated<InterviewListItem>> {
+    return this.interviews.list(query);
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.interviewsService.findOne(+id);
+  @Get(':publicId')
+  @UseGuards(OptionalJwtAuthGuard)
+  detail(
+    @Param('publicId', publicIdPipe) publicId: string,
+    @CurrentUser() user: User | null,
+  ): Promise<InterviewDetail> {
+    return this.interviews.detail(publicId, user);
   }
 }

@@ -1,43 +1,27 @@
-// src/main.ts
-
+import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
-import { ValidationPipe, Logger } from '@nestjs/common';
-
-const REQUIRED_ENV = ['JWT_SECRET', 'DATABASE_URL'];
+import { configureApp } from './app.setup';
+import { openAccessUntil } from './common/open-access';
+import { readAppEnv } from './config/env';
+import { dailyQuestionLimit } from './qa/daily-question-limit';
 
 async function bootstrap() {
-  const missing = REQUIRED_ENV.filter((k) => !process.env[k]);
-  if (missing.length) {
-    throw new Error(`Missing required environment variables: ${missing.join(', ')}`);
-  }
-
-  const app = await NestFactory.create(AppModule);
-
-  const allowedOrigins = (process.env.CORS_ORIGINS ?? 'http://localhost:5173')
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean);
-
-  app.enableCors({
-    origin: allowedOrigins,
-    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
-    credentials: true,
-  });
-
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transform: true,
-    }),
-  );
-
-  const port = process.env.PORT || 3000;
-  await app.listen(port);
-
-  const logger = new Logger('Bootstrap');
-  logger.log(`🚀 Application running on http://localhost:${port}`);
-  logger.log(`🌐 CORS allowed origins: ${allowedOrigins.join(', ')}`);
+  const { port } = readAppEnv();
+  openAccessUntil(); // 日期填錯就不啟動，不要等到有人登入才出錯
+  dailyQuestionLimit();
+  const app = await NestFactory.create(AppModule, { abortOnError: false });
+  configureApp(app);
+  app.enableShutdownHooks();
+  // 本機有密碼公開的測試審核員（seed:dev），不讓同網路的人連進來
+  if (process.env.NODE_ENV === 'production') await app.listen(port);
+  else await app.listen(port, '127.0.0.1');
+  new Logger('Bootstrap').log(`Listening on port ${port}`);
 }
-bootstrap();
+
+bootstrap().catch((error: unknown) => {
+  new Logger('Bootstrap').error(
+    error instanceof Error ? error.message : String(error),
+  );
+  process.exit(1);
+});

@@ -1,121 +1,75 @@
 'use client';
 
-import { useState, Suspense } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
-import { useSearchParams, useRouter } from 'next/navigation';
-import { AlertCircle, ArrowLeft, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { AuthCard } from '@/components/blocks/AuthCard';
+import { FormError } from '@/components/blocks/FormError';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { api } from '@/lib/api';
+import { ApiRequestError, readableError } from '@/lib/api-error';
 
-function ResetForm() {
-  const searchParams = useSearchParams();
-  const router = useRouter();
-  const token = searchParams.get('token') ?? '';
-  const [password, setPassword] = useState('');
-  const [confirm, setConfirm] = useState('');
+export default function ResetPasswordForm({ token }: { token: string }) {
   const [error, setError] = useState('');
+  const [linkInvalid, setLinkInvalid] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (password !== confirm) {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const password = String(form.get('password'));
+    if (password !== form.get('confirm')) {
       setError('兩次輸入的密碼不一致');
       return;
     }
     setError('');
+    setLinkInvalid(false);
     setLoading(true);
     try {
-      const res = await fetch('/api/auth/reset-password', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, newPass: password }),
-      });
-      if (!res.ok) {
-        let data: { message?: string } = {};
-        try {
-          data = await res.json();
-        } catch {
-          /* ignore */
-        }
-        throw new Error(data.message ?? '重設失敗');
-      }
-      router.push('/login?reset=1');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : '重設失敗，連結可能已過期');
-    } finally {
+      await api.resetPassword({ token, password });
+      window.location.assign('/login?reset=1');
+    } catch (cause) {
+      setError(readableError(cause));
+      setLinkInvalid(cause instanceof ApiRequestError && cause.status === 400);
       setLoading(false);
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
-      {error && (
-        <div className="flex items-start gap-2 rounded-(--radius) border border-destructive/30 bg-destructive/5 p-3 text-sm font-medium text-destructive">
-          <AlertCircle className="mt-0.5 size-4 shrink-0" />
-          {error}
+    <AuthCard title="重設密碼" description="更新後，所有裝置都需要重新登入。">
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <div className="space-y-2">
+          <Label htmlFor="password">新密碼</Label>
+          <Input
+            id="password"
+            name="password"
+            type="password"
+            autoComplete="new-password"
+            minLength={8}
+            maxLength={72}
+            aria-describedby="password-hint"
+            required
+          />
+          <p id="password-hint" className="text-xs text-muted-foreground">
+            8 到 72 個英文、數字或符號。
+          </p>
         </div>
-      )}
-      <div className="space-y-1.5">
-        <Label htmlFor="newPassword">新密碼</Label>
-        <Input
-          id="newPassword"
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="至少 6 位數"
-          required
-          minLength={6}
-        />
-      </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="confirmPassword">確認新密碼</Label>
-        <Input
-          id="confirmPassword"
-          type="password"
-          value={confirm}
-          onChange={(e) => setConfirm(e.target.value)}
-          placeholder="再輸入一次"
-          required
-        />
-      </div>
-      <Button
-        type="submit"
-        variant="gradient"
-        size="lg"
-        className="w-full"
-        disabled={loading || !token}
-      >
-        {loading ? (
-          <>
-            <Loader2 className="size-4 animate-spin" /> 更新中...
-          </>
-        ) : (
-          '確認更新密碼'
+        <div className="space-y-2">
+          <Label htmlFor="confirm">再輸入一次</Label>
+          <Input id="confirm" name="confirm" type="password" autoComplete="new-password" required />
+        </div>
+        <FormError message={error} />
+        {linkInvalid && (
+          <Link href="/forgot-password" className="block text-sm font-semibold text-primary underline underline-offset-4">
+            重新申請重設連結
+          </Link>
         )}
-      </Button>
-    </form>
-  );
-}
-
-export default function ResetPasswordForm() {
-  return (
-    <AuthCard
-      title="重設密碼"
-      description="請輸入您的新密碼，並再次確認。"
-      footer={
-        <Link
-          href="/login"
-          className="inline-flex items-center gap-1 font-bold text-primary hover:underline"
-        >
-          <ArrowLeft className="size-3.5" /> 返回登入
-        </Link>
-      }
-    >
-      <Suspense>
-        <ResetForm />
-      </Suspense>
+        <Button type="submit" className="w-full" disabled={loading}>
+          {loading && <Loader2 className="animate-spin" />} 更新密碼
+        </Button>
+      </form>
     </AuthCard>
   );
 }

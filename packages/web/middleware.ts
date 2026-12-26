@@ -1,23 +1,14 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { SESSION_COOKIE } from '@/lib/auth';
+import { NextResponse, type NextRequest } from 'next/server';
+import { SESSION_COOKIE } from '@/lib/session';
 
-const PROTECTED_PATHS = ['/profile', '/create-post'];
-
+/** 只擋掉明顯未登入的人；登入是否有效、是不是審核員，一律由後端判斷。 */
 export function middleware(request: NextRequest) {
-  const token = request.cookies.get(SESSION_COOKIE)?.value;
-  const { pathname } = request.nextUrl;
-
-  const isProtected = PROTECTED_PATHS.some((p) => pathname.startsWith(p));
-  if (isProtected && !token) {
-    const url = request.nextUrl.clone();
-    url.pathname = '/login';
-    url.searchParams.set('from', pathname);
-    return NextResponse.redirect(url);
-  }
-
-  return NextResponse.next();
+  if (request.cookies.has(SESSION_COOKIE)) return NextResponse.next();
+  const login = new URL('/login', request.url);
+  login.searchParams.set('from', request.nextUrl.pathname + request.nextUrl.search);
+  return NextResponse.redirect(login);
 }
 
 export const config = {
-  matcher: ['/profile/:path*', '/create-post/:path*'],
+  matcher: ['/share/:path*', '/progress/:path*', '/profile/:path*', '/admin/:path*'],
 };

@@ -1,56 +1,41 @@
 'use client';
 
-import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
-import type { ReactNode } from 'react';
-import type { User } from '@careerpilot/shared';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import type { Me } from '@careerpilot/shared';
+import { api } from '@/lib/api';
 
-interface AuthContextType {
-  user: User | null;
-  isAuthenticated: boolean;
-  setUser: (user: User | null) => void;
+interface AuthContextValue {
+  /** undefined 表示還在確認登入狀態 */
+  user: Me | null | undefined;
+  setUser: (user: Me | null) => void;
   logout: () => Promise<void>;
-  refreshProfile: () => Promise<void>;
 }
 
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+const AuthContext = createContext<AuthContextValue | null>(null);
 
-export function AuthProvider({ children, initialUser }: { children: ReactNode; initialUser?: User | null }) {
-  const [user, setUser] = useState<User | null>(initialUser ?? null);
-  const fetchedRef = useRef(false);
-
-  const logout = useCallback(async () => {
-    await fetch('/api/auth/logout', { method: 'DELETE' });
-    setUser(null);
-    window.location.assign('/login');
-  }, []);
-
-  const refreshProfile = useCallback(async () => {
-    try {
-      const res = await fetch('/api/users/profile');
-      if (res.ok) {
-        const data = (await res.json()) as User;
-        setUser(data);
-      }
-    } catch {
-      // silently fail
-    }
-  }, []);
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [user, setUser] = useState<Me | null>();
 
   useEffect(() => {
-    if (fetchedRef.current || user) return;
-    fetchedRef.current = true;
-    void refreshProfile();
-  }, [refreshProfile, user]);
+    api
+      .session()
+      .then((session) => setUser(session.user))
+      // 只影響導覽列顯示；真正需要登入的頁面會各自向後端驗證
+      .catch(() => setUser(null));
+  }, []);
 
-  return (
-    <AuthContext.Provider value={{ user, isAuthenticated: !!user, setUser, logout, refreshProfile }}>
-      {children}
-    </AuthContext.Provider>
-  );
+  const logout = useCallback(async () => {
+    await api.logout();
+    // 整頁重新載入，清掉登入期間快取在瀏覽器的內容
+    window.location.assign('/');
+  }, []);
+
+  const value = useMemo(() => ({ user, setUser, logout }), [user, logout]);
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {
-  const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error('useAuth must be used within AuthProvider');
-  return ctx;
+  const context = useContext(AuthContext);
+  if (!context) throw new Error('useAuth must be used within AuthProvider');
+  return context;
 }

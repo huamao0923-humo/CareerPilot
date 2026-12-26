@@ -1,36 +1,26 @@
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
-import { PassportModule } from '@nestjs/passport';
-import { ConfigModule, ConfigService } from '@nestjs/config';
-import { AuthService } from './auth.service';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { readAppEnv } from '../config/env';
+import { MailModule } from '../mail/mail.module';
+import { User } from '../users/user.entity';
 import { AuthController } from './auth.controller';
-import { UsersModule } from '../users/users.module';
+import { AuthService } from './auth.service';
 import { JwtStrategy } from './jwt.strategy';
 
 @Module({
   imports: [
-    UsersModule,
-    PassportModule.register({ defaultStrategy: 'jwt' }),
+    TypeOrmModule.forFeature([User]),
     JwtModule.registerAsync({
-      imports: [ConfigModule],
-      inject: [ConfigService],
-      useFactory: (config: ConfigService) => {
-        const secret = config.get<string>('JWT_SECRET');
-        if (!secret) {
-          throw new Error('JWT_SECRET environment variable is not set');
-        }
-        return {
-          secret,
-          signOptions: { expiresIn: '24h' },
-        };
-      },
+      useFactory: () => ({
+        secret: readAppEnv().jwtSecret,
+        signOptions: { algorithm: 'HS256', expiresIn: '24h' },
+      }),
     }),
+    MailModule,
   ],
   controllers: [AuthController],
-  providers: [
-    AuthService, 
-    JwtStrategy, // <--- 3. 關鍵修正！這裡一定要加入 JwtStrategy
-  ],
-  exports: [AuthService, PassportModule] // 建議匯出，讓其他模組也能用 AuthGuard
+  providers: [AuthService, JwtStrategy],
+  exports: [AuthService],
 })
 export class AuthModule {}

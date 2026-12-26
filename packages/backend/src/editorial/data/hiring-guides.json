@@ -1,0 +1,310 @@
+{
+  "about": "招募流程草稿。依官方頁面的事實重新撰寫，尚未經人工審核，未匯入任何資料庫。不是網友心得，不可計入面試篇數或評分。",
+  "guides": [
+    {
+      "stockCode": "2454",
+      "company": "聯發科",
+      "audience": "一般應徵",
+      "steps": [
+        "投遞",
+        "面試",
+        "決定"
+      ],
+      "assessments": [
+        "部分職缺有面試前測驗"
+      ],
+      "replyTime": null,
+      "summary": "流程分三段，部分職缺在面試前會先測驗。官方建議準備簡報：先用三到五分鐘介紹自己，再用半小時左右整理過去經歷。同一時間最多建議投五個職缺。",
+      "caution": null,
+      "sourceUrl": "https://careers.mediatek.com/en/how-we-hire",
+      "sourcePublisher": "公司官網",
+      "sourceDate": null,
+      "verifiedAt": "2026-12-25",
+      "reviewer": null,
+      "contentLabel": "編輯整理"
+    },
+    {
+      "stockCode": "2412",
+      "company": "中華電信",
+      "audience": "一般應徵",
+      "steps": [
+        "線上投遞",
+        "書面審查",
+        "性向測驗與專業筆試",
+        "面試",
+        "錄取報到"
+      ],
+      "assessments": [
+        "性向測驗",
+        "職缺專業筆試"
+      ],
+      "replyTime": null,
+      "summary": "必須在公司自己的履歷系統填寫，只在人力銀行投遞不算完成。有工作經驗的遴選以口試為主，建議提早半小時到場。",
+      "caution": null,
+      "sourceUrl": "https://www.cht.com.tw/zh-tw/home/cht/recruit-and-training/recruit/portal-career-apply",
+      "sourcePublisher": "公司官網",
+      "sourceDate": null,
+      "verifiedAt": "2026-12-25",
+      "reviewer": null,
+      "contentLabel": "編輯整理"
+    },
+    {
+      "stockCode": "2412",
+      "company": "中華電信",
+      "audience": "115 年基層從業人員招考（梯次已結束）",
+      "steps": [
+        "筆試",
+        "第二試"
+      ],
+      "assessments": [
+        "專業科目 90 分鐘",
+        "普通科目 60 分鐘"
+      ],
+      "replyTime": null,
+      "summary": "筆試的專業科目占八成、普通科目占兩成，專業科目不到 50 分就不能進第二試。業務類考企業管理與行銷學，另考英文與邏輯；線路類還有合格制的現場測試。",
+      "caution": "這個梯次已結束，下次招考的規定可能不同。來源是大學網站轉載的公司簡章。",
+      "sourceUrl": "https://www.ipeecs.ncu.edu.tw/wp-content/uploads/2026/01/115年中華電信基層從業人員遴選簡章.pdf",
+      "sourcePublisher": "中央大學轉載公司簡章",
+      "sourceDate": "2026-01",
+      "verifiedAt": "2026-12-25",
+      "reviewer": null,
+      "contentLabel": "編輯整理"
+    },
+    {
+      "stockCode": "2912",
+      "company": "統一超商",
+      "audience": "後勤職缺",
+      "steps": [
+        "選職缺並填履歷",
+        "依通知限時完成線上測驗",
+        "面試",
+        "部分職位複試"
+      ],
+      "assessments": [
+        "線上測驗"
+      ],
+      "replyTime": null,
+      "summary": "後勤職缺先做線上測驗再面試，有些職位會有第二或第三次面試。公司說明面試與招募活動不會收費。",
+      "caution": null,
+      "sourceUrl": "https://www.7-11.com.tw/careers/qa/qa.asp",
+      "sourcePublisher": "公司官網",
+      "sourceDate": null,
+      "verifiedAt": "2026-12-25",
+      "reviewer": null,
+      "contentLabel": "編輯整理"
+    },
+    {
+      "stockCode": "2912",
+      "company": "統一超商",
+      "audience": "門市職缺",
+      "steps": [
+        "在官網應徵頁篩選門市職缺",
+        "填寫線上履歷",
+        "由該門市處理與回覆"
+      ],
+      "assessments": [],
+      "replyTime": null,
+      "summary": "門市職缺由各門市自行安排與回覆，和總部後勤職缺的流程不同。",
+      "caution": null,
+      "sourceUrl": "https://www.7-11.com.tw/careers/qa/qa.asp",
+      "sourcePublisher": "公司官網",
+      "sourceDate": null,
+      "verifiedAt": "2026-12-25",
+      "reviewer": null,
+      "contentLabel": "編輯整理"
+    },
+    {
+      "stockCode": "2882",
+      "company": "國泰金控",
+      "audience": "CIM 儲備幹部",
+      "steps": [
+        "履歷篩選",
+        "性格、邏輯與英文測驗",
+        "模擬操盤或投資報告",
+        "投資專知測驗",
+        "人資與財投主管面談",
+        "高階主管面談"
+      ],
+      "assessments": [
+        "性格、邏輯與英文測驗",
+        "投資專知測驗"
+      ],
+      "replyTime": "約 1 至 2 週",
+      "summary": "關卡多且偏投資專業，除一般測驗外還有模擬操盤或投資報告。同期儲備幹部計畫的各階段結果約一到兩週以電子郵件通知。",
+      "caution": "只適用儲備幹部，不代表國泰所有職缺。回覆時間出自 https://ma.cathayholdings.com/qna.html。",
+      "sourceUrl": "https://ma.cathayholdings.com/cim-project.html",
+      "sourcePublisher": "公司官網",
+      "sourceDate": null,
+      "verifiedAt": "2026-12-25",
+      "reviewer": null,
+      "contentLabel": "編輯整理"
+    },
+    {
+      "stockCode": "2884",
+      "company": "玉山金控",
+      "audience": "TMA 科技儲備幹部",
+      "steps": [
+        "履歷審核",
+        "專業能力測驗與團體交流面談",
+        "經營團隊面談",
+        "錄取說明會"
+      ],
+      "assessments": [
+        "專業能力測驗"
+      ],
+      "replyTime": null,
+      "summary": "不限科系，也不要求先有金融證照，多益 700 分以上或同等能力較有利。分金融科技、AI 與大數據、資訊安全三個領域。",
+      "caution": "只適用儲備幹部",
+      "sourceUrl": "https://event.esunbank.com.tw/mkt/ma/tma.html",
+      "sourcePublisher": "公司官網",
+      "sourceDate": null,
+      "verifiedAt": "2026-12-25",
+      "reviewer": null,
+      "contentLabel": "編輯整理"
+    },
+    {
+      "stockCode": "2884",
+      "company": "玉山金控",
+      "audience": "TA 交易室儲備幹部",
+      "steps": [
+        "履歷審核",
+        "專業能力面談",
+        "經營團隊面談",
+        "錄取說明會"
+      ],
+      "assessments": [],
+      "replyTime": null,
+      "summary": "官方流程沒有列出獨立筆試。英文門檻為多益 800、雅思 6.5 或托福 94 以上或同等能力，證照可以進公司後再考。",
+      "caution": "只適用儲備幹部",
+      "sourceUrl": "https://event.esunbank.com.tw/mkt/ma/ta.html",
+      "sourcePublisher": "公司官網",
+      "sourceDate": null,
+      "verifiedAt": "2026-12-25",
+      "reviewer": null,
+      "contentLabel": "編輯整理"
+    },
+    {
+      "stockCode": "2382",
+      "company": "廣達",
+      "audience": "一般應徵",
+      "steps": [
+        "英文測驗",
+        "部門專業筆試（視需要）",
+        "主管面談"
+      ],
+      "assessments": [
+        "英文測驗約 1 小時",
+        "部門專業筆試（視需要）"
+      ],
+      "replyTime": null,
+      "summary": "面試當天通常先做一小時左右的英文測驗，部門視需要加考專業筆試，也可能見一位以上主管，建議至少留半天。兩週沒消息可以主動詢問。",
+      "caution": "來源頁面標示的年份是 2016，內容可能過時。",
+      "sourceUrl": "https://hr.quantatw.com/webrecruit/4-6-QA.html",
+      "sourcePublisher": "公司官網",
+      "sourceDate": null,
+      "verifiedAt": "2026-12-25",
+      "reviewer": null,
+      "contentLabel": "編輯整理"
+    },
+    {
+      "stockCode": "3034",
+      "company": "聯詠",
+      "audience": "一般應徵",
+      "steps": [
+        "投遞履歷",
+        "履歷審查",
+        "專業面談",
+        "錄取通知",
+        "報到"
+      ],
+      "assessments": [
+        "線上性格與英文測驗",
+        "部門專業測驗"
+      ],
+      "replyTime": "二面約 2 週內通知",
+      "summary": "收到面試邀約後，先在線上做性格與英文測驗，面試當天依部門考專業題，再由主管面試。若有第二次面試，通常在兩週內通知。",
+      "caution": null,
+      "sourceUrl": "https://www.novatek.com.tw/Recruit/",
+      "sourcePublisher": "公司官網",
+      "sourceDate": null,
+      "verifiedAt": "2026-12-25",
+      "reviewer": null,
+      "contentLabel": "編輯整理"
+    },
+    {
+      "stockCode": "2357",
+      "company": "華碩",
+      "audience": "一般應徵",
+      "steps": [
+        "履歷投遞",
+        "資格審查",
+        "面談邀約",
+        "面談進行",
+        "結果通知",
+        "任用簽核",
+        "到職準備",
+        "報到入職"
+      ],
+      "assessments": [
+        "依單位安排測驗"
+      ],
+      "replyTime": "約 3 週，依職缺招募狀況而定",
+      "summary": "公司公開的應徵流程共八步。面談階段會依單位安排測驗，並由人資與主管面談，約三週會有結果。",
+      "caution": null,
+      "sourceUrl": "https://ehr.asus.com/chinese/",
+      "sourcePublisher": "公司官網",
+      "sourceDate": null,
+      "verifiedAt": "2026-12-25",
+      "reviewer": null,
+      "contentLabel": "編輯整理"
+    },
+    {
+      "stockCode": null,
+      "company": "趨勢科技",
+      "audience": "技術職",
+      "steps": [
+        "履歷審查",
+        "線上測驗",
+        "面談",
+        "初評"
+      ],
+      "assessments": [
+        "程式語言線上測驗"
+      ],
+      "replyTime": "面試後約 7 至 10 個工作天完成初評",
+      "summary": "履歷審查約需七到十四個工作天。技術職包含以程式語言為主的線上測驗與面談，整體面試時間平均約兩小時。距離上次面試超過六個月要重新測驗。",
+      "caution": "不在台灣上市櫃主檔，須先人工建立公司資料",
+      "sourceUrl": "https://www.trendmicro.com/zh_tw/about/careers/recruit-faq.html",
+      "sourcePublisher": "公司官網",
+      "sourceDate": null,
+      "verifiedAt": "2026-12-25",
+      "reviewer": null,
+      "contentLabel": "編輯整理"
+    },
+    {
+      "stockCode": null,
+      "company": "Google",
+      "audience": "全球一般流程",
+      "steps": [
+        "線上評估或職務測驗（可能）",
+        "招募人員對談",
+        "小型專案（部分職缺）",
+        "結構化面試",
+        "決定"
+      ],
+      "assessments": [
+        "線上評估（可能）",
+        "職務測驗（可能）"
+      ],
+      "replyTime": null,
+      "summary": "可能包含線上評估與程式題等職務測驗，之後是招募人員對談與結構化面試。官方說明不出腦筋急轉彎，面試中也不能使用 AI 工具。",
+      "caution": "全球流程，非台灣專屬；不在台灣上市櫃主檔，須先人工建立公司資料",
+      "sourceUrl": "https://www.google.com/about/careers/applications/how-we-hire/",
+      "sourcePublisher": "公司官網",
+      "sourceDate": null,
+      "verifiedAt": "2026-12-25",
+      "reviewer": null,
+      "contentLabel": "編輯整理"
+    }
+  ]
+}

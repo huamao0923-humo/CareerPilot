@@ -1,33 +1,34 @@
-import { ExtractJwt, Strategy } from 'passport-jwt';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
-import { Injectable } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
+import { InjectRepository } from '@nestjs/typeorm';
+import { ExtractJwt, Strategy } from 'passport-jwt';
+import { Repository } from 'typeorm';
+import { readAppEnv } from '../config/env';
+import { User } from '../users/user.entity';
+
+export interface JwtPayload {
+  sub: number;
+  /** 簽發當時的 tokenVersion */
+  version: number;
+}
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
-  constructor(config: ConfigService) {
-    const secret = config.get<string>('JWT_SECRET');
-    if (!secret) {
-      throw new Error('JWT_SECRET environment variable is not set');
-    }
+  constructor(
+    @InjectRepository(User) private readonly users: Repository<User>,
+  ) {
     super({
-      // 從 Request Header 的 Authorization: Bearer <token> 取得 token
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
-      ignoreExpiration: false,
-      secretOrKey: secret,
+      secretOrKey: readAppEnv().jwtSecret,
+      algorithms: ['HS256'],
     });
   }
 
-  async validate(payload: any) {
-    // payload 是解密後的 token 內容
-    return { 
-      // 🔴 修正前： userId: payload.sub 
-      // 🟢 修正後： 必須叫 id，因為 User Entity 的主鍵是 id
-      id: payload.sub, 
-      
-      email: payload.email,
-      // 建議順便把 nickname 也帶上，之後顯示作者名會用到
-      // nickname: payload.nickname 
-    };
+  async validate(payload: JwtPayload): Promise<User> {
+    const user = await this.users.findOneBy({ id: payload.sub });
+    if (!user || user.tokenVersion !== payload.version) {
+      throw new UnauthorizedException();
+    }
+    return user;
   }
 }

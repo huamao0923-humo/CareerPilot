@@ -1,36 +1,24 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 前端（Next.js 15 App Router）
 
-## Getting Started
+規格見 `docs/SPEC.md`，API 型別見 `packages/shared/index.d.ts`。
 
-First, run the development server:
+## 環境變數（`.env.local`）
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+| 名稱 | 用途 |
+|---|---|
+| `BACKEND_INTERNAL_URL` | 後端位址，只在伺服器端使用；預設 `http://127.0.0.1:3001` |
+| `INTERNAL_API_KEY` | 與後端相同的金鑰；後端憑它採信 `x-client-ip` 來限流 |
+| `CLIENT_IP_HEADER` | 前方代理寫入訪客 IP 的標頭，例如 `x-real-ip`；預設取 `x-forwarded-for` 的最後一個位址 |
+| `NEXT_PUBLIC_APP_URL` | 對外網址，用於 canonical 與 sitemap；建置時就會寫入 |
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+正式環境前方必須有代理，並且會附加 `X-Forwarded-For`，或覆寫 `CLIENT_IP_HEADER` 指定的標頭；否則訪客可以偽造 IP。
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 列表頁不要加 `loading.tsx`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+在 Next.js 15.5.31 的正式建置，`/salary`、`/interview`、`/companies` 有 `loading.tsx` 時，同一頁的搜尋與換頁常常停住：伺服器已回應，網址和畫面卻不更新。升級 Next.js 後若要加回來，請先以正式建置反覆測試搜尋與換頁。
 
-## Learn More
+## 資料怎麼拿
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Server Component 用 `lib/backend.ts`：`getPublic`（共用快取，只放官方資料與統計）、`getForVisitor`（依身分或搜尋條件而不同，或含有投稿內容，不快取）、`getForMember`（需登入）。`null` 只代表 404，其他失敗一律拋出。
+- 瀏覽器用 `lib/api.ts`，經 `app/api/[...path]` 的允許清單轉給後端；錯誤用 `readableError` 轉成中文。
+- 登入 token 只存在 httpOnly cookie，不會交給瀏覽器端程式。

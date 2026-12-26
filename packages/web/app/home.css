@@ -1,0 +1,856 @@
+/* Homepage artwork stays separate from the search stacking context. */
+.pilot-hero {
+  position: relative;
+}
+.hero-art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(110deg, #ccdeff45, #f6fbff 17%, #eef6ffe8 36%, #b4d9ff70 56%, #3478f011 78%),
+    url('/brand/prism.webp') center/100% 100%;
+}
+.hero-art::before,
+.hero-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.hero-art::before {
+  background: linear-gradient(110deg, #2875ec14, transparent 22%, #4272ff04 40%, #125ed1af 70%, #073ca8db);
+}
+.hero-art::after {
+  background: linear-gradient(transparent 75%, var(--background));
+}
+.skyline {
+  position: absolute;
+  bottom: -10%;
+  right: 0;
+  width: 84%;
+  height: 108%;
+  background: url('/brand/taipei.webp') right bottom/100% 100% no-repeat;
+  mask-image: linear-gradient(90deg, transparent 30%, #000 85%), linear-gradient(transparent 16%, #000 81%);
+  mask-composite: intersect;
+  mix-blend-mode: screen;
+  opacity: 0.73;
+}
+.hero-content {
+  position: relative;
+  isolation: isolate;
+  padding-block: clamp(45px, 4vw, 65px) clamp(91px, 7vw, 120px);
+}
+.orbit-shield {
+  position: absolute;
+  width: 46%;
+  right: 3%;
+  top: 45%;
+  transform: translateY(-50%);
+  z-index: -1;
+  overflow: visible;
+  pointer-events: none;
+}
+.night-sky {
+  opacity: 0.28;
+  filter: blur(11px) saturate(170%);
+}
+.orbit-shield ellipse[stroke] {
+  stroke: white;
+  stroke-opacity: 0.86;
+}
+.orbit-shield ellipse + ellipse {
+  stroke: #a6ecff;
+}
+.crystal {
+  filter: drop-shadow(0 0 13px #f2ffffd1) drop-shadow(0 15px 34px #003faa4d);
+}
+.glints {
+  filter: drop-shadow(0 0 4px white) drop-shadow(0 0 16px #e4f7ff);
+}
+.hero-content::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 54%;
+  z-index: -2;
+  background:
+    radial-gradient(circle at 8% 40%, white 1px, transparent 2px),
+    radial-gradient(circle at 38% 7%, white 1px, transparent 2px),
+    radial-gradient(circle at 83% 72%, white 1.5px, transparent 2.5px),
+    radial-gradient(circle at 64% 84%, white 1px, transparent 2px),
+    radial-gradient(circle at 16% 73%, white 1px, transparent 1.5px),
+    radial-gradient(circle at 95% 24%, white 1px, transparent 2px);
+}
+.compass-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  letter-spacing: 0.17em;
+  font-weight: 650;
+  font-size: 14px;
+  color: var(--brand-blue);
+}
+.compass-label svg {
+  filter: drop-shadow(0 0 6px #68d6ff);
+}
+.home-copy h1 {
+  font-size: clamp(34px, 4.25vw, 60px);
+  font-weight: 850;
+  color: #041f54;
+  letter-spacing: -0.045em;
+  line-height: 1.27;
+  margin-top: 13px;
+}
+.home-copy h1 span {
+  background: linear-gradient(115deg, #0034af, #0974d4 63%, #4059dc);
+  color: transparent;
+  background-clip: text;
+}
+.hero-intro {
+  margin-top: 14px;
+  font-size: clamp(14px, 1.24vw, 17px);
+  color: #374f73;
+}
+.home-search {
+  width: 51%;
+  max-width: 625px;
+  margin-top: 25px;
+}
+.search-switch {
+  display: flex;
+  gap: 3px;
+  padding: 4px;
+  background: #daeaffba;
+  border: 1px solid #c2d9f6;
+  width: fit-content;
+  border-radius: 32px;
+}
+.search-switch button {
+  cursor: pointer;
+  border-radius: 26px;
+  line-height: 37px;
+  font-weight: 620;
+  font-size: 15px;
+  color: #425e83;
+  padding-inline: 21px;
+}
+.search-switch button:hover {
+  color: var(--primary);
+}
+.search-switch button[aria-pressed='true'] {
+  background: white;
+  color: var(--primary);
+  box-shadow: 0 2px 7px #193f791a;
+}
+.search-capsule {
+  background: #fff;
+  border-radius: 38px;
+  padding: 7px;
+  margin-top: 16px;
+  border: 1px solid #86b3f8;
+  box-shadow:
+    0 0 0 5px #ffffff88,
+    0 10px 30px #0d4dac22;
+}
+.search-capsule:focus-within {
+  outline: 2px solid var(--primary);
+}
+.search-capsule input {
+  border-color: transparent;
+  border-radius: 32px;
+  font-size: 16px;
+  box-shadow: none;
+}
+.search-capsule button {
+  border-radius: 32px;
+  padding-inline: 30px;
+}
+.quick-links,
+.quick-links span {
+  display: flex;
+  align-items: center;
+}
+.quick-links {
+  gap: 17px;
+  margin: 7px 0 0 10px;
+  color: #415777;
+  font-size: 14px;
+}
+.quick-links span {
+  gap: 6px;
+}
+.quick-links a {
+  font-weight: 550;
+  padding-block: 10px;
+}
+.quick-links a:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+.progress-entry {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(54%, 625px);
+  margin-top: 13px;
+  pointer-events: auto;
+}
+.progress-entry a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+  padding: 11px 16px;
+  color: var(--brand-blue);
+  border: 1px solid #a3c7ff;
+  border-radius: 24px;
+  background: #ffffffde;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 4px 12px #114aa80c;
+}
+.progress-entry a:hover {
+  background: var(--brand-blue);
+  color: white;
+}
+.progress-entry p {
+  color: #354e72;
+  font-size: 13px;
+  line-height: 1.6;
+  text-wrap: balance;
+}
+.portal-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 21px;
+  position: relative;
+  z-index: 6;
+  margin-top: -48px;
+}
+.hero-content {
+  z-index: 7;
+  pointer-events: none;
+}
+.home-search,
+.home-copy {
+  pointer-events: auto;
+}
+.portal-card {
+  --tone: #0856d4;
+  --pale: #dfefff;
+  --bright: #56bafe;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background: linear-gradient(110deg, #fff 19%, var(--pale) 149%);
+  padding: 27px 24px;
+  isolation: isolate;
+  position: relative;
+  border-radius: 20px;
+  border: 1px solid #ccdef8;
+  box-shadow:
+    0 8px 24px #0f438510,
+    inset 0 1px white;
+  transition:
+    transform 0.22s,
+    box-shadow 0.22s;
+}
+.portal-card:nth-child(2) {
+  --tone: #006594;
+  --pale: #d1f6ff;
+  --bright: #47d9fc;
+}
+.portal-card:nth-child(3) {
+  --tone: #404cc6;
+  --pale: #e6e7ff;
+  --bright: #95a2ff;
+}
+.portal-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--lift);
+}
+.portal-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  aspect-ratio: 1;
+  flex: none;
+  isolation: isolate;
+  color: white;
+}
+.portal-icon::before,
+.portal-icon::after {
+  content: '';
+  position: absolute;
+  inset: 6% 10% 11% 7%;
+  border-radius: 25%;
+  background: linear-gradient(135deg, #fff, var(--bright));
+  border: 1px solid white;
+  transform: translate(14%, -8%) rotate(11deg);
+  z-index: -2;
+}
+.portal-icon::after {
+  transform: translate(-3%, 8%) rotate(-6deg);
+  z-index: -1;
+  box-shadow:
+    0 7px 15px color-mix(in srgb, var(--tone) 20%, transparent),
+    inset 1px 2px 4px #ffffff80;
+  background: linear-gradient(135deg, var(--bright), var(--tone) 96%);
+}
+.portal-icon svg {
+  width: 30px;
+  height: 30px;
+  margin: 5% 9% 0 0;
+}
+.portal-copy {
+  display: grid;
+  gap: 5px;
+}
+.portal-copy strong {
+  font-weight: 780;
+  font-size: 24px;
+  letter-spacing: -0.03em;
+  color: var(--heading);
+}
+.portal-code {
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  font-weight: 680;
+  color: var(--tone);
+}
+.portal-hint {
+  color: var(--muted-foreground);
+  font-size: 14px;
+}
+.portal-arrow {
+  color: var(--tone);
+  margin-left: auto;
+  width: 19px;
+  flex: none;
+}
+.home-body {
+  margin-top: 36px;
+}
+.snapshot {
+  display: grid;
+  grid-template-columns: minmax(0, 1.68fr) minmax(0, 1fr);
+  gap: 24px;
+}
+.pay-panel,
+.contribution {
+  border-radius: 22px;
+  box-shadow: 0 7px 24px #18468009;
+  padding: 27px 30px;
+}
+.pay-panel {
+  background: white;
+  border: 1px solid var(--border);
+}
+.pay-title,
+.pay-title h2,
+.pay-title a,
+.pay-year,
+.compass-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.pay-title {
+  justify-content: space-between;
+}
+.pay-title h2,
+.compass-title {
+  font-size: 23px;
+  letter-spacing: -0.03em;
+  font-weight: 770;
+}
+.pay-title svg,
+.compass-title svg {
+  color: var(--brand-icy);
+}
+.pay-title a {
+  color: var(--primary);
+  font-weight: 650;
+  font-size: 14px;
+}
+.pay-title a:hover {
+  text-decoration: underline;
+}
+.pay-year {
+  color: var(--muted-foreground);
+  font-size: 13px;
+  margin: 7px 0 14px;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.pay-year span {
+  margin-left: 8px;
+}
+.pay-panel ol {
+  margin-bottom: 13px;
+}
+.pay-panel li a {
+  display: grid;
+  grid-template-columns: 26px 111px 1fr 105px;
+  align-items: center;
+  gap: 10px;
+  font-weight: 650;
+  padding: 11px 0;
+}
+.pay-panel li a:hover {
+  color: var(--primary);
+  background: var(--background);
+}
+.pay-panel small {
+  font-weight: 450;
+  color: var(--muted-foreground);
+  margin-left: 7px;
+  font-size: 11px;
+}
+.pay-panel strong {
+  text-align: right;
+  color: var(--brand-navy);
+  font-variant-numeric: tabular-nums;
+}
+.rank {
+  font-size: 13px;
+  color: var(--primary);
+  background: var(--accent);
+  border-radius: 8px;
+  text-align: center;
+  line-height: 25px;
+}
+.pay-panel li:first-child .rank {
+  background: var(--primary);
+  color: #fff;
+}
+.meter {
+  height: 8px;
+  border-radius: 8px;
+  background: #ecf2fc;
+}
+.meter span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(95deg, #0045d4, #47c6ff);
+  border-radius: 8px;
+}
+.contribution {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    linear-gradient(155deg, #042568 8%, #0034afe6 50%, #0046cc10 96%),
+    url('/brand/taipei.webp') 78% bottom/cover no-repeat,
+    #0034af;
+  color: white;
+}
+.contribution .compass-label {
+  color: #afe9ff;
+}
+.contribution .pathway {
+  width: 66%;
+  opacity: 0.32;
+  right: -16%;
+  top: 4%;
+}
+.contribution h2 {
+  font-size: clamp(24px, 2.2vw, 34px);
+  font-weight: 770;
+  line-height: 1.4;
+  margin-top: 15px;
+}
+.contribution h2 + p {
+  font-size: 15px;
+  color: #eff8ff;
+  max-width: 21em;
+  line-height: 1.8;
+  margin-block: 14px 22px;
+  text-shadow: 0 1px 5px #042568;
+}
+.contribution a {
+  background: #fff;
+  color: var(--brand-blue);
+  border-radius: 24px;
+}
+.contribution a:hover {
+  background: #def2ff;
+}
+.pathway {
+  position: absolute;
+  width: 88%;
+  right: -14%;
+  top: 8%;
+  z-index: -1;
+  color: #b6e9ff;
+  opacity: 0.5;
+}
+.source-section {
+  margin-top: 42px;
+}
+.source-section dl {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 36px;
+  border-top: 1px solid var(--border);
+  margin-top: 18px;
+  padding-top: 24px;
+}
+.source-section dt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  color: var(--heading);
+  font-weight: 700;
+}
+.source-section dt svg {
+  color: var(--brand-blue);
+}
+.source-section dd {
+  font-size: 14px;
+  color: var(--muted-foreground);
+  line-height: 1.85;
+  margin-top: 9px;
+}
+@media (max-width: 1150px) {
+  .portal-grid {
+    gap: 15px;
+  }
+  .portal-card {
+    gap: 12px;
+    padding: 21px 16px;
+  }
+  .portal-icon {
+    width: 54px;
+  }
+  .portal-hint {
+    font-size: 13px;
+  }
+  .portal-copy strong {
+    font-size: 21px;
+  }
+  .pay-panel,
+  .contribution {
+    padding: 23px;
+  }
+  .hero-intro {
+    max-width: 54%;
+  }
+  .snapshot {
+    grid-template-columns: 1.5fr 1fr;
+    gap: 18px;
+  }
+}
+@media (max-width: 960px) {
+  .portal-grid {
+    gap: 12px;
+  }
+  .portal-card {
+    padding: 16px 12px;
+    gap: 9px;
+  }
+  .portal-icon {
+    width: 46px;
+  }
+  .portal-icon svg {
+    width: 24px;
+  }
+  .portal-arrow {
+    display: none;
+  }
+  .portal-copy strong {
+    font-size: 19px;
+  }
+  .portal-code {
+    font-size: 9px;
+    letter-spacing: 0.07em;
+  }
+  .portal-hint {
+    font-size: 12px;
+  }
+  .home-search {
+    width: 54%;
+    margin-top: 19px;
+  }
+  .hero-content {
+    padding-block: 38px 74px;
+  }
+  .hero-intro {
+    max-width: 51%;
+    text-wrap: balance;
+  }
+  .search-switch button {
+    padding-inline: 18px;
+  }
+  .search-capsule button {
+    padding-inline: 20px;
+  }
+  .quick-links {
+    font-size: 13px;
+    gap: 13px;
+  }
+  .snapshot {
+    grid-template-columns: 1.5fr 1fr;
+  }
+  .pay-panel li a {
+    grid-template-columns: 24px 70px 1fr 91px;
+    font-size: 14px;
+  }
+  .pay-panel small {
+    display: block;
+    margin-left: 0;
+  }
+  .pay-year span {
+    margin-left: 0;
+  }
+  .pay-year {
+    font-size: 12px;
+  }
+  .pay-title h2,
+  .compass-title {
+    font-size: 20px;
+  }
+  .contribution {
+    background-position: 72% bottom;
+  }
+  .source-section dl {
+    gap: 22px;
+  }
+}
+@media (max-width: 760px) {
+  .hero-content {
+    padding-block: 26px 54px;
+  }
+  .hero-art {
+    background:
+      linear-gradient(140deg, #eff7ff75, #edf7ffa8 72%),
+      url('/brand/prism.webp') center/110% 100% no-repeat;
+  }
+  .hero-art::before {
+    background:
+      radial-gradient(ellipse 61% 55% at 87% 10%, #064bd2dd, #4288ee73 52%, transparent 89%),
+      linear-gradient(95deg, #d5eaff47, #accaff2b);
+  }
+  .skyline {
+    width: 72%;
+    height: 46%;
+    top: 0;
+    opacity: 0.48;
+    mask-image:
+      linear-gradient(90deg, transparent 25%, black), linear-gradient(transparent 15%, black 63%, transparent);
+    mask-composite: intersect;
+  }
+  .orbit-shield {
+    width: min(50vw, 250px);
+    right: 1%;
+    top: clamp(70px, 20vw, 99px);
+  }
+  .orbit-shield ellipse[stroke] {
+    vector-effect: non-scaling-stroke;
+    stroke-width: 1px;
+  }
+  .orbit-shield ellipse + ellipse {
+    stroke-width: 0.6px;
+  }
+  .night-sky {
+    opacity: 0.2;
+  }
+  .hero-content::before {
+    inset: 0 0 57% 45%;
+  }
+  .compass-label {
+    font-size: clamp(10px, 2.85vw, 12px);
+    gap: 6px;
+  }
+  .home-copy h1 {
+    font-size: clamp(28px, 7.8vw, 40px);
+    margin-top: 6px;
+    line-height: 1.26;
+  }
+  .home-copy h1 span {
+    display: block;
+  }
+  .hero-intro {
+    display: none;
+  }
+  .home-search {
+    width: 100%;
+    max-width: 100%;
+    margin-top: clamp(24px, 7vw, 44px);
+  }
+  .search-switch {
+    margin: auto;
+    background: #e8f2fff2;
+  }
+  .search-switch button {
+    font-size: 14px;
+    padding-inline: clamp(13px, 4vw, 21px);
+  }
+  .search-capsule {
+    margin-top: 14px;
+    padding: 5px;
+  }
+  .search-capsule input,
+  .search-capsule button {
+    height: 44px;
+  }
+  .search-capsule input {
+    padding-right: 3px;
+  }
+  .search-capsule input::placeholder {
+    font-size: min(4vw, 16px);
+  }
+  .search-capsule button {
+    font-size: 15px;
+    padding-inline: 17px;
+  }
+  .search-capsule [role='listbox'],
+  .search-capsule [role='status'] > div {
+    width: calc(100vw - 44px);
+  }
+  .quick-links {
+    gap: 0;
+    justify-content: space-between;
+    margin: 7px auto 0;
+    max-width: 380px;
+    font-size: clamp(12px, 3.25vw, 14px);
+  }
+  .progress-entry {
+    margin: 8px auto 0;
+    width: min(100%, 460px);
+    gap: 10px;
+  }
+  .progress-entry a {
+    padding-inline: 12px;
+    font-size: 13px;
+  }
+  .progress-entry a svg:last-child {
+    display: none;
+  }
+  .progress-entry p {
+    font-size: 12px;
+    text-wrap: pretty;
+  }
+  .portal-grid {
+    grid-template-columns: 1fr;
+    margin-top: -32px;
+    gap: 11px;
+  }
+  .portal-card {
+    gap: 15px;
+    padding: 13px 16px;
+    border-radius: 16px;
+  }
+  .portal-icon {
+    width: 51px;
+  }
+  .portal-arrow {
+    display: block;
+  }
+  .portal-copy {
+    gap: 2px;
+  }
+  .portal-code {
+    display: none;
+  }
+  .portal-hint {
+    font-size: 13px;
+  }
+  .snapshot,
+  .source-section dl {
+    grid-template-columns: 1fr;
+  }
+  .home-body {
+    margin-top: 21px;
+  }
+  .pay-panel {
+    padding: 17px;
+  }
+  .pay-panel li a {
+    padding: 7px 0;
+    gap: 7px;
+    grid-template-columns: 22px 60px 1fr 82px;
+  }
+  .pay-title h2,
+  .compass-title {
+    font-size: 18px;
+    gap: 6px;
+  }
+  .pay-title a {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .pay-title h2 svg {
+    width: 20px;
+  }
+  .pay-year span {
+    display: block;
+    width: 100%;
+    padding-left: 20px;
+  }
+  .source-section {
+    margin-top: 28px;
+  }
+  .source-section dl {
+    margin-top: 14px;
+    padding-top: 17px;
+  }
+  .contribution {
+    background:
+      linear-gradient(155deg, #042568 8%, #0034aff2 50%, #0034afc7 96%),
+      url('/brand/taipei.webp') 82% bottom/cover no-repeat,
+      #0034af;
+  }
+  .contribution h2 + p {
+    max-width: 70%;
+    font-size: 14px;
+  }
+}
+@media (max-width: 760px) and (max-height: 740px) {
+  .hero-content {
+    padding-block: 16px 42px;
+  }
+  .home-search {
+    margin-top: 18px;
+  }
+  .portal-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .portal-card {
+    flex-direction: column;
+    padding: 11px 0;
+    gap: 6px;
+  }
+  .portal-copy strong {
+    font-size: 14px;
+  }
+  .portal-hint,
+  .portal-arrow {
+    display: none;
+  }
+  .portal-icon {
+    width: 42px;
+  }
+  .orbit-shield {
+    top: 23%;
+    max-width: 210px;
+  }
+}
+@media (max-width: 365px) {
+  .quick-links svg {
+    display: none;
+  }
+  .portal-card {
+    gap: 9px;
+  }
+  .portal-hint {
+    font-size: 12px;
+  }
+  .pay-panel {
+    padding: 13px;
+  }
+}

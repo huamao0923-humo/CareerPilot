@@ -1,123 +1,180 @@
-// Path: src/auth/auth.service.ts
-import { Injectable, UnauthorizedException, ConflictException, NotFoundException, BadRequestException, Logger } from '@nestjs/common';
-import { UsersService } from '../users/users.service';
+import type { AuthResult, LoginInput, SignupInput } from '@careerpilot/shared';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  Logger,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { MailService } from '../mail/mail.service'; 
-import * as bcrypt from 'bcrypt';
-import * as crypto from 'crypto'; 
+import { InjectRepository } from '@nestjs/typeorm';
+import { createHash, randomBytes } from 'crypto';
+import { MoreThan, QueryFailedError, Repository } from 'typeorm';
+import { MailService } from '../mail/mail.service';
+import { toMe } from '../users/to-me';
+import { User } from '../users/user.entity';
+import type { JwtPayload } from './jwt.strategy';
+import { hashPassword, verifyPassword } from './password';
+
+const RESET_TOKEN_TTL_MS = 60 * 60 * 1000;
+const VERIFY_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
+const UNIQUE_VIOLATION = '23505';
 
 @Injectable()
 export class AuthService {
-  // 🚀 新增：定義 Logger 方便在 Render Logs 查看
   private readonly logger = new Logger(AuthService.name);
 
   constructor(
-    private usersService: UsersService,
-    private jwtService: JwtService,
-    private mailService: MailService, 
+    @InjectRepository(User) private readonly users: Repository<User>,
+    private readonly jwt: JwtService,
+    private readonly mail: MailService,
   ) {}
 
-  // ✨ 4. 忘記密碼：請求重設
-  async forgotPassword(email: string) {
-    this.logger.log(`🔍 收到忘記密碼請求，Email: ${email}`);
-
-    // 1. 檢查使用者是否存在
-    const user = await this.usersService.findOneByEmail(email);
-    
-    if (!user) {
-      // 安全性考量：回傳成功訊息但不寄信
-      this.logger.warn(`⚠️ 找不到使用者: ${email}，將不執行發信程序。`);
-      return { message: '若此信箱已註冊，系統將寄出重設信件' };
-    }
-
-    this.logger.log(`✅ 找到使用者: ${user.nickname} (ID: ${user.id})`);
-
+  async signup({
+    email,
+    password,
+    nickname,
+  }: SignupInput): Promise<AuthResult> {
+    const { token, ...verifyToken } = newVerifyToken();
+    const user = this.users.create({
+      email,
+      password: await hashPassword(password),
+      nickname,
+      ...verifyToken,
+    });
     try {
-      // 2. 產生 32 字元的隨機 Token
-      const resetToken = crypto.randomBytes(32).toString('hex');
-      
-      // 3. 設定 Token 過期時間 (現在時間 + 1 小時)
-      const resetTokenExpires = new Date();
-      resetTokenExpires.setHours(resetTokenExpires.getHours() + 1);
-
-      this.logger.log(`🧬 已產生 Token，準備存入資料庫...`);
-
-      // 4. 將 Token 與過期時間存入資料庫
-      await this.usersService.updateResetToken(user.id, resetToken, resetTokenExpires);
-      this.logger.log(`💾 資料庫更新成功。`);
-
-      // 5. 呼叫 MailService 寄信
-      this.logger.log(`📧 正在呼叫 MailService 發送信件至 ${user.email}...`);
-      const mailSent = await this.mailService.sendResetPasswordEmail(user.email, user.nickname, resetToken);
-
-      if (mailSent) {
-        this.logger.log(`🎉 信件已成功交給發信伺服器！`);
-      } else {
-        this.logger.error(`❌ MailService 回報發信失敗，請檢查 Resend 設定。`);
+      await this.users.insert(user);
+    } catch (error) {
+      if (
+        error instanceof QueryFailedError &&
+        (error.driverError as { code?: string }).code === UNIQUE_VIOLATION
+      ) {
+        throw new ConflictException('這個 Email 已經註冊過了');
       }
-
-      return { message: '重設連結已寄出' };
-    } catch (error: any) {
-      this.logger.error(`💥 忘記密碼流程發生錯誤: ${error.message}`);
       throw error;
     }
+    // 不等待寄信：信寄不出去時仍註冊成功，之後可以重寄
+    void this.sendVerifyLink(email, token);
+    return this.issue(user);
   }
 
-  // ✨ 5. 重設密碼：執行更新
-  async resetPassword(token: string, newPass: string) {
-    this.logger.log(`🔑 收到重設密碼請求，Token: ${token.substring(0, 8)}...`);
-
-    // 1. 根據 Token 尋找使用者，且檢查 Token 是否未過期
-    const user = await this.usersService.findByResetToken(token);
-
-    if (!user) {
-      this.logger.error(`❌ Token 無效或已過期`);
-      throw new BadRequestException('重設連結無效或已過期');
+  async login({ email, password }: LoginInput): Promise<AuthResult> {
+    const user = await this.users
+      .createQueryBuilder('user')
+      .addSelect('user.password')
+      .where({ email })
+      .getOne();
+    const valid = await verifyPassword(password, user?.password);
+    if (!user || !valid) {
+      throw new UnauthorizedException('Email 或密碼不正確');
     }
-
-    this.logger.log(`✅ Token 驗證成功，正在為使用者 ${user.nickname} 更新密碼...`);
-
-    // 2. 更新使用者密碼，並清除 Token 欄位
-    await this.usersService.updatePassword(user.id, newPass);
-    this.logger.log(`🎊 密碼更新完成！`);
-
-    return { success: true, message: '密碼已成功更新' };
+    return this.issue(user);
   }
 
-  // --- 原有的 register, validateUser, login 程式碼 ---
-  async register(registerDto: any) {
-    const existingUser = await this.usersService.findOneByEmail(registerDto.email);
-    if (existingUser) {
-      throw new ConflictException('Email 已經被註冊過了');
-    }
-    return this.usersService.create({ ...registerDto, t_coins: 30 });
+  /** 不等待查詢與寄信就回應，內容與時間都不會透露帳號是否存在。 */
+  forgotPassword(email: string): { message: string } {
+    this.sendResetLink(email).catch((error: unknown) => {
+      this.logger.error(
+        `重設密碼處理失敗：${error instanceof Error ? error.name : 'Unknown'}`,
+      );
+    });
+    return { message: '如果這個 Email 已註冊，我們會寄出重設密碼的連結' };
   }
 
-  async validateUser(email: string, pass: string): Promise<any> {
-    const user = await this.usersService.findOneByEmail(email);
-    
-    // 🔥 修正型別報錯：加入 user.password 檢查，確保不是 undefined
-    if (user && user.password && (await bcrypt.compare(pass, user.password))) {
-      const { password, ...result } = user;
-      return result;
-    }
-    return null;
-  }
-
-  async login(user: any) {
-    const payload = { email: user.email, sub: user.id, nickname: user.nickname, role: user.role };
-    const token = this.jwtService.sign(payload);
-    const finalUser = {
-      id: user.id,
-      email: user.email,
-      nickname: user.nickname,
-      role: user.role,
-      t_coins: user.t_coins ?? user.tCoin ?? 0,
+  async resetPassword(
+    token: string,
+    password: string,
+  ): Promise<{ message: string }> {
+    const validToken = {
+      resetTokenHash: hashToken(token),
+      resetTokenExpiresAt: MoreThan(new Date()),
     };
+    // 先確認連結有效再做昂貴的雜湊；更新時重複同一條件，確保連結只能用一次
+    if (await this.users.existsBy(validToken)) {
+      const { affected } = await this.users.update(validToken, {
+        password: await hashPassword(password),
+        tokenVersion: () => '"tokenVersion" + 1',
+        resetTokenHash: null,
+        resetTokenExpiresAt: null,
+        // 收得到重設信，就證明是信箱的主人
+        emailVerifiedAt: () => 'coalesce("emailVerifiedAt", now())',
+        verifyTokenHash: null,
+        verifyTokenExpiresAt: null,
+      });
+      if (affected) return { message: '密碼已更新，請重新登入' };
+    }
+    throw new BadRequestException('重設連結無效或已過期');
+  }
+
+  async verifyEmail(token: string): Promise<{ message: string }> {
+    const { affected } = await this.users.update(
+      {
+        verifyTokenHash: hashToken(token),
+        verifyTokenExpiresAt: MoreThan(new Date()),
+      },
+      {
+        emailVerifiedAt: new Date(),
+        verifyTokenHash: null,
+        verifyTokenExpiresAt: null,
+      },
+    );
+    if (!affected) throw new BadRequestException('驗證連結無效或已過期');
+    return { message: 'Email 已完成驗證' };
+  }
+
+  /** 新的連結會取代先前寄出的 */
+  async resendVerification(user: User): Promise<{ sent: boolean }> {
+    if (user.emailVerifiedAt) {
+      throw new ConflictException('這個 Email 已經驗證過了');
+    }
+    const { token, ...verifyToken } = newVerifyToken();
+    await this.users.update(user.id, verifyToken);
+    return { sent: await this.sendVerifyLink(user.email, token) };
+  }
+
+  private async sendVerifyLink(email: string, token: string): Promise<boolean> {
+    try {
+      return await this.mail.sendEmailVerification(email, token);
+    } catch (error) {
+      this.logger.error(
+        `驗證信寄送失敗：${error instanceof Error ? error.name : 'Unknown'}`,
+      );
+      return false;
+    }
+  }
+
+  private async sendResetLink(email: string): Promise<void> {
+    const token = randomBytes(32).toString('base64url');
+    const { affected } = await this.users.update(
+      { email },
+      {
+        resetTokenHash: hashToken(token),
+        resetTokenExpiresAt: new Date(Date.now() + RESET_TOKEN_TTL_MS),
+      },
+    );
+    if (!affected) return;
+    const { nickname } = await this.users.findOneByOrFail({ email });
+    await this.mail.sendPasswordReset(email, nickname, token);
+  }
+
+  private async issue(user: User): Promise<AuthResult> {
+    const payload: JwtPayload = { sub: user.id, version: user.tokenVersion };
     return {
-      accessToken: token,
-      access_token: token, // 保留 snake_case 以相容舊客戶端
-      user: finalUser,
+      accessToken: await this.jwt.signAsync(payload),
+      user: toMe(user),
     };
   }
+}
+
+function newVerifyToken() {
+  const token = randomBytes(32).toString('base64url');
+  return {
+    token,
+    verifyTokenHash: hashToken(token),
+    verifyTokenExpiresAt: new Date(Date.now() + VERIFY_TOKEN_TTL_MS),
+  };
+}
+
+function hashToken(token: string): string {
+  return createHash('sha256').update(token).digest('hex');
 }

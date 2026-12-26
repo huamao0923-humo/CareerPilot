@@ -1,39 +1,16 @@
-// tsconfig.json
-
 {
   "compilerOptions": {
-    /* 基本選項 (維持不變) */
     "target": "ES2023",
-    "sourceMap": true,
-    "outDir": "./dist",
-    "incremental": true,
-    "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true,
-    "ignoreDeprecations": "6.0",
-
-    "paths": {
-      "@/*": ["src/*"]
-    },
-
-    /* 模組系統 (調整為標準 NestJS/Node.js 設置) */
     "module": "commonjs",
     "moduleResolution": "node",
-    "resolveJsonModule": true, 
-
-    /* 嚴格與錯誤控制 (保持寬鬆以防止 TypeORM 循環錯誤) */
-    "strictNullChecks": true,
-    "noImplicitAny": false, 
-    "strictBindCallApply": false,
-    "noFallthroughCasesInSwitch": false,
-    "isolatedModules": false, 
-
-    /* TypeORM/Decorator 相關 (維持不變) */
+    "outDir": "./dist",
+    "sourceMap": true,
+    "esModuleInterop": true,
+    "strict": true,
+    "strictPropertyInitialization": false,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
     "emitDecoratorMetadata": true,
-    "experimentalDecorators": true,
-    "allowSyntheticDefaultImports": true, 
-    
-    /* 輸出相關 */
-    "declaration": true,
-    "removeComments": true,
+    "experimentalDecorators": true
   }
 }

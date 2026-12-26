@@ -1,12 +1,10 @@
-# CareerPilot web service (Next.js) — 同 project 第二個 service
-# 使用方式：在 Railway UI 新建 service，Settings → Source → Config-as-code Path 指向此檔
 [build]
 builder = "DOCKERFILE"
 dockerfilePath = "packages/web/Dockerfile"
 
 [deploy]
-startCommand = "node packages/web/server.js"
-healthcheckPath = "/"
-healthcheckTimeout = 30
+startCommand = "npm start -w packages/web"
+healthcheckPath = "/guidelines"
+healthcheckTimeout = 60
 restartPolicyType = "ON_FAILURE"
 restartPolicyMaxRetries = 3
