@@ -26,6 +26,7 @@ const STATIC_PATHS = [
   '/salary/map',
   '/jobs',
   '/companies',
+  '/sources',
   '/guidelines',
   '/terms',
   '/privacy',

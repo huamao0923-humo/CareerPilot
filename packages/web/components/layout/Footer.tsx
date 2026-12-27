@@ -1,35 +1,26 @@
 import Link from 'next/link';
 import {
   ArrowUp,
-  ArrowUpRight,
-  BriefcaseBusiness,
-  ChartNoAxesCombined,
-  ClipboardList,
-  MapPinned,
-  MessagesSquare,
   PenLine,
-  Scale,
-  Search,
 } from 'lucide-react';
 import { Container } from '@/components/blocks/Container';
 import { Logo } from '@/components/brand/Logo';
-import { NorthStar } from '@/components/brand/Pathway';
 import { HALLS } from '@/lib/halls';
 import { SITE_NAME, TAGLINE } from '@/lib/site';
-import { OFFICIAL_SOURCES, OPEN_DATA_LICENSE } from '@/lib/sources';
 import styles from './Footer.module.css';
 
 const tools = [
-  { ...HALLS.interview, Icon: MessagesSquare },
-  { ...HALLS.salary, Icon: ChartNoAxesCombined },
-  { href: '/companies', name: '公司搜尋', Icon: Search },
-  { href: '/salary/offer', name: 'Offer 比較', Icon: Scale },
-  { href: '/jobs', name: '職缺地圖', Icon: BriefcaseBusiness },
-  { href: '/salary/map', name: '薪資地圖', Icon: MapPinned },
-  { href: '/progress', name: '我的應徵紀錄', Icon: ClipboardList },
+  HALLS.interview,
+  HALLS.salary,
+  { href: '/companies', name: '公司搜尋' },
+  { href: '/salary/offer', name: 'Offer 比較' },
+  { href: '/jobs', name: '職缺地圖' },
+  { href: '/salary/map', name: '薪資地圖' },
+  { href: '/progress', name: '我的應徵紀錄' },
 ];
 
 const policies = [
+  { href: '/sources', name: '資料來源' },
   { href: '/guidelines', name: '投稿與檢舉規範' },
   { href: '/terms', name: '服務條款' },
   { href: '/privacy', name: '隱私權政策' },
@@ -55,36 +46,27 @@ export function Footer() {
             <Link href="/" aria-label={`${SITE_NAME} CareerPilot 首頁`} className={styles.logo}>
               <Logo />
             </Link>
-            <p>
-              <strong>{TAGLINE.join('')}</strong>
-              面試心得與職務薪資由網友匿名分享，經人工審核後公開，內容代表投稿者的個人經驗。
-            </p>
-            <Link href="/share" className={styles.share}>
-              <PenLine aria-hidden size={16} />
-              匿名分享經驗
-            </Link>
+            <strong>{TAGLINE.join('')}</strong>
           </div>
-          <nav aria-label="職涯工具">
-            <h2>
-              <NorthStar />
-              職涯工具
-            </h2>
+          <nav aria-label="頁尾選單">
             <ul>
-              {tools.map(({ href, name, Icon }) => (
+              {tools.map(({ href, name }) => (
                 <li key={href}>
-                  <Link href={href}>
-                    <Icon aria-hidden size={16} />
-                    {name}
-                  </Link>
+                  <Link href={href}>{name}</Link>
                 </li>
               ))}
             </ul>
           </nav>
-          <nav aria-label="規則與政策">
-            <h2>
-              <NorthStar />
-              規則與政策
-            </h2>
+          <Link href="/share" className={styles.share}>
+            <PenLine aria-hidden size={16} />
+            匿名分享經驗
+          </Link>
+        </div>
+        <div className={styles.bottom}>
+          <small>
+            © {new Date().getFullYear()} {SITE_NAME} CareerPilot
+          </small>
+          <nav aria-label="規則與資料來源">
             <ul>
               {policies.map(({ href, name }) => (
                 <li key={href}>
@@ -93,33 +75,6 @@ export function Footer() {
               ))}
             </ul>
           </nav>
-          <nav aria-label="官方資料來源" className={styles.sources}>
-            <h2>
-              <NorthStar />
-              官方資料來源
-            </h2>
-            <ul>
-              {Object.values(OFFICIAL_SOURCES).map(({ name, href }) => (
-                <li key={href}>
-                  <a href={href} target="_blank" rel="noreferrer">
-                    {name}
-                    <ArrowUpRight size={15} aria-hidden />
-                    <span className="sr-only">另開分頁</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </div>
-        <div className={styles.bottom}>
-          <small>
-            © {new Date().getFullYear()} {SITE_NAME} CareerPilot
-          </small>
-          <a href={OPEN_DATA_LICENSE.href} target="_blank" rel="noreferrer">
-            {OPEN_DATA_LICENSE.name}
-            <ArrowUpRight size={14} aria-hidden />
-            <span className="sr-only">另開分頁</span>
-          </a>
           <a href="#main" aria-label="回到頂端" className={styles.top}>
             回到頂端 <ArrowUp size={16} aria-hidden />
           </a>

@@ -80,7 +80,7 @@ function CommunitySection({ role: { name, salaryStats: stats, salaryEstimate } }
     <section>
       <SectionHeader
         title="網友投稿"
-        description="投稿者自行填寫，人工審核後計入，但沒有查驗薪資文件。每位網友只計最近年度的一筆。"
+        description="網友自行填寫，沒有查驗薪資文件；每人只計最近年度的一筆。"
       />
       {medianTotalAnnual === null && (
         <SampleNotice required={stats.required} subject={`${name}的薪資中位數`} shareFrom="salary" />
@@ -90,7 +90,7 @@ function CommunitySection({ role: { name, salaryStats: stats, salaryEstimate } }
           className="mt-4"
           label="年薪推估（站方推估，不是網友投稿）"
           value={`約 ${formatWan(salaryEstimate.annual)}`}
-          hint={`用勞動部 ${salaryEstimate.year} 年各行業的平均全年薪資，依受僱人數加權算出。包含各種年資，新人通常會比較低。各行業明細與來源在下方。`}
+          hint={`依勞動部 ${salaryEstimate.year} 年各行業平均與受僱人數算出，新人通常會比較低。`}
         />
       )}
       {medianTotalAnnual !== null && (
@@ -142,7 +142,7 @@ function OfficialSection({ role: { name, official } }: { role: RoleDetail }) {
         title="勞動部調查：各行業薪資"
         description={
           <>
-            對應的職類是「{occupation}」，範圍可能比「{name}」更廣。金額是各行業的平均。月經常性薪資是 7 月固定領到的本薪、津貼與獎金，不含加班費與年終；和上方網友投稿的算法不同，不能直接相減。
+            對應職類「{occupation}」，範圍可能比「{name}」更廣。月經常性薪資是 7 月固定領到的本薪、津貼與獎金，不含加班費與年終。
           </>
         }
       />

@@ -54,7 +54,7 @@ export function OfficialSourceNote({
 }) {
   return (
     <p className="text-xs text-muted-foreground">
-      <span className="tabular-nums">{year}</span> 年資料，來源：
+      來源：
       {sources.map((source, index) => (
         <React.Fragment key={source}>
           {index > 0 && '、'}
@@ -64,10 +64,11 @@ export function OfficialSourceNote({
             rel="noreferrer"
             className="underline underline-offset-2 hover:text-foreground"
           >
-            {OFFICIAL_SOURCES[source].name}
+            {OFFICIAL_SOURCES[source].short}
           </a>
         </React.Fragment>
       ))}
+      ，{year} 年
     </p>
   );
 }

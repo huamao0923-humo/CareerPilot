@@ -49,7 +49,7 @@ export default async function SalaryMapPage({ searchParams }: { searchParams: Se
       <PageHeader
         hall="salary"
         title="全台薪資地圖"
-        description="各縣市、各年齡層的年薪中位數。點地圖看縣市細節，再算算自己的位置。"
+        description="點地圖看各縣市的年薪中位數，再算算自己的位置。"
         actions={
           <Button asChild variant="outline">
             <a href="#rank">
@@ -174,9 +174,10 @@ export default async function SalaryMapPage({ searchParams }: { searchParams: Se
 
           <div className="mt-4 space-y-1 text-xs leading-relaxed text-muted-foreground">
             <OfficialSourceNote year={WAGE_YEAR} sources={['DGBAS']} />
-            <p>
-              統計對象是工業及服務業的本國籍全時員工，依工作地點計算，包含獎金與加班費；不含農林漁牧業、政府機關、小學以上公私立學校、宗教與職業團體。金門縣與連江縣沒有公布。
-            </p>
+            <details>
+              <summary className="w-fit cursor-pointer py-1">統計對象</summary>
+              工業及服務業的本國籍全時員工，依工作地點計算，包含獎金與加班費；不含農林漁牧業、政府機關、小學以上公私立學校、宗教與職業團體。金門縣與連江縣沒有公布。
+            </details>
             <MapCredit />
           </div>
         </section>

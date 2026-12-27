@@ -34,6 +34,7 @@ API 型別以 `packages/shared/index.d.ts` 為唯一合約，前後端都不得�
 | `/register/complete` | 第一次用第三方登入、對方沒有提供 Email 時補填 |
 | `/profile` | 我的投稿與狀態、確認內容、刪除投稿、解鎖期限、登入方式、刪除帳號 |
 | `/admin` | 審核台，僅 MODERATOR |
+| `/sources` | 資料來源總表：每個政府資料集用在哪裡、授權條款、編輯整理與推估的規則、地圖出處 |
 | `/privacy`、`/terms`、`/guidelines` | 政策頁，標示「草案，待律師確認」 |
 | `/dev` | 測試入口與一鍵登入。檔名是 `*.dev.tsx`、`*.dev.ts`，只有 `next dev` 認得，正式建置沒有這條路由（CI 會檢查） |
 
@@ -181,6 +182,8 @@ Google 與 LINE，OpenID Connect 授權碼流程加 PKCE、state、nonce。環�
 ## 首頁與邀請連結
 
 - 首頁兩個主要動作：「查一家公司」（搜尋框）與「回報我的進度」。
+- 首頁可直接輸入年薪，看落在全國哪個區間；只在瀏覽器計算。
+- 來源說明從簡：數字旁只留一行「來源：機構簡稱，年度」，同一張卡只標一次。完整名稱、授權與規則放在 `/sources`，每頁頁尾都有連結。
 - 公司頁與職務頁可以複製邀請連結，已帶好公司或職務：`/share?from=interview&company=<id>`、`/progress/new?company=<id>`、`/interview/roles/<slug>`。連結不含邀請人的任何資訊。
 
 ## 審核
@@ -247,7 +250,7 @@ Google 與 LINE，OpenID Connect 授權碼流程加 PKCE、state、nonce。環�
 
 在 `packages/backend`：`migration:run`、`import:official`（公司主檔、上市櫃薪資、勞動部職類薪資，可重複執行）、`import:registry`（公司清冊，可重複執行，需在 `import:official` 之後）、`seed:roles`（職務分類，可重複執行）、`import:editorial`（編輯內容，可重複執行，需先跑完前三項）、`import:jobs`（職缺，約一分鐘，建議每天一次）、`seed:dev`（本機測試帳號與虛構公司，拒絕非本機資料庫，或已有其他帳號的資料庫）、`user:promote -- <email>`。
 
-資料來源（政府資料開放授權條款第 1 版，頁面必須標示來源）：
+資料來源（政府資料開放授權條款第 1 版，頁面必須標示來源；新增資料集時也要加到 `packages/web/lib/sources.ts`，`/sources` 會跟著列出）：
 
 - 公司主檔：`https://openapi.twse.com.tw/v1/opendata/t187ap03_L`、`https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O`
 - 非主管薪資：`https://openapi.twse.com.tw/v1/opendata/t187ap46_L_5`、`https://www.tpex.org.tw/openapi/v1/t187ap46_O_5`（單位仟元；欄位名稱尾端可能有空白；缺值為空字串或 `N/A`，存 null 不存 0，114 年度上市 100 家、上櫃 43 家沒有中位數）

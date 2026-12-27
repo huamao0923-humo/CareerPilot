@@ -13,7 +13,7 @@ export function HiringGuides({ guides }: { guides: HiringGuide[] }) {
     <section>
       <SectionHeader
         title="招募流程"
-        description="編輯依公開說明整理，不是網友投稿，也不計入面試篇數、難度與錄取比例。"
+        description="依公開說明整理，不是網友投稿。"
         action={<EditorialBadge />}
       />
       <ul className="grid items-start gap-4 lg:grid-cols-2">

@@ -68,7 +68,7 @@ export default async function SalaryPage({ searchParams }: { searchParams: Searc
       <PageHeader
         hall="salary"
         title="薪資行情"
-        description="查上市櫃公司薪資中位數，或依職務查看勞動部調查與網友分享。"
+        description="查職務行情，或比較上市櫃公司的薪資中位數。"
         actions={
           <>
             <Button asChild variant="outline">
@@ -101,14 +101,7 @@ export default async function SalaryPage({ searchParams }: { searchParams: Searc
         </section>
 
         <section>
-          <SectionHeader title="依上市櫃公司查" />
-
-          <div className="pay-note">
-            <p className="font-semibold">公司年薪中位數涵蓋所有非主管全時員工</p>
-            <p className="mt-1">
-              工程、業務、產線與行政都計入統計。單一職務的行情請用上方的職務查詢。
-            </p>
-          </div>
+          <SectionHeader title="依上市櫃公司查" description="全公司非主管全時員工的年薪，不分職務。" />
 
           <FilterForm
             action="/salary"
@@ -250,11 +243,12 @@ function CompanyTable({ companies, rankedYear, rankOffset, caption }: CompanyTab
                   <span className={median === null ? 'text-muted-foreground' : 'text-base font-bold'}>
                     {median === null ? '無資料' : formatWan(median)}
                   </span>
-                  {official && (
-                    <span className="mt-0.5 block text-xs text-muted-foreground">
-                      {official.year} 年
-                      {change !== null && <span className="sm:hidden">　{formatChangePct(change)}</span>}
-                    </span>
+                  {/* 年度標在表格下方；同一頁有不同年度時才逐列標 */}
+                  {official && years.length > 1 && (
+                    <span className="mt-0.5 block text-xs text-muted-foreground">{official.year} 年</span>
+                  )}
+                  {change !== null && (
+                    <span className="mt-0.5 block text-xs text-muted-foreground sm:hidden">{formatChangePct(change)}</span>
                   )}
                 </td>
                 <td className="hidden whitespace-nowrap pl-3 text-right tabular-nums sm:table-cell">
@@ -271,7 +265,7 @@ function CompanyTable({ companies, rankedYear, rankOffset, caption }: CompanyTab
       <div className="mt-3 space-y-1">
         {companies.some(({ matchedDepartment }) => matchedDepartment) && (
           <p className="text-xs text-muted-foreground">
-            薪資是全公司的數字，不是該部門的薪資。部門名稱由編輯整理，不是官方薪資資料的一部分，可能已改組。
+            薪資是全公司的數字，不是該部門的薪資。部門名稱由編輯整理，可能已改組。
           </p>
         )}
         {years.map((year) => (

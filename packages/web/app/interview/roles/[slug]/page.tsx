@@ -104,7 +104,7 @@ function Questions({ slug, qa: { questions, acceptingQuestions }, page, hasPrep 
     <section id="qa">
       <SectionHeader
         title="網友提問"
-        description="提問和回答都是網友寫的，審核員看過才公開。不要寫公司名稱、人名或考題原文；想分享某家公司的面試，請改投面試心得。"
+        description="網友提問與回答，審核後公開。請不要寫公司名稱、人名或考題原文。"
         action={<InviteLink path={path} label="複製連結，邀請朋友來回答" />}
       />
       <div className="space-y-6">

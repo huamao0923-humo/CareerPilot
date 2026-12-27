@@ -11,7 +11,7 @@ export function CompanyGuide({ guide }: { guide: Guide | null }) {
     <section>
       <SectionHeader
         title={guide.title}
-        description={`依下列來源寫成，不是網友投稿，也不是公司提供。撰寫日期 ${formatDate(guide.writtenAt)}。`}
+        description={`依公開資料整理，不是網友投稿・${formatDate(guide.writtenAt)}`}
         action={<EditorialBadge />}
       />
       <div className="rounded-[var(--radius-lg)] border bg-card p-5 md:p-6">

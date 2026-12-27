@@ -52,7 +52,7 @@ export async function ProgressStats({ company: { id } }: { company: CompanyDetai
     <section>
       <SectionHeader
         title="多久會有消息"
-        description="由網友自行回報、不含還在等的人、不代表公司的正式時程。"
+        description="網友回報，不是公司的正式時程；不含還在等的人。"
         action={
           <div className="flex flex-wrap gap-2">
             <Button asChild>

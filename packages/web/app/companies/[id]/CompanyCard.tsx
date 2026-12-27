@@ -58,13 +58,13 @@ export function CompanyCard({ company, className }: { company: CompanyDetail; cl
         {/* 沒有上市櫃的公司，產業與名稱來自稅籍登記 */}
         {taxId && !isListed(market) && (
           <p className="border-t px-5 py-3 text-xs text-muted-foreground">
-            {market ? '基本資料來自證交所與櫃買中心。' : (
+            {market ? '來源：證交所、櫃買中心' : (
               <>
-                基本資料來自
+                來源：
                 <ExternalLink href={OFFICIAL_SOURCES.TAX_REGISTER.href} className="underline underline-offset-2">
-                  {OFFICIAL_SOURCES.TAX_REGISTER.name}
+                  {OFFICIAL_SOURCES.TAX_REGISTER.short}
                 </ExternalLink>
-                ，產業依公司登記的行業分類，可能和實際本業不同。
+                登記資料，產業可能和實際本業不同。
               </>
             )}
           </p>
@@ -83,10 +83,10 @@ function Size({ size: { band, basis, asOf } }: { size: CompanySize }) {
       {range}
       <span className="mt-0.5 block text-xs text-muted-foreground">
         {basis === 'FILING'
-          ? `公司申報的 ${year} 年非主管全時員工，金控含子公司。來源：`
+          ? `${year} 年非主管全時員工，金控含子公司。來源：`
           : `依 ${year} 年 ${Number(month)} 月的法定進用人數推估。來源：`}
         <ExternalLink href={source.href} className="underline underline-offset-2">
-          {source.name}
+          {basis === 'FILING' ? source.short : source.name}
         </ExternalLink>
       </span>
     </>

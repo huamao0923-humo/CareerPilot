@@ -143,13 +143,13 @@ export default async function CompanyListPage({ searchParams }: { searchParams: 
           <>
             <ul className="company-list divide-y rounded-[var(--radius-lg)] border bg-card">
               {data.map((company) => (
-                <CompanyRow key={company.id} company={company} />
+                <CompanyRow key={company.id} company={company} showYear={years.length > 1} />
               ))}
             </ul>
             {years.length > 0 && (
               <div className="mt-3 space-y-1">
                 <p className="text-xs text-muted-foreground">
-                  薪資中位數為全公司非主管全時員工的全年薪資，不分部門與職務。
+                  全公司非主管全時員工的年薪，不分部門與職務。
                 </p>
                 {years.map((year) => (
                   <OfficialSourceNote key={year} year={year} sources={LISTED_SALARY_SOURCES} />
@@ -184,7 +184,7 @@ export default async function CompanyListPage({ searchParams }: { searchParams: 
   );
 }
 
-function CompanyRow({ company }: { company: CompanyListItem }) {
+function CompanyRow({ company, showYear }: { company: CompanyListItem; showYear: boolean }) {
   const { id, name, shortName, stockCode, industry, official, interviewCount, matchedDepartment } = company;
   return (
     <li className="company-row relative flex flex-col gap-3 p-5 hover:bg-muted sm:flex-row sm:items-center sm:justify-between">
@@ -205,7 +205,7 @@ function CompanyRow({ company }: { company: CompanyListItem }) {
         {matchedDepartment && <p className="mt-1 text-sm break-words">部門：{matchedDepartment}</p>}
       </div>
       <p className="shrink-0 text-sm text-muted-foreground sm:text-right">
-        {official ? `${official.year} 年非主管薪資中位數` : '沒有政府公開薪資'}
+        {official ? `${showYear ? `${official.year} 年` : ''}年薪中位數` : '沒有政府公開薪資'}
         {official && (
           <span className="block text-lg font-bold text-foreground tabular-nums">
             {official.medianAnnual === null ? '無資料' : formatWan(official.medianAnnual)}

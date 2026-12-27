@@ -18,7 +18,7 @@ import { formatDate } from '@/lib/format';
 import { formatJobSalary } from '@/lib/jobs';
 import { CITY_NAMES, COUNTY_MAP, TOWN_MAPS } from '@/lib/maps';
 import { buildHref, choiceParam, pageParam, textParam, type SearchParams } from '@/lib/search-params';
-import { OFFICIAL_SOURCES, OPEN_DATA_LICENSE } from '@/lib/sources';
+import { OFFICIAL_SOURCES } from '@/lib/sources';
 import { cn } from '@/lib/utils';
 
 export const metadata: Metadata = {
@@ -90,7 +90,7 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
         scene="jobs"
         label="台灣就業通"
         title="職缺地圖"
-        description="勞動部台灣就業通的公開職缺，依縣市與鄉鎮市區統計。不含 104、1111 等民間人力銀行的職缺。"
+        description="勞動部台灣就業通的公開職缺，不含 104、1111 等民間人力銀行。"
       />
 
       <Container className="py-8 md:py-12">
@@ -231,13 +231,9 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
           <p>
             來源：
             <a href={OFFICIAL_SOURCES.TAIWANJOBS.href} target="_blank" rel="noreferrer" className={sourceLinkClass}>
-              {OFFICIAL_SOURCES.TAIWANJOBS.name}
+              {OFFICIAL_SOURCES.TAIWANJOBS.short}
             </a>
-            ，依
-            <a href={OPEN_DATA_LICENSE.href} target="_blank" rel="noreferrer" className={sourceLinkClass}>
-              {OPEN_DATA_LICENSE.name}
-            </a>
-            使用{map.importedAt && `，${formatDate(map.importedAt)} 更新`}。職缺可能已額滿，內容與應徵方式以原始頁面為準。
+            {map.importedAt && `，${formatDate(map.importedAt)} 更新`}。職缺可能已額滿，以原始頁面為準。
           </p>
           <MapCredit />
         </div>

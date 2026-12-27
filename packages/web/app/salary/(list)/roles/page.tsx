@@ -33,7 +33,7 @@ export default async function RolesPage() {
       <PageHeader
         hall="salary"
         title="依職務查薪資"
-        description="金額是勞動部調查的各行業平均月薪，從最低到最高的行業；包含每月固定領到的津貼與獎金，不含加班費與年終。點進職務可看各行業明細與網友統計。"
+        description="各行業的平均月薪，從最低到最高；含固定津貼與獎金，不含加班費與年終。"
       >
         <RoleSearchBox roles={roles} />
         <div className="mt-3 space-y-1">

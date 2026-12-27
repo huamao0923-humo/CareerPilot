@@ -53,7 +53,7 @@ export async function InterviewTab({ company, page }: { company: CompanyDetail; 
     <section>
       <SectionHeader
         title="面試心得"
-        description="由網友匿名投稿。會投稿的人不一定有代表性，不等於公司實際的錄取率。"
+        description="網友匿名投稿，不等於公司實際的錄取率。"
       />
       <dl className="data-panel mb-4 grid gap-5 sm:grid-cols-3 sm:gap-0 sm:divide-x">
         {summary.map(([label, value, hint]) => (

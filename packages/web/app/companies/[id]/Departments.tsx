@@ -16,7 +16,7 @@ export async function Departments({ departments }: { departments: CompanyDepartm
     <section>
       <SectionHeader
         title="公司部門"
-        description="整家公司的部門，名稱取自下方來源，類別由編輯歸納。同一個部門可能出現在多個類別。"
+        description="類別由編輯歸納，同一個部門可能出現在多個類別。"
         action={
           historical && (
             <Badge variant="warning">{asOf ? `${formatDate(asOf)} ` : '歷史'}資料，可能已改組</Badge>

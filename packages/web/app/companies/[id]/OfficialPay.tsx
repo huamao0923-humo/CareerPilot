@@ -1,48 +1,42 @@
 import type { CompanyDetail } from '@careerpilot/shared';
 import { EmptyState } from '@/components/blocks/EmptyState';
-import { OfficialDataCard, OfficialSourceNote } from '@/components/blocks/OfficialDataCard';
+import { OfficialSourceNote } from '@/components/blocks/OfficialDataCard';
 import { SectionHeader } from '@/components/blocks/SectionHeader';
 import { formatChangePct, formatWan } from '@/lib/format';
 import { isListed, LISTED_SALARY_SOURCES, salarySource } from '@/lib/sources';
 
-const SCOPE = '全公司非主管全時員工的全年薪資，不分職務';
-
+/** 政府公開薪資：這家公司與同產業放在同一張卡，來源只標一次。 */
 export function OfficialPay({ company }: { company: CompanyDetail }) {
-  const { official, market } = company;
+  const { industry, industryOfficial, market } = company;
+  const official = isListed(market) ? company.official : null;
+  const figures: Array<[label: string, value: number | null, hint: string | null]> = [];
+  if (official) {
+    const { medianAnnual, medianChangePct, averageAnnual } = official;
+    figures.push(
+      ['薪資中位數', medianAnnual, medianChangePct === null ? null : `較前一年 ${formatChangePct(medianChangePct)}`],
+      ['薪資平均數', averageAnnual, '容易被少數高薪拉高'],
+    );
+  }
+  if (industryOfficial) {
+    const { year, medianAnnual, companies } = industryOfficial;
+    const own = official?.year === year ? official.medianAnnual : null;
+    const difference = own && Math.round((own / medianAnnual - 1) * 1000) / 10;
+    figures.push([
+      `${industry}中位數`,
+      medianAnnual,
+      difference === null
+        ? `${companies} 家上市櫃公司的中間值`
+        : difference === 0
+          ? '這家公司和同產業差不多'
+          : `這家公司${difference > 0 ? '高' : '低'} ${Math.abs(difference)}%`,
+    ]);
+  }
+  const years = [...new Set([official?.year, industryOfficial?.year])].filter((year) => year !== undefined);
+
   return (
     <section>
-      <SectionHeader
-        title="政府公開薪資"
-        description="公司依規定申報的數字，不是網友投稿，也不代表特定職務的薪資。"
-      />
-      {official && isListed(market) ? (
-        <div className="grid gap-4 md:grid-cols-2">
-          <OfficialDataCard
-            label="薪資中位數"
-            value={official.medianAnnual === null ? '無資料' : formatWan(official.medianAnnual)}
-            year={official.year}
-            source={salarySource(official, market)}
-            scope={SCOPE}
-          >
-            {official.medianChangePct !== null && (
-              <p className="mt-1.5 text-sm font-medium tabular-nums">
-                較前一年 {formatChangePct(official.medianChangePct)}
-              </p>
-            )}
-          </OfficialDataCard>
-          <OfficialDataCard
-            label="薪資平均數"
-            value={official.averageAnnual === null ? '無資料' : formatWan(official.averageAnnual)}
-            year={official.year}
-            source={salarySource(official, market)}
-            scope={SCOPE}
-          >
-            <p className="mt-1.5 text-sm text-muted-foreground">
-              平均數容易被少數高薪拉高，判斷一般水準請看中位數。
-            </p>
-          </OfficialDataCard>
-        </div>
-      ) : (
+      <SectionHeader title="政府公開薪資" description="全公司非主管全時員工的年薪，不分職務。" />
+      {!official && (
         <EmptyState
           title="沒有這家公司的政府薪資資料"
           description={
@@ -52,31 +46,34 @@ export function OfficialPay({ company }: { company: CompanyDetail }) {
           }
         />
       )}
-      <IndustryComparison company={company} />
+      {figures.length > 0 && (
+        <div className={official ? 'data-panel border' : 'data-panel mt-4 border'}>
+          <dl className="grid gap-5 sm:auto-cols-fr sm:grid-flow-col sm:gap-0 sm:divide-x">
+            {figures.map(([label, value, hint]) => (
+              <div key={label} className="sm:px-5 sm:first:pl-0 sm:last:pr-0">
+                <dt className="text-sm text-muted-foreground">{label}</dt>
+                <dd className="mt-1 text-2xl font-extrabold tracking-tight tabular-nums text-heading">
+                  {value === null ? '無資料' : formatWan(value)}
+                </dd>
+                {hint && <dd className="mt-1 text-sm text-muted-foreground">{hint}</dd>}
+              </div>
+            ))}
+          </dl>
+          <div className="mt-5">
+            {years.map((year) => (
+              <OfficialSourceNote
+                key={year}
+                year={year}
+                sources={
+                  industryOfficial?.year !== year && official && isListed(market)
+                    ? [salarySource(official, market)]
+                    : LISTED_SALARY_SOURCES
+                }
+              />
+            ))}
+          </div>
+        </div>
+      )}
     </section>
-  );
-}
-
-function IndustryComparison({ company: { industry, industryOfficial, official } }: { company: CompanyDetail }) {
-  if (!industryOfficial) return null;
-  const { year, medianAnnual, companies } = industryOfficial;
-  const own = official?.year === year ? official.medianAnnual : null;
-  const difference = own && Math.round((own / medianAnnual - 1) * 1000) / 10;
-  return (
-    <div className="mt-4 rounded-[var(--radius-lg)] border bg-card p-5">
-      <h3 className="font-semibold">和同產業比</h3>
-      <p className="mt-2 leading-relaxed">
-        {industry}有 {companies} 家上市櫃公司公布中位數，排在中間的是{' '}
-        <strong className="tabular-nums">{formatWan(medianAnnual)}</strong>
-        {difference === null
-          ? '。'
-          : difference === 0
-            ? '，這家公司和它差不多。'
-            : `，這家公司比它${difference > 0 ? '高' : '低'} ${Math.abs(difference)}%。`}
-      </p>
-      <div className="mt-3">
-        <OfficialSourceNote year={year} sources={LISTED_SALARY_SOURCES} />
-      </div>
-    </div>
   );
 }

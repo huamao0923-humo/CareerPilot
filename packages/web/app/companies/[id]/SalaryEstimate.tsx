@@ -21,8 +21,8 @@ export function SalaryEstimate({ estimate }: { estimate: CompanySalaryEstimate |
         title={estimated ? '各職務年薪推估' : '同行業各職務年薪'}
         description={
           estimated
-            ? '網友投稿人數還不夠，先用政府資料推算。這不是網友投稿，也不是公司公布的數字。'
-            : '網友投稿人數還不夠，先列出同行業的平均。這不是這家公司的薪資。'
+            ? '用政府資料推算，不是網友投稿，也不是公司公布的數字。'
+            : '同行業的平均，不是這家公司的薪資。'
         }
         action={
           <Badge variant={estimated ? 'warning' : 'secondary'}>
@@ -47,17 +47,18 @@ export function SalaryEstimate({ estimate }: { estimate: CompanySalaryEstimate |
           <EstimateTable rows={rows.slice(VISIBLE_ROWS)} estimate={estimate} />
         </details>
       )}
-      <div className="mt-4 space-y-2 text-sm leading-relaxed text-muted-foreground">
+      <div className="mt-4 space-y-1 text-sm leading-relaxed text-muted-foreground">
+        <p>包含各種年資與大小公司，新人通常會比較低。</p>
         {range && company && (
-          <p>
-            怎麼算：以{industry}該職務的平均全年薪資為準，再依公司年薪中位數和{industry}上市櫃公司的差距（
+          <details>
+            <summary className="w-fit cursor-pointer py-1 font-semibold text-primary">怎麼算的</summary>
+            以{industry}該職務的平均全年薪資為準，再依公司年薪中位數和{industry}上市櫃公司的差距（
             {company.ratio} 倍）調整。
             {range.max === null
               ? '差距超過兩倍，上限抓不準，所以只給下限。'
               : '政府資料看不出差距來自哪些職務，所以只給範圍，至少抓上下一成。'}
-          </p>
+          </details>
         )}
-        <p>行業平均包含各種年資與大小公司，新人通常會比較低。</p>
         <OfficialSourceNote year={wageYear} sources={['MOL']} />
         {company && <OfficialSourceNote year={company.year} sources={LISTED_SALARY_SOURCES} />}
       </div>
