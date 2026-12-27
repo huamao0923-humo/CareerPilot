@@ -81,7 +81,7 @@ export class MeController {
     return this.oauth.unlink(user.id, provider);
   }
 
-  /** 投稿、進度回報、問答與其檢舉由外鍵一併刪除 */
+  /** 投稿、進度回報、工作體驗、問答與其檢舉由外鍵一併刪除 */
   @Delete()
   @HttpCode(204)
   @Throttle({ default: { limit: 10, ttl: minutes(5) } })
@@ -102,8 +102,12 @@ export class MeController {
       }
     }
     await this.users.manager.transaction(async (manager) => {
-      // 與審核相同，依 id 順序先鎖投稿與進度回報再鎖使用者，避免互相等待
-      for (const table of ['submissions', 'progress_reports']) {
+      // 與審核相同，依 id 順序先鎖投稿與各種回報再鎖使用者，避免互相等待
+      for (const table of [
+        'submissions',
+        'progress_reports',
+        'workplace_reports',
+      ]) {
         await manager.query(
           `SELECT 1 FROM ${table} WHERE "userId" = $1 ORDER BY id FOR UPDATE`,
           [user.id],

@@ -49,7 +49,7 @@ export function AccountSettings({ user, hasPassword, children }: AccountSettings
           {!user.emailVerified && (
             <>
               <p className="leading-relaxed text-muted-foreground">
-                驗證前仍可使用所有功能，只是你同意計入統計的進度回報不會計入。
+                驗證前仍可使用所有功能，只是你的進度回報和工作體驗不會計入統計。
               </p>
               <ResendVerification />
             </>
@@ -60,7 +60,7 @@ export function AccountSettings({ user, hasPassword, children }: AccountSettings
         <div className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="text-sm">
             <p className="font-semibold">刪除帳號</p>
-            <p className="mt-1 text-muted-foreground">帳號、投稿、問答和應徵紀錄都會刪除，無法復原。</p>
+            <p className="mt-1 text-muted-foreground">帳號、投稿、問答、應徵紀錄和工作體驗都會刪除，無法復原。</p>
           </div>
           <DeleteAccount hasPassword={hasPassword} />
         </div>
@@ -152,7 +152,7 @@ function DeleteAccount({ hasPassword }: { hasPassword: boolean }) {
         <DialogHeader>
           <DialogTitle>刪除帳號？</DialogTitle>
           <DialogDescription>
-            你的帳號、投稿、問答和應徵紀錄都會立即刪除，包括已經公開的內容；你的提問底下別人的回答也會一起刪除。刪除後無法復原，請輸入
+            你的帳號、投稿、問答、應徵紀錄和工作體驗都會立即刪除，包括已經公開的內容；你的提問底下別人的回答也會一起刪除。刪除後無法復原，請輸入
             {hasPassword ? '密碼' : `「${CONFIRM_WORD}」兩個字`}確認。
           </DialogDescription>
         </DialogHeader>

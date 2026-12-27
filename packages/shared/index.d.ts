@@ -486,6 +486,63 @@ export interface CompanyProgress {
   } | null;
 }
 
+// ── 工作體驗 ────────────────────────────────────────────
+// 在職或離職 3 年內的人點選回報，一人一家公司一筆。單筆只有本人看得到；公開的只有各題統計，不合成總分。
+
+/** CURRENT 在職；FORMER 離職 3 年內 */
+export type WorkplaceEmployment = 'CURRENT' | 'FORMER';
+/** YES 對員工最有利，NO 最不利；各題的選項文字在前端 lib/workplace.ts */
+export type WorkplaceAnswer = 'YES' | 'PARTLY' | 'NO';
+/** 依序為企業文化三題、職涯發展三題、教育訓練四題 */
+export type WorkplaceQuestion =
+  /** 下班後不用回工作訊息 */
+  | 'afterHours'
+  /** 請假不會被刁難 */
+  | 'leave'
+  /** 提意見有人聽 */
+  | 'voice'
+  /** 多久調薪或升遷一次 */
+  | 'raise'
+  /** 升遷標準有沒有公開 */
+  | 'criteria'
+  /** 能不能內部轉調 */
+  | 'transfer'
+  /** 新人有沒有人帶 */
+  | 'mentor'
+  /** 一年的訓練時數 */
+  | 'hours'
+  /** 外部課程公司出不出錢 */
+  | 'funding'
+  /** 受訓要不要簽服務年限 */
+  | 'bond';
+
+/** PUT /me/workplace/:companyId（需登入）→ MyWorkplace；沒填過就新增，填過就覆蓋。至少回答一題，不清楚的不送 */
+export interface SaveWorkplace extends Partial<Record<WorkplaceQuestion, WorkplaceAnswer>> {
+  employment: WorkplaceEmployment;
+}
+
+/** GET /me/workplace → MyWorkplace[]，最近更新的在前；DELETE /me/workplace/:companyId → 204 */
+export interface MyWorkplace {
+  company: CompanyRef;
+  employment: WorkplaceEmployment;
+  answers: Record<WorkplaceQuestion, WorkplaceAnswer | null>;
+  /** 送出就是同意計入統計，所以沒有 PRIVATE */
+  statsStatus: Exclude<ProgressStatsStatus, 'PRIVATE'>;
+}
+
+/** GET /companies/:id/workplace → CompanyWorkplace；沒有達到門檻的題目直接不出現 */
+export interface CompanyWorkplace {
+  questions: Array<{
+    question: WorkplaceQuestion;
+    /** 回答這一題的人數級距，至少 3 人 */
+    sample: SampleBand;
+    /** 中位數；偶數取較有利者 */
+    typical: WorkplaceAnswer;
+    /** 滿 5 人才有，百分比約到 10 */
+    shares: Array<{ answer: WorkplaceAnswer; percent: number }> | null;
+  }>;
+}
+
 // ── 職務問答 ────────────────────────────────────────────
 
 /** GET /roles/:slug/qa?page=&limit= → RoleQa；只含已核可者，沒有任何作者資訊 */
@@ -781,6 +838,26 @@ export interface ProgressReview {
 export interface ProgressReviewResult {
   updated: number;
   skipped: number;
+}
+
+/**
+ * GET /admin/workplace?status=PENDING|INCLUDED|EXCLUDED&page=&limit= → Paginated<AdminWorkplace>；只含 Email 已驗證者。
+ * POST /admin/workplace/actions：與進度回報相同，ProgressReview → ProgressReviewResult
+ */
+export interface AdminWorkplace {
+  id: number;
+  version: number;
+  company: CompanyRef;
+  employment: WorkplaceEmployment;
+  answers: Record<WorkplaceQuestion, WorkplaceAnswer | null>;
+  /** 這家公司最近 30 天新增幾筆（Email 已驗證者），供判斷公司自己灌水 */
+  recentForCompany: number;
+  /** 不提供 email、暱稱或使用者編號 */
+  author: {
+    joinedMonth: string;
+    /** 這位作者總共回報幾家公司 */
+    reports: number;
+  };
 }
 
 /** WITHDRAWN 不會因重新匯入而恢復，只能由審核員再次核可 */

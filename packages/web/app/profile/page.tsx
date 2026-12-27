@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ClipboardList, LockKeyhole, LockKeyholeOpen } from 'lucide-react';
-import type { LoginMethods, Me, MyQaPost, MySubmission } from '@careerpilot/shared';
+import type { LoginMethods, Me, MyQaPost, MySubmission, MyWorkplace as MyWorkplaceReport } from '@careerpilot/shared';
 import { Container } from '@/components/blocks/Container';
 import { PageHeader } from '@/components/blocks/PageHeader';
 import { getLoginProviders } from '@/components/blocks/SocialLogin';
@@ -9,6 +9,7 @@ import { AccountSettings } from '@/components/profile/AccountSettings';
 import { LoginMethodsSettings } from '@/components/profile/LoginMethodsSettings';
 import { MyQa } from '@/components/profile/MyQa';
 import { MySubmissions } from '@/components/profile/MySubmissions';
+import { MyWorkplace } from '@/components/profile/MyWorkplace';
 import { Button } from '@/components/ui/button';
 import { getForMember } from '@/lib/backend';
 import { formatDate } from '@/lib/format';
@@ -22,14 +23,15 @@ export default async function ProfilePage({
   searchParams: Promise<{ oauth?: string | string[]; linked?: string | string[] }>;
 }) {
   const { oauth, linked } = await searchParams;
-  const [me, submissions, posts, loginMethods, { providers }] = await Promise.all([
+  const [me, submissions, workplace, posts, loginMethods, { providers }] = await Promise.all([
     getForMember<Me>('/me', '/profile'),
     getForMember<MySubmission[]>('/me/submissions', '/profile'),
+    getForMember<MyWorkplaceReport[]>('/me/workplace', '/profile'),
     getForMember<MyQaPost[]>('/me/qa', '/profile'),
     getForMember<LoginMethods>('/me/login-methods', '/profile'),
     getLoginProviders(),
   ]);
-  if (!me || !submissions || !posts || !loginMethods) throw new Error('讀不到帳號資料');
+  if (!me || !submissions || !workplace || !posts || !loginMethods) throw new Error('讀不到帳號資料');
   const justLinked = [linked].flat()[0];
 
   return (
@@ -49,6 +51,7 @@ export default async function ProfilePage({
       <Container size="content" className="space-y-14 py-8 md:py-12">
         <AccessStatus me={me} />
         <MySubmissions initial={submissions} />
+        <MyWorkplace initial={workplace} />
         <MyQa posts={posts} />
         <AccountSettings user={me} hasPassword={loginMethods.password}>
           <LoginMethodsSettings

@@ -45,6 +45,8 @@ export default function LoginForm({ from, notice, socialError = '', social }: Lo
           ? '請登入要驗證 Email 的帳號，登入後按一下按鈕就完成。'
           : from.startsWith('/share')
           ? '分享經驗前請先登入或註冊。公開內容不會顯示你的暱稱與 Email。'
+          : from.startsWith('/workplace')
+          ? '回報工作體驗前請先登入或註冊。單筆回報不會公開，只併入統計。'
           : from.startsWith('/progress') && '登入或註冊後，即可查看你的私人應徵紀錄。'
       }
       footer={

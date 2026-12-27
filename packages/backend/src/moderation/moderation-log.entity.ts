@@ -19,8 +19,9 @@ import { ProgressReport } from '../progress/progress-report.entity';
 import { QaPost } from '../qa/qa-post.entity';
 import { Submission } from '../submissions/submission.entity';
 import { User } from '../users/user.entity';
+import { WorkplaceReport } from '../workplace/workplace-report.entity';
 
-/** 投稿、編輯內容、進度回報、問答或審核員帳號刪除後仍保留紀錄，只清空關聯 */
+/** 投稿、編輯內容、進度回報、工作體驗、問答或審核員帳號刪除後仍保留紀錄，只清空關聯 */
 @Entity('moderation_logs')
 @Check(
   'CHK_moderation_logs_action',
@@ -58,6 +59,14 @@ export class ModerationLog {
   @ManyToOne(() => ProgressReport, { onDelete: 'SET NULL' })
   @JoinColumn({ name: 'progressReportId' })
   progressReport?: ProgressReport | null;
+
+  @Index()
+  @Column({ type: 'int', nullable: true })
+  workplaceReportId: number | null;
+
+  @ManyToOne(() => WorkplaceReport, { onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'workplaceReportId' })
+  workplaceReport?: WorkplaceReport | null;
 
   @Index()
   @Column({ type: 'int', nullable: true })

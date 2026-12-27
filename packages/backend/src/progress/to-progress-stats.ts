@@ -122,12 +122,15 @@ export function toSalaryTiming(
   };
 }
 
-function sum(tallies: Array<{ people: number }>): number {
+export function sum(tallies: Array<{ people: number }>): number {
   return tallies.reduce((total, { people }) => total + people, 0);
 }
 
 /** 四捨五入到 10%。沒有人選的也列為 0，才不會與四捨五入成 0 的分得出來 */
-function share(tallies: Array<{ people: number }>, total: number): number {
+export function share(
+  tallies: Array<{ people: number }>,
+  total: number,
+): number {
   return Math.round((sum(tallies) / total) * 10) * 10;
 }
 
@@ -140,7 +143,7 @@ function medianBand(tallies: OutcomeTally[], total: number): WaitBand {
   })!;
 }
 
-function sampleBand(people: number): SampleBand {
+export function sampleBand(people: number): SampleBand {
   if (people < 5) return '3-4';
   if (people < 10) return '5-9';
   if (people < 20) return '10-19';

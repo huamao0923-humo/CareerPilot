@@ -157,7 +157,7 @@ function PhaseCard({ title, stats }: { title: string; stats: Stats | undefined }
 }
 
 /** 每一列都寫出名稱與百分比，長條只是輔助，不靠顏色分辨。 */
-function Shares({ title, rows }: { title: string; rows: Array<[label: string, percent: number]> }) {
+export function Shares({ title, rows }: { title: string; rows: Array<[label: string, percent: number]> }) {
   return (
     <div className="mt-5 first:mt-0">
       <p className="text-sm font-semibold">{title}</p>

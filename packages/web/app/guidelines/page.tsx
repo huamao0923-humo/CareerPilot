@@ -57,6 +57,17 @@ export default function GuidelinesPage() {
         </ul>
       </PolicySection>
 
+      <PolicySection id="workplace" title="工作體驗">
+        <p>點選回報公司的企業文化、職涯發展與教育訓練。單筆永遠不公開，只併入統計；三項分開呈現，不打總分。</p>
+        <ul>
+          <li>只回報你自己在職，或離職 3 年內的公司。一家公司一筆，情況變了可以回來修改。</li>
+          <li>不知道的題目請選「不清楚」，不要用猜的。</li>
+          <li>公司不可以要求員工填寫、代填，或用多個帳號影響統計。</li>
+          <li>Email 驗證後，由審核員排除可疑的資料才計入。審核員看不到你的 Email 與暱稱。</li>
+          <li>每一題要滿 3 人回答才公開結果，滿 5 人才公開比例。</li>
+        </ul>
+      </PolicySection>
+
       <PolicySection title="審核流程">
         <ol>
           <li>每篇投稿都由審核員人工看過，通過前不公開，也不計入統計。</li>

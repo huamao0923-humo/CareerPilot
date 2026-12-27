@@ -7,12 +7,14 @@ import type {
   AdminQaPost,
   AdminReport,
   AdminSubmission,
+  AdminWorkplace,
   Me,
   Paginated,
 } from '@careerpilot/shared';
 import { EDITORIAL_KIND_LABEL, EDITORIAL_STATUS_LABEL, type EditorialKind } from '@/components/admin/editorial-labels';
 import { ProgressTable } from '@/components/admin/ProgressTable';
 import { EditorialQueue, QaQueue, ReportQueue, SubmissionQueue } from '@/components/admin/queues';
+import { WorkplaceTable } from '@/components/admin/WorkplaceTable';
 import { Container } from '@/components/blocks/Container';
 import { EmptyState } from '@/components/blocks/EmptyState';
 import { PageHeader } from '@/components/blocks/PageHeader';
@@ -32,6 +34,7 @@ const EDITORIAL_KINDS = Object.keys(EDITORIAL_KIND_LABEL) as EditorialKind[];
 const QA_VIEWS = ['PENDING', 'PUBLISHED', 'HIDDEN', 'REJECTED'] as const;
 const PROGRESS_VIEWS = ['PENDING', 'INCLUDED', 'EXCLUDED'] as const;
 const PROGRESS_VIEW_LABEL = { PENDING: '待審進度回報', INCLUDED: '已計入回報', EXCLUDED: '不計入回報' };
+const WORKPLACE_VIEW_LABEL = { PENDING: '待審工作體驗', INCLUDED: '已計入體驗', EXCLUDED: '不計入體驗' };
 
 /** 網址一次只帶一種清單；都沒有時看待審核投稿。kind 只用在 editorial */
 export default async function AdminPage({ searchParams }: { searchParams: SearchParams }) {
@@ -45,7 +48,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
   const kind = choiceParam(params.kind, EDITORIAL_KINDS);
   const qa = choiceParam(params.qa, QA_VIEWS);
   const progress = choiceParam(params.progress, PROGRESS_VIEWS);
-  const submissions = !reports && !editorial && !qa && !progress;
+  const workplace = choiceParam(params.workplace, PROGRESS_VIEWS);
+  const submissions = !reports && !editorial && !qa && !progress && !workplace;
   const status = choiceParam(params.status, SUBMISSION_VIEWS) ?? 'PENDING';
 
   return (
@@ -86,6 +90,12 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
               {PROGRESS_VIEW_LABEL[view]}
             </ViewLink>
           ))}
+          <span aria-hidden className="mx-2 hidden w-px self-stretch bg-border xl:block" />
+          {PROGRESS_VIEWS.map((view) => (
+            <ViewLink key={view} href={buildHref('/admin', { workplace: view })} active={workplace === view}>
+              {WORKPLACE_VIEW_LABEL[view]}
+            </ViewLink>
+          ))}
         </nav>
         {reports ? (
           <Reports status={reports} page={page} />
@@ -95,6 +105,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
           <Qa status={qa} page={page} />
         ) : progress ? (
           <Progress status={progress} page={page} />
+        ) : workplace ? (
+          <Workplace status={workplace} page={page} />
         ) : (
           <Submissions status={status} page={page} />
         )}
@@ -208,6 +220,25 @@ async function Progress({ status, page }: { status: (typeof PROGRESS_VIEWS)[numb
         empty={<Empty list={list} params={{ progress: status }} />}
       />
       <Pagination meta={list.meta} pathname="/admin" params={{ progress: status }} />
+    </>
+  );
+}
+
+async function Workplace({ status, page }: { status: (typeof PROGRESS_VIEWS)[number]; page: number }) {
+  const list = await getForMember<Paginated<AdminWorkplace>>(
+    buildHref('/admin/workplace', { status, page, limit: 50 }),
+    '/admin',
+  );
+  if (!list) throw new Error('讀不到工作體驗清單');
+  return (
+    <>
+      <WorkplaceTable
+        key={`${status}-${page}`}
+        reports={list.data}
+        view={status}
+        empty={<Empty list={list} params={{ workplace: status }} />}
+      />
+      <Pagination meta={list.meta} pathname="/admin" params={{ workplace: status }} />
     </>
   );
 }

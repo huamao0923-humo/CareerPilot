@@ -7,7 +7,7 @@ import { InviteLink } from '@/components/blocks/InviteLink';
 import { PageHeader } from '@/components/blocks/PageHeader';
 import { Button } from '@/components/ui/button';
 import { getForVisitor } from '@/lib/backend';
-import { companyHref, type Hall } from '@/lib/halls';
+import { companyHref, type CompanyTab } from '@/lib/halls';
 import { buildHref, choiceParam, idParam, pageParam, type SearchParams } from '@/lib/search-params';
 import { cn } from '@/lib/utils';
 import { CompanyCard, MARKET_LABEL } from './CompanyCard';
@@ -17,16 +17,18 @@ import { InterviewTab } from './InterviewTab';
 import { OverviewTab } from './OverviewTab';
 import { ProgressStats } from './ProgressStats';
 import { SalaryTab } from './SalaryTab';
+import { WorkplaceTab } from './WorkplaceTab';
 
 interface Props {
   params: Promise<{ id: string }>;
   searchParams: SearchParams;
 }
 
-const TABS: Array<{ tab?: Hall; label: string }> = [
+const TABS: Array<{ tab?: CompanyTab; label: string }> = [
   { label: '總覽' },
   { tab: 'interview', label: '面試' },
   { tab: 'salary', label: '薪資' },
+  { tab: 'workplace', label: '工作體驗' },
 ];
 
 async function getCompany({ params }: Props): Promise<CompanyDetail> {
@@ -60,7 +62,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 export default async function CompanyPage(props: Props) {
   const [company, searchParams] = await Promise.all([getCompany(props), props.searchParams]);
   const { id, name, shortName, market, stockCode, industry } = company;
-  const current = choiceParam(searchParams.tab, ['interview', 'salary']);
+  const current = choiceParam(searchParams.tab, ['interview', 'salary', 'workplace']);
   const hasInterviews = company.interviewStats.total > 0;
   const interviewTab = <InterviewTab company={company} page={pageParam(searchParams.page)} />;
 
@@ -82,10 +84,19 @@ export default async function CompanyPage(props: Props) {
           .join(' · ')}
         actions={
           <>
-            <Button asChild>
-              <Link href={buildHref('/share', { from: current, company: id })}>分享經驗</Link>
-            </Button>
-            <InviteLink path={buildHref('/share', { from: 'interview', company: id })} label="複製邀請連結" />
+            {current !== 'workplace' && (
+              <Button asChild>
+                <Link href={buildHref('/share', { from: current, company: id })}>分享經驗</Link>
+              </Button>
+            )}
+            <InviteLink
+              path={
+                current === 'workplace'
+                  ? buildHref('/workplace/new', { company: id })
+                  : buildHref('/share', { from: 'interview', company: id })
+              }
+              label="複製邀請連結"
+            />
           </>
         }
       />
@@ -122,6 +133,8 @@ export default async function CompanyPage(props: Props) {
             </>
           ) : current === 'salary' ? (
             <SalaryTab company={company} />
+          ) : current === 'workplace' ? (
+            <WorkplaceTab company={company} />
           ) : (
             <OverviewTab company={company} />
           )}

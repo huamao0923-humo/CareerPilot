@@ -6,12 +6,12 @@ import { clearSessionCookie, SESSION_COOKIE } from '@/lib/session';
 /** 瀏覽器可以呼叫的後端路徑；不在清單上的一律 404。 */
 const ALLOWED: Record<string, RegExp[]> = {
   GET: [
-    /^companies(\/search|\/industries|\/\d+(\/salaries|\/progress)?)?$/,
+    /^companies(\/search|\/industries|\/\d+(\/salaries|\/progress|\/workplace)?)?$/,
     /^roles(\/[a-z0-9-]+(\/qa)?)?$/,
     /^interviews(\/[0-9a-f-]{36})?$/,
     /^stats\/overview$/,
-    /^me(\/submissions|\/progress|\/qa)?$/,
-    /^admin\/(submissions|reports|editorial|qa|progress)$/,
+    /^me(\/submissions|\/progress|\/workplace|\/qa)?$/,
+    /^admin\/(submissions|reports|editorial|qa|progress|workplace)$/,
   ],
   POST: [
     /^auth\/((forgot|reset)-password|verify-email)$/,
@@ -23,11 +23,11 @@ const ALLOWED: Record<string, RegExp[]> = {
     /^admin\/submissions\/\d+\/actions$/,
     /^admin\/reports\/\d+\/resolve$/,
     /^admin\/(editorial|qa)\/\d+\/actions$/,
-    /^admin\/progress\/actions$/,
+    /^admin\/(progress|workplace)\/actions$/,
   ],
-  PUT: [/^me\/progress\/\d+$/],
+  PUT: [/^me\/(progress|workplace)\/\d+$/],
   PATCH: [/^me$/],
-  DELETE: [/^me(\/(submissions|progress|qa)\/\d+|\/login-methods\/(google|line))?$/],
+  DELETE: [/^me(\/(submissions|progress|workplace|qa)\/\d+|\/login-methods\/(google|line))?$/],
 };
 
 async function proxy(request: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {

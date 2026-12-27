@@ -21,6 +21,9 @@ import type {
   SalaryTiming,
   SubmissionStatus,
   WaitBand,
+  WorkplaceAnswer,
+  WorkplaceEmployment,
+  WorkplaceQuestion,
   YearsBand,
 } from '@careerpilot/shared';
 
@@ -137,6 +140,29 @@ export const PROGRESS_ACTIONS = [
   'INCLUDE',
   'EXCLUDE',
 ] satisfies ProgressReview['action'][];
+export const WORKPLACE_EMPLOYMENTS = [
+  'CURRENT',
+  'FORMER',
+] satisfies WorkplaceEmployment[];
+/** 由有利到不利，統計時依這個順序找中位數 */
+export const WORKPLACE_ANSWERS = [
+  'YES',
+  'PARTLY',
+  'NO',
+] satisfies WorkplaceAnswer[];
+/** 也是資料表的欄位名稱 */
+export const WORKPLACE_QUESTIONS = [
+  'afterHours',
+  'leave',
+  'voice',
+  'raise',
+  'criteria',
+  'transfer',
+  'mentor',
+  'hours',
+  'funding',
+  'bond',
+] satisfies WorkplaceQuestion[];
 export const QA_KINDS = ['QUESTION', 'ANSWER'] satisfies QaKind[];
 export const QA_ACTIONS = [
   'APPROVE',

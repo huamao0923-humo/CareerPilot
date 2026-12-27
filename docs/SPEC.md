@@ -24,15 +24,16 @@ API 型別以 `packages/shared/index.d.ts` 為唯一合約，前後端都不得�
 | `/salary/roles/[slug]` | 單一職務：網友統計 + 勞動部各行業薪資 |
 | `/salary/map` | 各縣市、各年齡層年薪中位數地圖；年薪落點計算（只在瀏覽器計算） |
 | `/salary/offer` | Offer 比較工具，免登入，資料不上傳 |
-| `/companies`、`/companies/[id]` | 公司搜尋；公司頁有總覽、面試、薪資三個分頁（`?tab=`） |
+| `/companies`、`/companies/[id]` | 公司搜尋；公司頁有總覽、面試、薪資、工作體驗四個分頁（`?tab=`） |
 | `/jobs` | 台灣就業通公開職缺的縣市、鄉鎮市區地圖與列表，每筆連到原始頁面 |
 | `/share` | 一張短表單，`?from=interview` 或 `?from=salary` 決定先展開哪一段 |
 | `/progress` | 我的應徵紀錄（需登入，不收錄）：自己的進度清單、更新結果、刪除 |
 | `/progress/new` | 進度回報表單；`?company=<id>&role=<slug>` 帶好公司與職務 |
+| `/workplace/new` | 工作體驗回報表單（需登入，不收錄）；`?company=<id>` 帶好公司，填過的會帶出上次的回答 |
 | `/verify-email` | 按下按鈕才驗證，避免信箱的連結掃描用掉連結 |
 | `/login`、`/register`、`/forgot-password`、`/reset-password` | 帳號；登入與註冊頁另有 Google、LINE 按鈕（設定金鑰後才出現） |
 | `/register/complete` | 第一次用第三方登入、對方沒有提供 Email 時補填 |
-| `/profile` | 我的投稿與狀態、確認內容、刪除投稿、解鎖期限、登入方式、刪除帳號 |
+| `/profile` | 我的投稿與狀態、確認內容、刪除投稿、我的工作體驗、解鎖期限、登入方式、刪除帳號 |
 | `/admin` | 審核台，僅 MODERATOR |
 | `/sources` | 資料來源總表：每個政府資料集用在哪裡、授權條款、編輯整理與推估的規則、地圖出處 |
 | `/privacy`、`/terms`、`/guidelines` | 政策頁，標示「草案，待律師確認」 |
@@ -141,6 +142,21 @@ API 型別以 `packages/shared/index.d.ts` 為唯一合約，前後端都不得�
 - 已知限制：統計是即時的，持續比對同一家公司的前後變化，推得出新增那一筆的等待級距與結果，但沒有身分、職稱或日期。第一階段接受，並在隱私頁寫明；每週集中審核可降低影響。
 - **未達門檻只寫「人數還不夠」，API 與畫面都不透露目前幾人、還差幾人。** 人數只給 3-4、5-9、10-19、20+ 四級，不給精確值。
 - 畫面註明：由網友自行回報、不含還在等的人、不代表公司的正式時程。
+
+## 工作體驗
+
+在職或離職 3 年內的人，點選回報一家公司的企業文化（3 題）、職涯發展（3 題）、教育訓練（4 題）。只問事實，沒有文字欄，也不收職務與部門：公司加職務容易認出是誰。
+
+**不合成總分，三項也不各自打分數。** 日後會收企業廣告，總分最容易被懷疑是花錢買的。廣告主不能影響這裡的內容、順序或是否顯示；企業自述要另外一區並標示清楚。
+
+**表** `workplace_reports`：id、userId（CASCADE）、companyId、employment（CURRENT / FORMER）、十題各一欄（YES / PARTLY / NO，可空，YES 對員工最有利）、reviewStatus、version、createdAt、updatedAt。userId + companyId 唯一；至少回答一題。題目清單在 `common/enums.ts`，題目與選項文字在前端 `lib/workplace.ts`。改變選項的意思時要換新的題目欄位，不能沿用舊回答。
+
+- `PUT /me/workplace/:companyId` 沒填過就新增，填過就整筆覆蓋。每人最多 10 家，只能選 ACTIVE 公司。
+- 送出就是同意計入統計，沒有私人紀錄的用途。單筆永遠不公開。
+- 計入條件：作者 Email 已驗證、reviewStatus = INCLUDED、公司 ACTIVE。內容有任何變動：version 加一、退回 PENDING。
+- 審核與進度回報相同：整頁計入或不計入，帶 version，寫入 `moderation_logs`（`workplaceReportId`，可空，刪除時清空）。審核員另外看得到這家公司近 30 天新增幾筆，用來判斷公司自己灌水。
+- 統計（`GET /companies/:id/workplace`）每題各自計算人數，同一個信箱算一人、取最近更新的一筆。滿 3 人：人數級距與中位數（偶數取較有利者）。滿 5 人：比例，四捨五入到 10%。未達門檻的題目不出現，不透露目前幾人。
+- 已知限制：和進度回報一樣，持續比對前後變化推得出新增那一筆的回答，但沒有身分。回報不會因為過了幾年自動淘汰。
 
 ## 職務問答
 

@@ -16,6 +16,7 @@ import type {
   MyProgress,
   MyQaPost,
   MySubmission,
+  MyWorkplace,
   Paginated,
   ProgressReview,
   ProgressReviewResult,
@@ -23,6 +24,7 @@ import type {
   RoleDetail,
   RoleItem,
   SaveProgress,
+  SaveWorkplace,
   SignupInput,
   SubmissionStatus,
 } from '@careerpilot/shared';
@@ -78,6 +80,9 @@ export const api = {
   updateProgress: (id: number, input: SaveProgress) =>
     request<MyProgress>('PUT', `/me/progress/${id}`, input),
   deleteProgress: (id: number) => request<void>('DELETE', `/me/progress/${id}`),
+  saveWorkplace: (companyId: number, input: SaveWorkplace) =>
+    request<MyWorkplace>('PUT', `/me/workplace/${companyId}`, input),
+  deleteWorkplace: (companyId: number) => request<void>('DELETE', `/me/workplace/${companyId}`),
 
   searchCompanies: (q: string, signal?: AbortSignal) =>
     request<CompanySearchItem[]>('GET', `/companies/search?${query({ q })}`, undefined, signal),
@@ -105,4 +110,6 @@ export const api = {
     request<AdminQaPost>('POST', `/admin/qa/${id}/actions`, input),
   reviewProgress: (input: ProgressReview) =>
     request<ProgressReviewResult>('POST', '/admin/progress/actions', input),
+  reviewWorkplace: (input: ProgressReview) =>
+    request<ProgressReviewResult>('POST', '/admin/workplace/actions', input),
 };

@@ -17,6 +17,7 @@ import { RolesModule } from './roles/roles.module';
 import { StatsModule } from './stats/stats.module';
 import { SubmissionsModule } from './submissions/submissions.module';
 import { UsersModule } from './users/users.module';
+import { WorkplaceModule } from './workplace/workplace.module';
 
 @Module({
   imports: [
@@ -37,6 +38,7 @@ import { UsersModule } from './users/users.module';
     EditorialModule,
     ProgressModule,
     QaModule,
+    WorkplaceModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ClientIpThrottlerGuard }],

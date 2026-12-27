@@ -16,6 +16,7 @@ import { SalaryReport } from '../submissions/salary-report.entity';
 import { Submission } from '../submissions/submission.entity';
 import { UserIdentity } from '../users/user-identity.entity';
 import { User } from '../users/user.entity';
+import { WorkplaceReport } from '../workplace/workplace-report.entity';
 import { Baseline1798156800000 } from './migrations/1798156800000-Baseline';
 import { EditorialItems1798243200000 } from './migrations/1798243200000-EditorialItems';
 import { JobOpenings1798329600000 } from './migrations/1798329600000-JobOpenings';
@@ -24,6 +25,7 @@ import { CompanyNotes1798502400000 } from './migrations/1798502400000-CompanyNot
 import { CompanyRegistry1798588800000 } from './migrations/1798588800000-CompanyRegistry';
 import { OfficialSalarySource1798675200000 } from './migrations/1798675200000-OfficialSalarySource';
 import { UserIdentities1798761600000 } from './migrations/1798761600000-UserIdentities';
+import { Workplace1798934400000 } from './migrations/1798934400000-Workplace';
 
 const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
 
@@ -47,6 +49,7 @@ export function databaseOptions(): PostgresConnectionOptions {
       JobOpening,
       ProgressReport,
       QaPost,
+      WorkplaceReport,
     ],
     migrations: [
       Baseline1798156800000,
@@ -57,6 +60,7 @@ export function databaseOptions(): PostgresConnectionOptions {
       CompanyRegistry1798588800000,
       OfficialSalarySource1798675200000,
       UserIdentities1798761600000,
+      Workplace1798934400000,
     ],
     synchronize: false,
     // 使用 PostgreSQL 內建的 gen_random_uuid()，不需要安裝任何擴充套件
