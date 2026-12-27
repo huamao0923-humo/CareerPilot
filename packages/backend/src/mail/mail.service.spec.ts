@@ -1,4 +1,5 @@
-import { escapeHtml, MailService } from './mail.service';
+import { escapeHtml } from './mail-html';
+import { MailService } from './mail.service';
 
 const send = jest.fn().mockResolvedValue({ error: null });
 jest.mock('resend', () => ({
@@ -33,13 +34,24 @@ describe('驗證信', () => {
     expect(
       await new MailService().sendEmailVerification('to@example.test', 'a b'),
     ).toBe(true);
-    const [[mail]] = send.mock.calls as [[{ subject: string; html: string }]];
+    const [[mail]] = send.mock.calls as [
+      [{ subject: string; html: string; text: string }],
+    ];
+    const link = 'https://www.example.test/verify-email?token=a%20b';
+    expect(mail.html.match(/href="[^"]*"/g)).toEqual([`href="${link}"`]);
     expect(mail.html).toContain(
-      'https://www.example.test/verify-email?token=a%20b',
+      'https://www.example.test/brand/email-header.jpg',
     );
-    expect(mail.subject + mail.html).not.toMatch(
-      /應徵|投稿|面試|薪資|公司|進度|求職/,
-    );
+    expect(mail.html).toContain('前往驗證 Email');
+    for (const body of [mail.html, mail.text]) {
+      expect(body).toContain(link);
+      expect(body).toContain('24 小時內');
+      expect(body).toContain('登入該帳號');
+      expect(body).toContain('忽略這封信');
+      expect(mail.subject + body).not.toMatch(
+        /應徵|投稿|面試|薪資|公司|進度|求職|to@example\.test/,
+      );
+    }
   });
 
   it('沒有設定郵件金鑰時不寄，並回傳 false', async () => {

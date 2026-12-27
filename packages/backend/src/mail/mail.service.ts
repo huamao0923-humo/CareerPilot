@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Resend } from 'resend';
 import { readAppEnv } from '../config/env';
+import { escapeHtml, verificationEmailHtml } from './mail-html';
 
 @Injectable()
 export class MailService {
@@ -24,14 +25,13 @@ export class MailService {
 
   /** 收件人還沒證明是本人，所以不放註冊者填的暱稱，也不提這個帳號會用來做什麼 */
   sendEmailVerification(to: string, token: string): Promise<boolean> {
-    const link = `${readAppEnv().webUrl}/verify-email?token=${encodeURIComponent(token)}`;
+    const { webUrl } = readAppEnv();
+    const link = `${webUrl}/verify-email?token=${encodeURIComponent(token)}`;
     return this.send(
       to,
       '【職場天眼】請驗證您的 Email',
-      `<p>您好：</p>
-<p>有人用這個 Email 註冊了帳號。如果是您本人，請在 24 小時內點選以下連結，登入該帳號後完成驗證：</p>
-<p><a href="${escapeHtml(link)}">驗證 Email</a></p>
-<p>如果不是您本人，請忽略這封信。</p>`,
+      verificationEmailHtml(webUrl, link),
+      `如果是您使用這個信箱註冊職場天眼，請在 24 小時內開啟以下連結，登入該帳號完成驗證。\n\n${link}\n\n若您沒有註冊，請直接忽略這封信。`,
     );
   }
 
@@ -57,6 +57,7 @@ export class MailService {
     to: string,
     subject: string,
     html: string,
+    text?: string,
   ): Promise<boolean> {
     const { RESEND_API_KEY, MAIL_FROM } = process.env;
     if (!RESEND_API_KEY || !MAIL_FROM) {
@@ -68,6 +69,7 @@ export class MailService {
       to,
       subject,
       html,
+      text,
     });
     if (error) {
       this.logger.error(`寄信失敗：${error.name}`);
@@ -75,13 +77,4 @@ export class MailService {
     }
     return true;
   }
-}
-
-export function escapeHtml(text: string): string {
-  return text
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
 }
