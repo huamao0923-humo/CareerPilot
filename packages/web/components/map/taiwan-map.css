@@ -1,0 +1,26 @@
+.taiwan-map [data-area] { cursor: pointer; }
+.map-face {
+  visibility: hidden;
+  opacity: 0;
+  filter: brightness(1.12) drop-shadow(0 2px 0 #164879b3) drop-shadow(0 5px 4px #002a6859);
+}
+.map-face[data-raised='true'] {
+  visibility: visible;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .map-face, .map-label {
+    transition: transform 190ms cubic-bezier(.2,.8,.2,1), opacity 150ms, visibility 190ms;
+  }
+  .map-face[data-raised='true'], .map-label[data-raised='true'] {
+    transform: translateY(-8px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .taiwan-map + .chart-tip {
+    animation: map-tip-arrive .18s ease-out;
+  }
+  @keyframes map-tip-arrive {
+    from { opacity: .25; margin-top: 5px; }
+  }
+}

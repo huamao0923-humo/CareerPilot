@@ -1,8 +1,10 @@
 import Link from 'next/link';
+import { useId } from 'react';
 import { levelOf, toLevels } from '@/lib/choropleth';
 import type { MapArea, MapShape } from '@/lib/maps/types';
 import { cn } from '@/lib/utils';
-import { HoverTip } from './HoverTip';
+import { HoverTip, MapLift } from './HoverTip';
+import './taiwan-map.css';
 
 interface TaiwanMapProps {
   shape: MapShape;
@@ -48,11 +50,13 @@ export function TaiwanMap({
   selected,
   className,
 }: TaiwanMapProps) {
+  const mapId = useId();
   const ranges = toLevels(Object.values(values));
-  const areas = shape.areas.map((area) => {
+  const areas = shape.areas.map((area, index) => {
     const value = values[area.name];
     return {
       ...area,
+      areaId: `${mapId}-area-${index}`,
       tip: `${area.name}　${value === undefined ? emptyLabel : format(value)}`,
       level: value === undefined ? undefined : levelOf(value, ranges),
       inset: shape.insets.find((box) => isInside(area, box)),
@@ -63,11 +67,11 @@ export function TaiwanMap({
   return (
     <div className={className}>
       <HoverTip chartKey={label}>
-        <svg viewBox={`0 0 ${shape.width} ${shape.height}`} role="group" aria-label={label} className="h-auto w-full">
+        <svg viewBox={`0 0 ${shape.width} ${shape.height}`} role="group" aria-label={label} className="taiwan-map h-auto w-full overflow-visible">
           {shape.insets.map((box) => (
             <rect key={box.y} {...box} rx={8} fill="none" stroke="var(--border)" strokeDasharray="4 3" />
           ))}
-          {areas.map(({ name, path, tip, level, inset }) => {
+          {areas.map(({ name, path, tip, level, inset, areaId }) => {
             const fill = level ? `var(--map-${level})` : NO_DATA;
             return (
               <Link
@@ -78,6 +82,7 @@ export function TaiwanMap({
                 aria-label={tip.replace('　', '，')}
                 aria-current={name === selected ? 'true' : undefined}
                 data-tip={tip}
+                data-area={areaId}
                 className="group outline-none"
               >
                 {/* 離島太小：整個外框都可以點，並用同色描邊加粗 */}
@@ -91,13 +96,13 @@ export function TaiwanMap({
                   />
                 )}
                 <path
+                  id={areaId}
                   d={path}
                   fill={fill}
                   stroke={inset ? fill : 'var(--card)'}
                   strokeWidth={inset ? 3 : 1.25}
                   strokeLinejoin="round"
                   className={cn(
-                    'transition-[filter] group-hover:brightness-110',
                     !inset && 'group-focus-visible:stroke-brand-navy group-focus-visible:[stroke-width:3px]'
                   )}
                 />
@@ -111,9 +116,13 @@ export function TaiwanMap({
               <path d={outlined.path} stroke="var(--brand-navy)" strokeWidth={3} />
             </g>
           )}
+          {/* 只讓上層副本移動，避免滑鼠在縣市邊界反覆移入移出。 */}
+          <g aria-hidden className="pointer-events-none">
+            {areas.map(({ areaId }) => <MapLift key={areaId} area={areaId} />)}
+          </g>
           {/* 標籤最後畫，才不會被相鄰的區域蓋住 */}
           <g aria-hidden className="pointer-events-none font-semibold" fontSize={FONT_SIZE} textAnchor="middle" dominantBaseline="central">
-            {areas.map(({ name, x, y, w, h, level, inset }) => {
+            {areas.map(({ name, x, y, w, h, level, inset, areaId }) => {
               if (inset) {
                 return (
                   <text key={name} x={inset.x + inset.width / 2} y={inset.y - 9} className="fill-foreground">
@@ -137,16 +146,17 @@ export function TaiwanMap({
               const shift = LABEL_SHIFT[name] ?? { x: 0, y: 0 };
               const onDark = level !== undefined && level >= 3;
               return (
-                <text
-                  key={name}
-                  x={x + shift.x}
-                  y={y + shift.y}
-                  className={onDark ? 'fill-white' : 'fill-foreground'}
-                  // 白字疊在中間色階上對比不足，字的外緣補深色
-                  {...(onDark && { stroke: 'var(--map-5)', strokeWidth: 3, strokeLinejoin: 'round', paintOrder: 'stroke' })}
-                >
-                  {name}
-                </text>
+                <MapLift key={name} area={areaId}>
+                  <text
+                    x={x + shift.x}
+                    y={y + shift.y}
+                    className={onDark ? 'fill-white' : 'fill-foreground'}
+                    // 白字疊在中間色階上對比不足，字的外緣補深色
+                    {...(onDark && { stroke: 'var(--map-5)', strokeWidth: 3, strokeLinejoin: 'round', paintOrder: 'stroke' })}
+                  >
+                    {name}
+                  </text>
+                </MapLift>
               );
             })}
           </g>

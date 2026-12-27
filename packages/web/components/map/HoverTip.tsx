@@ -1,12 +1,25 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 
 interface Tip {
   text: string;
+  area: string | null;
   x: number;
   y: number;
+}
+
+const ActiveArea = createContext<string | null>(null);
+
+/** 圖形和區內文字跟著同一個提示框浮起，原始連結保留在原位。 */
+export function MapLift({ area, children }: { area: string; children?: React.ReactNode }) {
+  const active = useContext(ActiveArea) === area;
+  return (
+    <g className={children ? 'map-label' : 'map-face'} data-raised={active}>
+      {children ?? <use href={`#${area}`} />}
+    </g>
+  );
 }
 
 /**
@@ -38,7 +51,7 @@ export function HoverTip({ chartKey, className, children }: { chartKey?: string;
     const x = (point?.clientX ?? shape.left + shape.width / 2) - frame.left;
     const y = (point?.clientY ?? shape.top + shape.height / 2) - frame.top;
     // 提示框置中在游標上方，靠邊時往內移，避免超出畫面
-    setTip({ text, x: Math.min(Math.max(x, 80), Math.max(frame.width - 80, 80)), y });
+    setTip({ text, area: mark.getAttribute('data-area'), x: Math.min(Math.max(x, 80), Math.max(frame.width - 80, 80)), y });
   };
 
   return (
@@ -57,11 +70,11 @@ export function HoverTip({ chartKey, className, children }: { chartKey?: string;
         setTip(null);
       }}
     >
-      {children}
+      <ActiveArea.Provider value={tip?.area ?? null}>{children}</ActiveArea.Provider>
       {tip && (
         <div
           aria-hidden
-          className="pointer-events-none absolute z-10 w-max max-w-60 -translate-x-1/2 -translate-y-[calc(100%+12px)] rounded-[var(--radius-sm)] bg-brand-navy px-3 py-2 text-xs font-semibold whitespace-pre-line text-white shadow-lift"
+          className="chart-tip pointer-events-none absolute z-10 w-max max-w-60 -translate-x-1/2 -translate-y-[calc(100%+12px)] rounded-[var(--radius-sm)] bg-brand-navy px-3 py-2 text-xs font-semibold whitespace-pre-line text-white shadow-lift"
           style={{ left: tip.x, top: tip.y }}
         >
           {tip.text}
