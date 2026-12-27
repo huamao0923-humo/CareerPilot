@@ -23,7 +23,7 @@ export function CompanyNotes({ content, topic }: { content: Content | null; topi
     <section>
       <SectionHeader
         title={TITLE[topic]}
-        description={`依公司官網、政府與交易所的公開資料整理，和網友投稿分開計算。整理日期 ${formatDate(content.writtenAt)}。`}
+        description={`依公司官網、招考簡章、政府與交易所的公開資料整理，和網友投稿分開計算。整理日期 ${formatDate(content.writtenAt)}。`}
         action={<EditorialBadge />}
       />
       <div className="space-y-6">

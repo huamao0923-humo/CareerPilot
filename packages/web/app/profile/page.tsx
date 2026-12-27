@@ -1,25 +1,36 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ClipboardList, LockKeyhole, LockKeyholeOpen } from 'lucide-react';
-import type { Me, MyQaPost, MySubmission } from '@careerpilot/shared';
+import type { LoginMethods, Me, MyQaPost, MySubmission } from '@careerpilot/shared';
 import { Container } from '@/components/blocks/Container';
 import { PageHeader } from '@/components/blocks/PageHeader';
+import { getLoginProviders } from '@/components/blocks/SocialLogin';
 import { AccountSettings } from '@/components/profile/AccountSettings';
+import { LoginMethodsSettings } from '@/components/profile/LoginMethodsSettings';
 import { MyQa } from '@/components/profile/MyQa';
 import { MySubmissions } from '@/components/profile/MySubmissions';
 import { Button } from '@/components/ui/button';
 import { getForMember } from '@/lib/backend';
 import { formatDate } from '@/lib/format';
+import { isLoginProvider, oauthErrorMessage, PROVIDER_NAMES } from '@/lib/oauth';
 
 export const metadata: Metadata = { title: '我的投稿與帳號', robots: { index: false } };
 
-export default async function ProfilePage() {
-  const [me, submissions, posts] = await Promise.all([
+export default async function ProfilePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ oauth?: string | string[]; linked?: string | string[] }>;
+}) {
+  const { oauth, linked } = await searchParams;
+  const [me, submissions, posts, loginMethods, { providers }] = await Promise.all([
     getForMember<Me>('/me', '/profile'),
     getForMember<MySubmission[]>('/me/submissions', '/profile'),
     getForMember<MyQaPost[]>('/me/qa', '/profile'),
+    getForMember<LoginMethods>('/me/login-methods', '/profile'),
+    getLoginProviders(),
   ]);
-  if (!me || !submissions || !posts) throw new Error('讀不到帳號資料');
+  if (!me || !submissions || !posts || !loginMethods) throw new Error('讀不到帳號資料');
+  const justLinked = [linked].flat()[0];
 
   return (
     <>
@@ -39,7 +50,19 @@ export default async function ProfilePage() {
         <AccessStatus me={me} />
         <MySubmissions initial={submissions} />
         <MyQa posts={posts} />
-        <AccountSettings user={me} />
+        <AccountSettings user={me} hasPassword={loginMethods.password}>
+          <LoginMethodsSettings
+            initial={loginMethods}
+            emailVerified={me.emailVerified}
+            available={providers}
+            notice={
+              isLoginProvider(justLinked) && loginMethods.linked.includes(justLinked)
+                ? `已連結 ${PROVIDER_NAMES[justLinked]}，之後可以用它登入。`
+                : undefined
+            }
+            error={oauthErrorMessage([oauth].flat()[0])}
+          />
+        </AccountSettings>
       </Container>
     </>
   );

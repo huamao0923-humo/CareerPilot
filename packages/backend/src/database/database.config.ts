@@ -14,6 +14,7 @@ import { OccupationWage } from '../roles/occupation-wage.entity';
 import { InterviewReport } from '../submissions/interview-report.entity';
 import { SalaryReport } from '../submissions/salary-report.entity';
 import { Submission } from '../submissions/submission.entity';
+import { UserIdentity } from '../users/user-identity.entity';
 import { User } from '../users/user.entity';
 import { Baseline1798156800000 } from './migrations/1798156800000-Baseline';
 import { EditorialItems1798243200000 } from './migrations/1798243200000-EditorialItems';
@@ -21,6 +22,8 @@ import { JobOpenings1798329600000 } from './migrations/1798329600000-JobOpenings
 import { Exchange1798416000000 } from './migrations/1798416000000-Exchange';
 import { CompanyNotes1798502400000 } from './migrations/1798502400000-CompanyNotes';
 import { CompanyRegistry1798588800000 } from './migrations/1798588800000-CompanyRegistry';
+import { OfficialSalarySource1798675200000 } from './migrations/1798675200000-OfficialSalarySource';
+import { UserIdentities1798761600000 } from './migrations/1798761600000-UserIdentities';
 
 const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
 
@@ -30,6 +33,7 @@ export function databaseOptions(): PostgresConnectionOptions {
     ...connectionOptions(process.env),
     entities: [
       User,
+      UserIdentity,
       Company,
       OfficialSalary,
       OccupationWage,
@@ -51,6 +55,8 @@ export function databaseOptions(): PostgresConnectionOptions {
       Exchange1798416000000,
       CompanyNotes1798502400000,
       CompanyRegistry1798588800000,
+      OfficialSalarySource1798675200000,
+      UserIdentities1798761600000,
     ],
     synchronize: false,
     // 使用 PostgreSQL 內建的 gen_random_uuid()，不需要安裝任何擴充套件

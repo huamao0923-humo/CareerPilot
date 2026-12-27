@@ -5,8 +5,10 @@ import type {
   EditorialContent,
   EditorialStatus,
   InterviewResult,
+  LoginProvider,
   Market,
   ModerationAction,
+  OfficialSalary,
   OvertimeLevel,
   ProgressOutcome,
   ProgressReview,
@@ -23,6 +25,10 @@ import type {
 } from '@careerpilot/shared';
 
 export const ROLES = ['USER', 'MODERATOR'] satisfies Role[];
+export const LOGIN_PROVIDERS = ['google', 'line'] satisfies LoginProvider[];
+export const OFFICIAL_SALARY_SOURCES = ['OPENAPI', 'MOPS'] satisfies Array<
+  OfficialSalary['source']
+>;
 export const MARKETS = [
   'TWSE',
   'TPEX',

@@ -3,7 +3,7 @@ import { EmptyState } from '@/components/blocks/EmptyState';
 import { OfficialDataCard, OfficialSourceNote } from '@/components/blocks/OfficialDataCard';
 import { SectionHeader } from '@/components/blocks/SectionHeader';
 import { formatChangePct, formatWan } from '@/lib/format';
-import { isListed } from '@/lib/sources';
+import { isListed, LISTED_SALARY_SOURCES, salarySource } from '@/lib/sources';
 
 const SCOPE = '全公司非主管全時員工的全年薪資，不分職務';
 
@@ -21,7 +21,7 @@ export function OfficialPay({ company }: { company: CompanyDetail }) {
             label="薪資中位數"
             value={official.medianAnnual === null ? '無資料' : formatWan(official.medianAnnual)}
             year={official.year}
-            source={market}
+            source={salarySource(official, market)}
             scope={SCOPE}
           >
             {official.medianChangePct !== null && (
@@ -34,7 +34,7 @@ export function OfficialPay({ company }: { company: CompanyDetail }) {
             label="薪資平均數"
             value={official.averageAnnual === null ? '無資料' : formatWan(official.averageAnnual)}
             year={official.year}
-            source={market}
+            source={salarySource(official, market)}
             scope={SCOPE}
           >
             <p className="mt-1.5 text-sm text-muted-foreground">
@@ -75,7 +75,7 @@ function IndustryComparison({ company: { industry, industryOfficial, official } 
             : `，這家公司比它${difference > 0 ? '高' : '低'} ${Math.abs(difference)}%。`}
       </p>
       <div className="mt-3">
-        <OfficialSourceNote year={year} sources={['TWSE', 'TPEX']} />
+        <OfficialSourceNote year={year} sources={LISTED_SALARY_SOURCES} />
       </div>
     </div>
   );

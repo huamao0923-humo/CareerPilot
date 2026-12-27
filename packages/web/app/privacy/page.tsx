@@ -26,6 +26,11 @@ export default function PrivacyPage() {
             Email、暱稱、密碼（只存 bcrypt 雜湊，我們看不到原文）、建立時間、Email 驗證時間、解鎖期限。
           </li>
           <li>
+            <strong>用 Google 或 LINE 登入：</strong>
+            對方給我們的帳號識別碼。Google 另外提供你的 Email；LINE 不提供，所以第一次登入要請你自己填。我們不要求也不保存你的姓名、照片與好友名單，也不會在你的
+            Google 或 LINE 上發文或傳訊息。
+          </li>
+          <li>
             <strong>投稿：</strong>
             公司、職務、職稱、城市、面試內容、薪資數字，以及送出、審核與公開的時間。投稿在資料庫中會連到你的帳號，審核員介面不顯示你的
             Email。
@@ -89,7 +94,8 @@ export default function PrivacyPage() {
 
       <PolicySection title="Cookie">
         <p>
-          我們只使用一個必要的 cookie（cp_session）來維持登入，效期 24 小時。目前沒有使用廣告或分析追蹤工具。
+          我們只使用必要的 cookie：cp_session 用來維持登入，效期 24 小時；用 Google 或 LINE 登入時，另外用
+          cp_oauth（10 分鐘）與 cp_signup（15 分鐘）確認是同一個瀏覽器，完成後清除。目前沒有使用廣告或分析追蹤工具。
         </p>
         <p>
           <Link href="/salary/offer">Offer 比較工具</Link>在你的瀏覽器裡計算，輸入的數字不會傳到我們的伺服器。
@@ -98,7 +104,7 @@ export default function PrivacyPage() {
 
       <PolicySection title="委外服務">
         <p>
-          寄信使用 Resend，它會收到你的 Email 與信件內容。網站與資料庫的主機服務商及所在地區：
+          寄信使用 Resend，它會收到你的 Email 與信件內容。選擇用 Google 或 LINE 登入時，會連到對方的網站，對方會知道你使用本站，並依它自己的隱私權政策處理。網站與資料庫的主機服務商及所在地區：
           <ToFill>確認部署環境後補上</ToFill>。
         </p>
       </PolicySection>
@@ -109,6 +115,7 @@ export default function PrivacyPage() {
             你可以在<Link href="/profile">我的投稿與帳號</Link>
             查看投稿與問答、修改暱稱、刪除單篇投稿或問答，或刪除整個帳號。刪除提問時，底下的回答會一起刪除。
           </li>
+          <li>你可以在同一頁解除 Google 或 LINE 的連結，解除後立即刪除帳號識別碼。</li>
           <li>
             你可以在<Link href="/progress">我的應徵紀錄</Link>
             修改或刪除每一筆紀錄，也可以隨時取消計入統計。取消或刪除後，就不再計入。

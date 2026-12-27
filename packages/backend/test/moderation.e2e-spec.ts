@@ -255,6 +255,30 @@ describe('審核與檢舉（e2e）', () => {
       expect(await accessDays(author.token)).toBeCloseTo(28, 1);
     });
 
+    it('免費開放期間通過的投稿，14 天從開放結束後起算並照常累加', async () => {
+      const { id, author } = await newSubmission();
+      const second = await submit(t, author.token, {
+        companyId,
+        salary: salary(),
+      });
+      const stored = async () => {
+        const [{ accessUntil }] = await t.db.query<[{ accessUntil: Date }]>(
+          'SELECT "accessUntil" FROM users WHERE id = $1',
+          [author.id],
+        );
+        return accessUntil.toISOString();
+      };
+      process.env.OPEN_ACCESS_UNTIL = '2999-12-01';
+      try {
+        await moderate(t, moderator, id, 'APPROVE');
+        expect(await stored()).toBe('2999-12-15T15:59:59.000Z');
+        await moderate(t, moderator, second.id, 'APPROVE');
+        expect(await stored()).toBe('2999-12-29T15:59:59.000Z');
+      } finally {
+        process.env.OPEN_ACCESS_UNTIL = '';
+      }
+    });
+
     it('退回不給天數', async () => {
       const { id, author } = await newSubmission();
       await moderate(t, moderator, id, 'REJECT', '退回原因');

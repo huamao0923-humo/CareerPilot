@@ -11,7 +11,7 @@ import { api } from '@/lib/api';
 import { ApiRequestError, readableError } from '@/lib/api-error';
 
 /** 按下按鈕才驗證：信箱的連結掃描會先打開網址，自動驗證會把連結用掉。 */
-export function VerifyEmailForm({ token }: { token: string }) {
+export function VerifyEmailForm({ token, email }: { token: string; email: string }) {
   const [error, setError] = useState('');
   const [linkInvalid, setLinkInvalid] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -36,7 +36,7 @@ export function VerifyEmailForm({ token }: { token: string }) {
   };
 
   return (
-    <AuthCard title="驗證 Email" description="確認這是你的信箱。驗證後，你同意計入統計的進度回報才會送審核。">
+    <AuthCard title="驗證 Email" description={`確認 ${email} 是你的信箱。驗證後，你同意計入統計的進度回報才會送審核。`}>
       {verified ? (
         <div className="space-y-5">
           <p
@@ -55,9 +55,12 @@ export function VerifyEmailForm({ token }: { token: string }) {
         <form onSubmit={handleSubmit} className="space-y-5">
           <FormError message={error} />
           {linkInvalid && (
-            <Link href="/profile" className="block text-sm font-semibold text-primary underline underline-offset-4">
-              到帳號頁重寄驗證信
-            </Link>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              <Link href="/profile" className="font-semibold text-primary underline underline-offset-4">
+                到帳號頁重寄驗證信
+              </Link>
+              。如果要驗證的是另一個帳號，請先登出，再重新打開信中的連結。
+            </p>
           )}
           <Button type="submit" className="w-full" disabled={loading}>
             {loading && <Loader2 className="animate-spin" />} 驗證我的 Email

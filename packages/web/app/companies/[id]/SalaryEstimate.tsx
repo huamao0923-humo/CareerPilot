@@ -5,6 +5,7 @@ import { OfficialSourceNote } from '@/components/blocks/OfficialDataCard';
 import { SectionHeader } from '@/components/blocks/SectionHeader';
 import { Badge } from '@/components/ui/badge';
 import { formatAnnualBand, formatWan } from '@/lib/format';
+import { LISTED_SALARY_SOURCES } from '@/lib/sources';
 
 const VISIBLE_ROWS = 8;
 
@@ -58,7 +59,7 @@ export function SalaryEstimate({ estimate }: { estimate: CompanySalaryEstimate |
         )}
         <p>行業平均包含各種年資與大小公司，新人通常會比較低。</p>
         <OfficialSourceNote year={wageYear} sources={['MOL']} />
-        {company && <OfficialSourceNote year={company.year} sources={['TWSE', 'TPEX']} />}
+        {company && <OfficialSourceNote year={company.year} sources={LISTED_SALARY_SOURCES} />}
       </div>
     </section>
   );

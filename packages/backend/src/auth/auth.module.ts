@@ -7,6 +7,9 @@ import { User } from '../users/user.entity';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { JwtStrategy } from './jwt.strategy';
+import { OAuthClientService } from './oauth-client';
+import { OAuthController } from './oauth.controller';
+import { OAuthService } from './oauth.service';
 
 @Module({
   imports: [
@@ -19,8 +22,8 @@ import { JwtStrategy } from './jwt.strategy';
     }),
     MailModule,
   ],
-  controllers: [AuthController],
-  providers: [AuthService, JwtStrategy],
-  exports: [AuthService],
+  controllers: [AuthController, OAuthController],
+  providers: [AuthService, JwtStrategy, OAuthClientService, OAuthService],
+  exports: [AuthService, OAuthService],
 })
 export class AuthModule {}

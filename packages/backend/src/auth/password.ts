@@ -14,14 +14,10 @@ const dummyHash = hashPassword('no-such-account');
 
 export async function verifyPassword(
   password: string,
-  hash: string | undefined,
+  hash: string | null | undefined,
 ): Promise<boolean> {
   const matches = await bcrypt.compare(password, hash ?? (await dummyHash));
-  return (
-    matches &&
-    hash !== undefined &&
-    Buffer.byteLength(password) <= MAX_PASSWORD_BYTES
-  );
+  return matches && !!hash && Buffer.byteLength(password) <= MAX_PASSWORD_BYTES;
 }
 
 export function IsNewPassword(): PropertyDecorator {

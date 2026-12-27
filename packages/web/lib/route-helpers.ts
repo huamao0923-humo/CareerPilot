@@ -30,13 +30,22 @@ export async function relay(res: Response): Promise<NextResponse> {
   return relayed;
 }
 
-/** 登入與註冊共用：token 只寫進 httpOnly cookie，回給瀏覽器的只有 user。 */
-export async function authenticate(request: NextRequest, path: '/auth/login' | '/auth/signup') {
+/** 導向站內路徑或第三方登入頁。request.url 的主機固定是 localhost，所以站內一律用相對路徑。 */
+export function redirectTo(location: string) {
+  return new NextResponse(null, { status: 303, headers: { ...PRIVATE, location } });
+}
+
+/** 登入與註冊共用：token 只寫進 httpOnly cookie，回給瀏覽器的只有 user。body 未指定時原樣轉交。 */
+export async function authenticate(
+  request: NextRequest,
+  path: '/auth/login' | '/auth/signup' | '/auth/oauth/complete',
+  body?: string,
+) {
   if (!isSameOrigin(request)) return errorResponse(403, '不接受來自其他網站的請求');
   try {
     const res = await callBackend(path, {
       method: 'POST',
-      body: await request.text(),
+      body: body ?? (await request.text()),
       clientIp: getClientIp(request.headers),
     });
     if (!res.ok) return await relay(res);

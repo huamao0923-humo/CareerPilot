@@ -14,7 +14,7 @@ import { findFormError } from '@/lib/form';
 
 const linkClass = 'font-semibold text-primary underline underline-offset-4';
 
-export default function RegisterForm({ from }: { from: string }) {
+export default function RegisterForm({ from, social }: { from: string; social: React.ReactNode }) {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -58,6 +58,7 @@ export default function RegisterForm({ from }: { from: string }) {
         </>
       }
     >
+      {social}
       <form noValidate onSubmit={handleSubmit} className="space-y-5">
         <div className="space-y-2">
           <Label htmlFor="email">Email</Label>

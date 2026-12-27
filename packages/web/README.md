@@ -21,4 +21,4 @@
 
 - Server Component 用 `lib/backend.ts`：`getPublic`（共用快取，只放官方資料與統計）、`getForVisitor`（依身分或搜尋條件而不同，或含有投稿內容，不快取）、`getForMember`（需登入）。`null` 只代表 404，其他失敗一律拋出。
 - 瀏覽器用 `lib/api.ts`，經 `app/api/[...path]` 的允許清單轉給後端；錯誤用 `readableError` 轉成中文。
-- 登入 token 只存在 httpOnly cookie，不會交給瀏覽器端程式。
+- 登入 token 只存在 httpOnly cookie，不會交給瀏覽器端程式。第三方登入走 `app/api/auth/oauth`，規則見 `docs/SPEC.md`「第三方登入」。

@@ -36,7 +36,7 @@ export default function TermsPage() {
 
       <PolicySection title="帳號">
         <ul>
-          <li>請使用自己的 Email 註冊並保管密碼。</li>
+          <li>請使用自己的 Email、Google 或 LINE 帳號註冊，並保管好密碼與這些帳號。</li>
           <li>不得建立多個帳號來灌水、影響薪資或進度統計，或重複取得解鎖天數。</li>
         </ul>
       </PolicySection>
@@ -64,7 +64,7 @@ export default function TermsPage() {
         </p>
         <p>
           開放期間以外，面試心得未解鎖時只顯示開頭與題目數。每篇投稿第一次通過審核，會讓你的帳號增加
-          14 天全文閱讀期限；期限可以累加，不能折現或轉讓。
+          14 天全文閱讀期限；免費開放期間內通過的投稿，從通過當時公告的開放結束日之後開始算，之後開放日期延後也不會順延。期限可以累加，不能折現或轉讓。
         </p>
       </PolicySection>
 

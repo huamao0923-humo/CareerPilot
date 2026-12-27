@@ -30,8 +30,9 @@ API 型別以 `packages/shared/index.d.ts` 為唯一合約，前後端都不得�
 | `/progress` | 我的應徵紀錄（需登入，不收錄）：自己的進度清單、更新結果、刪除 |
 | `/progress/new` | 進度回報表單；`?company=<id>&role=<slug>` 帶好公司與職務 |
 | `/verify-email` | 按下按鈕才驗證，避免信箱的連結掃描用掉連結 |
-| `/login`、`/register`、`/forgot-password`、`/reset-password` | 帳號 |
-| `/profile` | 我的投稿與狀態、確認內容、刪除投稿、解鎖期限、刪除帳號 |
+| `/login`、`/register`、`/forgot-password`、`/reset-password` | 帳號；登入與註冊頁另有 Google、LINE 按鈕（設定金鑰後才出現） |
+| `/register/complete` | 第一次用第三方登入、對方沒有提供 Email 時補填 |
+| `/profile` | 我的投稿與狀態、確認內容、刪除投稿、解鎖期限、登入方式、刪除帳號 |
 | `/admin` | 審核台，僅 MODERATOR |
 | `/privacy`、`/terms`、`/guidelines` | 政策頁，標示「草案，待律師確認」 |
 | `/dev` | 測試入口與一鍵登入。檔名是 `*.dev.tsx`、`*.dev.ts`，只有 `next dev` 認得，正式建置沒有這條路由（CI 會檢查） |
@@ -40,9 +41,10 @@ API 型別以 `packages/shared/index.d.ts` 為唯一合約，前後端都不得�
 
 ## 資料表（`synchronize` 永遠關閉，只用 migration）
 
-- `users`：email、password（`select: false`）、nickname、role、accessUntil、tokenVersion、重設密碼 token **雜湊**與到期。
+- `users`：email、password（`select: false`；只用第三方登入的帳號為 null）、nickname、role、accessUntil、tokenVersion、重設密碼 token **雜湊**與到期。
+- `user_identities`：userId、provider（google / line）、subject；provider + subject 唯一，userId + provider 唯一。見「第三方登入」。
 - `companies`：name、shortName、taxId、stockCode、market（TWSE 上市 / TPEX 上櫃 / EMERGING 興櫃 / PUBLIC 公開發行，其他為 null）、industry、capital、address、websiteUrl、sizeBand、sizeBasis、sizeAsOf（員工規模，見「公司清冊」；三欄同時有值或同時為空）、status（ACTIVE / PENDING）、createdByUserId。
-- `official_salaries`：companyId + year 唯一；非主管平均、中位數與變動百分比（元）。
+- `official_salaries`：companyId + year 唯一；非主管平均、中位數與變動百分比（元）、source（OPENAPI / MOPS）。
 - `occupation_wages`：year + industryCode + occupation 唯一；受僱人數、月經常性薪資、全年薪資（元）。
 - `job_roles`（另有「其他職務」供投稿選用，沒有薪資頁）：slug、name、category、aliases、occupationName（對應勞動部職類，可空）。
 - `submissions`：publicId（uuid）、userId、companyId、roleId、jobTitle、city、status、disputed、confirmationRequestedAt、authorConfirmedAt、accessGrantedAt、moderationNote、publishedAt。
@@ -98,11 +100,11 @@ API 型別以 `packages/shared/index.d.ts` 為唯一合約，前後端都不得�
 
 ## 解鎖
 
-- 投稿經審核通過，作者的 `accessUntil` 從「現在與原期限較晚者」起加 14 天；每篇只給一次，由 `accessGrantedAt` 保證。
+- 投稿經審核通過，作者的 `accessUntil` 從「現在、原期限、免費開放最後一刻」三者最晚的一個起加 14 天；每篇只給一次，由 `accessGrantedAt` 保證。
 - 未解鎖：面試心得只回傳前 60 字與題目數。截斷在**伺服器**做。
 - 作者本人與 MODERATOR 可看全文。
 - 不使用 T 幣。
-- 免費開放：`OPEN_ACCESS_UNTIL`（台灣日期，含當天）之前所有人可看全文，包含未登入者。未設定或過期即恢復上述規則。期間照常累計 `accessUntil`。`/stats/overview` 的 `openAccessUntil` 供頁面切換文案。
+- 免費開放：`OPEN_ACCESS_UNTIL`（台灣日期，含當天）之前所有人可看全文，包含未登入者。未設定或過期即恢復上述規則。期間通過的投稿照樣給 14 天，從開放結束後才起算，不會在免費期間白白用掉；事後把開放日期延後，已經給的天數不會跟著順延。`/stats/overview` 的 `openAccessUntil` 供頁面切換文案。
 
 ## 匿名補強
 
@@ -158,8 +160,23 @@ API 型別以 `packages/shared/index.d.ts` 為唯一合約，前後端都不得�
 ## Email 驗證
 
 - `users` 加 `emailVerifiedAt`、驗證 token **雜湊**與到期（24 小時）。註冊時寄驗證信，`/progress` 與 `/profile` 可以重寄（限流）。用重設密碼連結成功改密碼，也視為已驗證。
+- 按下驗證時必須登入該帳號，沒登入會先導到登入頁。只收得到信、但登入不了的人不能驗證：否則別人用你的 Email 註冊，你誤按連結後，對方的登入方式就會一直有效。
 - 未驗證的帳號仍可使用所有功能，只是進度回報不計入統計。沒有設定郵件金鑰時略過寄信並如實告知。
 - 日誌不記 email 與 token。寄信失敗不影響註冊。
+
+## 第三方登入
+
+Google 與 LINE，OpenID Connect 授權碼流程加 PKCE、state、nonce。環境變數 `GOOGLE_CLIENT_ID`／`GOOGLE_CLIENT_SECRET`、`LINE_CHANNEL_ID`／`LINE_CHANNEL_SECRET` 成對設定，只設一半會拒絕啟動，都沒設定就不顯示按鈕。回呼網址是 `<WEB_URL>/api/auth/oauth/<google|line>/callback`，要和對方後台登錄的完全一致。
+
+- 只存對方的使用者識別碼。Google 只要求 Email；LINE 只要求識別碼，第一次登入由使用者自己填 Email，當作未驗證並寄驗證信。不取得姓名與照片，暱稱自動產生。
+- id_token 由後端直接向對方的固定網址換取，檢查 iss、aud、exp、nonce；依 OpenID Connect Core 3.1.3.7 不另驗簽章。
+- state、nonce、code_verifier 放在 httpOnly cookie（10 分鐘），前端比對 state 後才送往後端。
+- **自動連到既有帳號**只限 Google 仍能保證是信箱主人的情況：已驗證的 `@gmail.com`，或帶 `hd` 的 Workspace 信箱。其他情況 Email 已被使用就回 409，請使用者先用原本的方式登入，再到帳號頁連結。
+- 自動連結時，既有帳號若從沒驗證過 Email，可能是別人先占用的：清掉密碼與其他連結，`tokenVersion` 加一。用重設密碼信設定密碼時，同樣移除未驗證帳號原有的連結。
+- 在帳號頁連結或解除。只能由本站頁面發起；第三方帳號已屬於別人時回 409；最後一種登入方式不能解除。
+- 沒有密碼的帳號可用忘記密碼設定。刪除帳號時沒有密碼可驗，改由畫面要求輸入「刪除」。
+- LINE、Facebook、Instagram 的內建瀏覽器裡不顯示 Google 按鈕，改請訪客換瀏覽器，因為 Google 會拒絕在那裡登入。
+- 按鈕的顏色與標誌依 Google 與 LINE 的品牌規範，不套用站內配色。
 
 ## 首頁與邀請連結
 
@@ -192,7 +209,7 @@ API 型別以 `packages/shared/index.d.ts` 為唯一合約，前後端都不得�
 **匯入** `import:editorial`：讀 `packages/backend/src/editorial/data/` 的五個 JSON，全程在一個交易內。這些檔案進 repo 後就是唯一來源，要改內容就改檔案再匯入。
 
 - itemKey：公司類用股票代號（招募流程再加應徵對象），沒有股票代號的公司重點用統一編號，職務準備用 slug。
-- 以股票代號找公司，公司重點也可以用 `taxId`（`stockCode` 寫 null，需先跑過 `import:registry`）。公司重點每則的 `department` 是部門類別代碼，不分部門時可省略；代號、職務 slug、類別代碼找不到，或網址不是 http(s)、必填欄位缺漏、檔案內鍵值重複、清單是空的，都整批失敗並列出是哪幾筆。**不自動建立公司。**
+- 以股票代號找公司，公司重點也可以用 `taxId`（`stockCode` 寫 null，需先跑過 `import:registry`）。公司重點每則的 `department` 是部門類別代碼，不分部門時可省略；整理日期用檔案的 `writtenAt`，個別公司重寫時可在該公司另寫一個；代號、職務 slug、類別代碼找不到，或網址不是 http(s)、必填欄位缺漏、檔案內鍵值重複、清單是空的，都整批失敗並列出是哪幾筆。**不自動建立公司。**
 - 沒有股票代號的公司（趨勢科技、Google）其招募流程與導覽略過並列出。
 - 內容沒變：不動審核狀態。內容變了：PUBLISHED 退回 PENDING；WITHDRAWN 維持 WITHDRAWN（下架的內容不能因重新匯入而復活）。
 - 檔案裡已移除的項目：從資料庫刪除，但 WITHDRAWN 保留。
@@ -218,7 +235,7 @@ API 型別以 `packages/shared/index.d.ts` 為唯一合約，前後端都不得�
 
 ## 安全
 
-- 限流：全站預設，登入、註冊、忘記密碼、投稿、檢舉更嚴。前端代理以 `x-internal-key` 證明身分後，後端才採信 `x-client-ip`。前端只讀一個 IP 標頭：`X-Forwarded-For` 最後一段，或 `CLIENT_IP_HEADER` 指定的標頭；IPv6 以 /64 計。
+- 限流：全站預設，登入（含第三方）、註冊、忘記密碼、投稿、檢舉更嚴。前端代理以 `x-internal-key` 證明身分後，後端才採信 `x-client-ip`。前端只讀一個 IP 標頭：`X-Forwarded-For` 最後一段，或 `CLIENT_IP_HEADER` 指定的標頭；IPv6 以 /64 計。
 - JWT 每次驗證都查使用者與 `tokenVersion`；改密碼即失效。
 - 忘記密碼回應不透露帳號是否存在；日誌不記 email、token。
 - 只能刪除自己的帳號與投稿。
@@ -234,6 +251,7 @@ API 型別以 `packages/shared/index.d.ts` 為唯一合約，前後端都不得�
 
 - 公司主檔：`https://openapi.twse.com.tw/v1/opendata/t187ap03_L`、`https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O`
 - 非主管薪資：`https://openapi.twse.com.tw/v1/opendata/t187ap46_L_5`、`https://www.tpex.org.tw/openapi/v1/t187ap46_O_5`（單位仟元；欄位名稱尾端可能有空白；缺值為空字串或 `N/A`，存 null 不存 0，114 年度上市 100 家、上櫃 43 家沒有中位數）
+- 開放資料檔漏列的 9 家（2026-12）改取公開資訊觀測站 114 年度彙總表，寫在 `packages/backend/src/official-data/mops-salaries.ts`，隨 `import:official` 匯入，頁面標示觀測站為來源。開放資料檔之後有同一年度的數字，就以開放資料檔為準。每年換新年度時要重新比對漏了哪些公司。
 - 公司清冊：財政部「全國營業(稅籍)登記資料集」（資料集 9400）、勞動部未足額進用身心障礙者單位名單、證交所與櫃買中心的興櫃與公開發行公司基本資料、公開資訊觀測站的非主管全時員工人數。
 - 公司主檔與薪資的匯入規則：以股票代號為鍵；排除存託憑證（名稱以 -DR 結尾，統編為 00000000）；文字欄位的 `&#數字;` 要解碼成中文字。
 - 只匯入、顯示非主管的平均與中位數，不用「員工薪資平均數」：中華電信（2412）該欄為 914 仟元，低於非主管中位數 1,646 仟元，原因不明。

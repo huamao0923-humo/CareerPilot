@@ -22,6 +22,7 @@ import { getForVisitor, getPublic } from '@/lib/backend';
 import { formatWan } from '@/lib/format';
 import { companyHref } from '@/lib/halls';
 import { buildHref, choiceParam, pageParam, textParam, type SearchParams } from '@/lib/search-params';
+import { LISTED_SALARY_SOURCES } from '@/lib/sources';
 import { cn } from '@/lib/utils';
 
 export const metadata: Metadata = {
@@ -151,7 +152,7 @@ export default async function CompanyListPage({ searchParams }: { searchParams: 
                   薪資中位數為全公司非主管全時員工的全年薪資，不分部門與職務。
                 </p>
                 {years.map((year) => (
-                  <OfficialSourceNote key={year} year={year} sources={['TWSE', 'TPEX']} />
+                  <OfficialSourceNote key={year} year={year} sources={LISTED_SALARY_SOURCES} />
                 ))}
               </div>
             )}

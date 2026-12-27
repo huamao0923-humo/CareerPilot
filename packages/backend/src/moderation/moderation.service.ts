@@ -13,6 +13,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { DataSource, type EntityManager, In } from 'typeorm';
+import { openAccessUntil } from '../common/open-access';
 import { paginate } from '../common/query.dto';
 import { Company } from '../companies/company.entity';
 import { MailService } from '../mail/mail.service';
@@ -231,13 +232,15 @@ export class ModerationService {
           { id: submission.companyId, status: 'PENDING' },
           { status: 'ACTIVE' },
         );
-        // accessGrantedAt 保證每篇只給一次；greatest 會略過 null
+        // accessGrantedAt 保證每篇只給一次；greatest 會略過 null。
+        // 免費開放期間人人可看全文，所以天數從開放結束後才起算
         if (!submission.accessGrantedAt) {
           await manager.query(
             `UPDATE users
-             SET "accessUntil" = greatest(now(), "accessUntil") + interval '14 days'
+             SET "accessUntil" =
+               greatest(now(), "accessUntil", $2::timestamptz) + interval '14 days'
              WHERE id = $1`,
-            [submission.userId],
+            [submission.userId, openAccessUntil()],
           );
         }
         return;

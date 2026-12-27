@@ -14,6 +14,7 @@ describe('readAppEnv', () => {
       webUrl: 'http://localhost:3000',
       corsOrigins: ['http://localhost:3000'],
       internalApiKey: null,
+      oauth: {},
     });
   });
 
@@ -39,6 +40,19 @@ describe('readAppEnv', () => {
       isProduction: true,
       jwtSecret,
     });
+  });
+
+  it('第三方登入的 ID 與密鑰需成對設定', () => {
+    expect(
+      readAppEnv({
+        ...DEVELOPMENT,
+        LINE_CHANNEL_ID: ' 123 ',
+        LINE_CHANNEL_SECRET: 'secret',
+      }).oauth,
+    ).toEqual({ line: { id: '123', secret: 'secret' } });
+    expect(() =>
+      readAppEnv({ ...DEVELOPMENT, GOOGLE_CLIENT_ID: 'id' }),
+    ).toThrow('GOOGLE_CLIENT_ID 與 GOOGLE_CLIENT_SECRET 需同時設定');
   });
 
   it('CORS 白名單以逗號分隔，未設定時使用 WEB_URL', () => {

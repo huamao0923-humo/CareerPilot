@@ -85,6 +85,8 @@ export interface OfficialSalary {
   medianAnnual: number | null;
   /** 中位數較前一年變動百分比，例如 2.05 */
   medianChangePct: number | null;
+  /** OPENAPI：證交所或櫃買中心的開放資料檔；MOPS：開放資料檔漏列，取自公開資訊觀測站 */
+  source: 'OPENAPI' | 'MOPS';
 }
 
 export interface CompanyListItem extends CompanyRef {
@@ -627,7 +629,7 @@ export interface AuthResult {
   accessToken: string;
   user: Me;
 }
-/** GET /me；PATCH /me { nickname }；DELETE /me { password } → 204 */
+/** GET /me；PATCH /me { nickname }；DELETE /me { password? } → 204，沒有密碼的帳號才可省略 */
 export interface Me {
   id: number;
   email: string;
@@ -637,10 +639,42 @@ export interface Me {
   accessUntil: string | null;
   emailVerified: boolean;
 }
-// POST /auth/verify-email { token } → { message }；連結 24 小時內有效，只能用一次
+// POST /auth/verify-email { token } → { message }；需登入該帳號，連結 24 小時內有效，只能用一次
 // POST /me/verify-email → { sent: boolean }；重寄驗證信，沒有設定寄信服務時為 false
 // POST /auth/forgot-password { email } → { message }
 // POST /auth/reset-password { token, password } → { message }
+
+/** 第三方登入 */
+export type LoginProvider = 'google' | 'line';
+// GET /auth/oauth → { providers: LoginProvider[] }；只列已設定金鑰的
+/** POST /auth/oauth/:provider/start。url 以外的三項只能放在 httpOnly cookie */
+export interface OAuthStart {
+  url: string;
+  state: string;
+  nonce: string;
+  codeVerifier: string;
+}
+/** POST /auth/oauth/:provider/callback → OAuthResult；state 由前端比對過才能送出 */
+export interface OAuthCallbackInput {
+  code: string;
+  nonce: string;
+  codeVerifier: string;
+}
+/** NEEDS_EMAIL：第一次登入，但對方沒有提供可用的 Email。ticket 15 分鐘內有效 */
+export type OAuthResult =
+  | ({ status: 'SIGNED_IN' } & AuthResult)
+  | { status: 'NEEDS_EMAIL'; ticket: string };
+/** POST /auth/oauth/complete → AuthResult */
+export interface OAuthCompleteInput {
+  ticket: string;
+  email: string;
+}
+/** GET /me/login-methods；POST /me/login-methods/:provider（OAuthCallbackInput）；DELETE /me/login-methods/:provider */
+export interface LoginMethods {
+  password: boolean;
+  /** 已連結的 */
+  linked: LoginProvider[];
+}
 
 // ── 檢舉 ────────────────────────────────────────────────
 

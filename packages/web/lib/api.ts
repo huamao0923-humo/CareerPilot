@@ -9,6 +9,8 @@ import type {
   CreateReport,
   CreateSubmission,
   LoginInput,
+  LoginMethods,
+  LoginProvider,
   Me,
   ModerationAction,
   MyProgress,
@@ -55,6 +57,7 @@ export const api = {
   login: (input: LoginInput) => request<{ user: Me }>('POST', '/auth/login', input),
   signup: (input: SignupInput) => request<{ user: Me }>('POST', '/auth/signup', input),
   logout: () => request<void>('POST', '/auth/logout'),
+  completeSignup: (email: string) => request<{ user: Me }>('POST', '/auth/oauth/complete', { email }),
   forgotPassword: (email: string) =>
     request<{ message: string }>('POST', '/auth/forgot-password', { email }),
   resetPassword: (input: { token: string; password: string }) =>
@@ -64,7 +67,9 @@ export const api = {
   resendVerification: () => request<{ sent: boolean }>('POST', '/me/verify-email'),
 
   updateMe: (nickname: string) => request<Me>('PATCH', '/me', { nickname }),
-  deleteMe: (password: string) => request<void>('DELETE', '/me', { password }),
+  /** 沒有設定密碼的帳號不用傳 */
+  deleteMe: (password?: string) => request<void>('DELETE', '/me', { password }),
+  unlinkLogin: (provider: LoginProvider) => request<LoginMethods>('DELETE', `/me/login-methods/${provider}`),
   mySubmissions: () => request<MySubmission[]>('GET', '/me/submissions'),
   confirmSubmission: (id: number) =>
     request<MySubmission>('POST', `/me/submissions/${id}/confirm`),

@@ -9,16 +9,17 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import { createHash, randomBytes } from 'crypto';
-import { MoreThan, QueryFailedError, Repository } from 'typeorm';
+import { MoreThan, Repository } from 'typeorm';
+import { isUniqueViolation } from '../common/unique-violation';
 import { MailService } from '../mail/mail.service';
 import { toMe } from '../users/to-me';
+import { UserIdentity } from '../users/user-identity.entity';
 import { User } from '../users/user.entity';
 import type { JwtPayload } from './jwt.strategy';
 import { hashPassword, verifyPassword } from './password';
 
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000;
 const VERIFY_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
-const UNIQUE_VIOLATION = '23505';
 
 @Injectable()
 export class AuthService {
@@ -45,10 +46,7 @@ export class AuthService {
     try {
       await this.users.insert(user);
     } catch (error) {
-      if (
-        error instanceof QueryFailedError &&
-        (error.driverError as { code?: string }).code === UNIQUE_VIOLATION
-      ) {
+      if (isUniqueViolation(error)) {
         throw new ConflictException('這個 Email 已經註冊過了');
       }
       throw error;
@@ -90,25 +88,42 @@ export class AuthService {
       resetTokenExpiresAt: MoreThan(new Date()),
     };
     // 先確認連結有效再做昂貴的雜湊；更新時重複同一條件，確保連結只能用一次
-    if (await this.users.existsBy(validToken)) {
-      const { affected } = await this.users.update(validToken, {
-        password: await hashPassword(password),
-        tokenVersion: () => '"tokenVersion" + 1',
-        resetTokenHash: null,
-        resetTokenExpiresAt: null,
-        // 收得到重設信，就證明是信箱的主人
-        emailVerifiedAt: () => 'coalesce("emailVerifiedAt", now())',
-        verifyTokenHash: null,
-        verifyTokenExpiresAt: null,
+    const user = await this.users.findOneBy(validToken);
+    if (user) {
+      const hash = await hashPassword(password);
+      const updated = await this.users.manager.transaction(async (manager) => {
+        const { affected } = await manager.update(User, validToken, {
+          password: hash,
+          tokenVersion: () => '"tokenVersion" + 1',
+          resetTokenHash: null,
+          resetTokenExpiresAt: null,
+          // 收得到重設信，就證明是信箱的主人
+          emailVerifiedAt: () => 'coalesce("emailVerifiedAt", now())',
+          verifyTokenHash: null,
+          verifyTokenExpiresAt: null,
+        });
+        // 帳號之前沒驗證過 Email，連結的第三方登入可能是別人的
+        if (affected && !user.emailVerifiedAt) {
+          await manager.delete(UserIdentity, { userId: user.id });
+        }
+        return affected;
       });
-      if (affected) return { message: '密碼已更新，請重新登入' };
+      if (updated) return { message: '密碼已更新，請重新登入' };
     }
     throw new BadRequestException('重設連結無效或已過期');
   }
 
-  async verifyEmail(token: string): Promise<{ message: string }> {
+  /**
+   * 收得到信的人必須也能登入這個帳號，才算驗證成功。
+   * 否則別人用你的 Email 註冊後，你誤按信中連結，對方的登入方式就會一直有效。
+   */
+  async verifyEmail(
+    userId: number,
+    token: string,
+  ): Promise<{ message: string }> {
     const { affected } = await this.users.update(
       {
+        id: userId,
         verifyTokenHash: hashToken(token),
         verifyTokenExpiresAt: MoreThan(new Date()),
       },
@@ -118,7 +133,11 @@ export class AuthService {
         verifyTokenExpiresAt: null,
       },
     );
-    if (!affected) throw new BadRequestException('驗證連結無效或已過期');
+    if (!affected) {
+      throw new BadRequestException(
+        '驗證連結無效、已過期，或不屬於目前登入的帳號',
+      );
+    }
     return { message: 'Email 已完成驗證' };
   }
 
@@ -132,7 +151,7 @@ export class AuthService {
     return { sent: await this.sendVerifyLink(user.email, token) };
   }
 
-  private async sendVerifyLink(email: string, token: string): Promise<boolean> {
+  async sendVerifyLink(email: string, token: string): Promise<boolean> {
     try {
       return await this.mail.sendEmailVerification(email, token);
     } catch (error) {
@@ -157,7 +176,7 @@ export class AuthService {
     await this.mail.sendPasswordReset(email, nickname, token);
   }
 
-  private async issue(user: User): Promise<AuthResult> {
+  async issue(user: User): Promise<AuthResult> {
     const payload: JwtPayload = { sub: user.id, version: user.tokenVersion };
     return {
       accessToken: await this.jwt.signAsync(payload),
@@ -166,7 +185,7 @@ export class AuthService {
   }
 }
 
-function newVerifyToken() {
+export function newVerifyToken() {
   const token = randomBytes(32).toString('base64url');
   return {
     token,

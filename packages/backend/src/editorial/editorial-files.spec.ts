@@ -108,6 +108,48 @@ describe('檢查匯入檔案', () => {
     expect(parse([]).problems).toEqual(['招募流程：guides 是空的']);
   });
 
+  it('公司重點：個別公司的整理日期優先於檔案日期，沒有代號時用統一編號', () => {
+    const company = {
+      stockCode: '0001',
+      notes: [
+        {
+          topic: 'SALARY',
+          title: '標題',
+          body: '內文',
+          sources: [{ name: '來源', url: 'https://example.test' }],
+          evidence: '原句',
+        },
+      ],
+    };
+    const { entries, problems } = parseEditorialFiles({
+      ...readEditorialFiles(),
+      companyNotes: {
+        writtenAt: '2026-01-01',
+        companies: [
+          company,
+          {
+            ...company,
+            stockCode: null,
+            taxId: '12345678',
+            writtenAt: '2026-02-02',
+          },
+        ],
+      },
+    });
+    expect(problems).toEqual([]);
+    expect(
+      entries
+        .filter(({ kind }) => kind === 'COMPANY_NOTES')
+        .map(({ itemKey, payload }) => [
+          itemKey,
+          (payload as { writtenAt: string }).writtenAt,
+        ]),
+    ).toEqual([
+      ['0001', '2026-01-01'],
+      ['12345678', '2026-02-02'],
+    ]);
+  });
+
   it('拒絕不存在的部門類別', () => {
     const { problems } = parseEditorialFiles({
       ...readEditorialFiles(),

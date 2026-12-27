@@ -11,4 +11,8 @@ Object.assign(process.env, {
   RESEND_API_KEY: '',
   OPEN_ACCESS_UNTIL: '',
   QA_DAILY_QUESTIONS: '',
+  GOOGLE_CLIENT_ID: '',
+  GOOGLE_CLIENT_SECRET: '',
+  LINE_CHANNEL_ID: '',
+  LINE_CHANNEL_SECRET: '',
 });

@@ -19,9 +19,9 @@ export class User {
   @Column({ type: 'varchar', length: 254, unique: true })
   email: string;
 
-  /** bcrypt 雜湊 */
-  @Column({ type: 'varchar', length: 60, select: false })
-  password: string;
+  /** bcrypt 雜湊；只用第三方登入的帳號為 null */
+  @Column({ type: 'varchar', length: 60, nullable: true, select: false })
+  password: string | null;
 
   @Column({ type: 'varchar', length: 20 })
   nickname: string;

@@ -258,7 +258,8 @@ const parseCompanyNotes: Parser = (row, file) => {
           evidence: text(item, 'evidence'),
         })),
       ),
-      writtenAt: date(file, 'writtenAt'),
+      // 個別公司重寫時自己標日期，其他公司不必跟著退回待審
+      writtenAt: date('writtenAt' in row ? row : file, 'writtenAt'),
     },
   };
 };

@@ -1,7 +1,9 @@
 import type { AuthResult } from '@careerpilot/shared';
-import { Body, Controller, HttpCode, Post } from '@nestjs/common';
+import { Body, Controller, HttpCode, Post, UseGuards } from '@nestjs/common';
 import { hours, minutes, Throttle } from '@nestjs/throttler';
+import type { User } from '../users/user.entity';
 import { AuthService } from './auth.service';
+import { CurrentUser } from './current-user.decorator';
 import {
   ForgotPasswordDto,
   LoginDto,
@@ -9,6 +11,7 @@ import {
   SignupDto,
   VerifyEmailDto,
 } from './dto/auth.dto';
+import { JwtAuthGuard } from './guards';
 
 @Controller('auth')
 export class AuthController {
@@ -43,8 +46,12 @@ export class AuthController {
 
   @Post('verify-email')
   @HttpCode(200)
+  @UseGuards(JwtAuthGuard)
   @Throttle({ default: { limit: 10, ttl: hours(1) } })
-  verifyEmail(@Body() { token }: VerifyEmailDto): Promise<{ message: string }> {
-    return this.auth.verifyEmail(token);
+  verifyEmail(
+    @CurrentUser() user: User,
+    @Body() { token }: VerifyEmailDto,
+  ): Promise<{ message: string }> {
+    return this.auth.verifyEmail(user.id, token);
   }
 }

@@ -88,9 +88,11 @@ export TEST_DATABASE_URL=postgres://careerpilot:careerpilot_local@127.0.0.1:5432
 | `DATABASE_URL` | 新資料庫的連線字串。非本機主機一律使用 TLS 並驗證憑證，憑證無法驗證時會連不上 |
 | `JWT_SECRET` | 至少 32 字元的隨機字串，過短會拒絕啟動，不可沿用舊網站的 |
 | `INTERNAL_API_KEY` | 隨機字串，前後端必須相同 |
-| `WEB_URL` | 網站網址，用在信件連結 |
+| `WEB_URL` | 網站網址，用在信件連結與第三方登入的回呼網址。必須是訪客實際使用的主機名稱；`www` 或平台預設網域要轉址過來，否則第三方登入會失敗 |
 
 `RESEND_API_KEY` 與 `MAIL_FROM` 沒有設定時網站仍可運作，但不會寄出重設密碼與請作者確認的信，忘記密碼的人就無法登入。
+
+`GOOGLE_CLIENT_ID`／`GOOGLE_CLIENT_SECRET` 與 `LINE_CHANNEL_ID`／`LINE_CHANNEL_SECRET` 沒有設定時，不顯示對應的登入按鈕。到 Google Cloud Console 與 LINE Developers 申請，並登錄回呼網址 `<WEB_URL>/api/auth/oauth/google/callback`、`<WEB_URL>/api/auth/oauth/line/callback`。上線前要把 LINE channel 改成 Published、Google 應用程式改成 In production，並用一個沒有後台權限的帳號實測；否則只有開發者自己登得進去。
 
 `OPEN_ACCESS_UNTIL` 是全站免費閱讀面試全文的最後一天（台灣日期，例如 `2027-12-31`，含當天）。沒有設定或過期後，會自動恢復成投稿解鎖。
 

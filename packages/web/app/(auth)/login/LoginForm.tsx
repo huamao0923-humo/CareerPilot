@@ -11,7 +11,14 @@ import { Label } from '@/components/ui/label';
 import { api } from '@/lib/api';
 import { readableError } from '@/lib/api-error';
 
-export default function LoginForm({ from, notice }: { from: string; notice?: string }) {
+interface LoginFormProps {
+  from: string;
+  notice?: string;
+  socialError?: string;
+  social: React.ReactNode;
+}
+
+export default function LoginForm({ from, notice, socialError = '', social }: LoginFormProps) {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -34,7 +41,9 @@ export default function LoginForm({ from, notice }: { from: string; notice?: str
     <AuthCard
       title="登入"
       description={
-        from.startsWith('/share')
+        from.startsWith('/verify-email')
+          ? '請登入要驗證 Email 的帳號，登入後按一下按鈕就完成。'
+          : from.startsWith('/share')
           ? '分享前請先登入或註冊。投稿會匿名顯示，不會公開你的帳號。'
           : from.startsWith('/progress') && '應徵紀錄存在你的帳號裡，請先登入或註冊。單筆紀錄不會公開。'
       }
@@ -47,12 +56,16 @@ export default function LoginForm({ from, notice }: { from: string; notice?: str
         </>
       }
     >
+      {notice && (
+        <p role="status" className="mb-5 rounded-[var(--radius)] bg-success-soft p-3 text-sm font-medium text-success">
+          {notice}
+        </p>
+      )}
+      <div className={socialError && 'mb-5'}>
+        <FormError message={socialError} />
+      </div>
+      {social}
       <form onSubmit={handleSubmit} className="space-y-5">
-        {notice && (
-          <p role="status" className="rounded-[var(--radius)] bg-success-soft p-3 text-sm font-medium text-success">
-            {notice}
-          </p>
-        )}
         <div className="space-y-2">
           <Label htmlFor="email">Email</Label>
           <Input id="email" name="email" type="email" autoComplete="email" required />

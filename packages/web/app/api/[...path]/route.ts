@@ -27,7 +27,7 @@ const ALLOWED: Record<string, RegExp[]> = {
   ],
   PUT: [/^me\/progress\/\d+$/],
   PATCH: [/^me$/],
-  DELETE: [/^me(\/(submissions|progress|qa)\/\d+)?$/],
+  DELETE: [/^me(\/(submissions|progress|qa)\/\d+|\/login-methods\/(google|line))?$/],
 };
 
 async function proxy(request: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {

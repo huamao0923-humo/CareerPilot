@@ -12,7 +12,7 @@ import { api } from '@/lib/api';
 import { readableError } from '@/lib/api-error';
 import { formatMoney, formatWan } from '@/lib/format';
 import { withoutOther } from '@/lib/roles';
-import { isListed } from '@/lib/sources';
+import { isListed, salarySource } from '@/lib/sources';
 import { Difference } from './Difference';
 import type { EvaluatedOffer } from './OfferComparison';
 
@@ -71,7 +71,7 @@ function CompanyBenchmark({ id, offers }: { id: number; offers: EvaluatedOffer[]
       label={`${data.shortName ?? data.name}薪資中位數（年薪）`}
       value={formatWan(official.medianAnnual)}
       year={official.year}
-      source={market}
+      source={salarySource(official, market)}
       scope="全公司非主管全時員工，不分職務與年資"
     >
       <Differences label="總年薪" offers={offers} get={(offer) => offer.total} reference={official.medianAnnual} />

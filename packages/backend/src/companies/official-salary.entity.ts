@@ -1,3 +1,4 @@
+import type { OfficialSalary as OfficialSalaryDto } from '@careerpilot/shared';
 import {
   Check,
   Column,
@@ -8,6 +9,7 @@ import {
   PrimaryGeneratedColumn,
   Unique,
 } from 'typeorm';
+import { isOneOf, OFFICIAL_SALARY_SOURCES } from '../common/enums';
 import { Company } from './company.entity';
 
 /** 公開資訊觀測站：全公司非主管全時員工薪資（元），不分職務 */
@@ -18,6 +20,10 @@ import { Company } from './company.entity';
 @Check(
   'CHK_official_salaries_amounts',
   `"averageAnnual" > 0 AND "medianAnnual" > 0`,
+)
+@Check(
+  'CHK_official_salaries_source',
+  isOneOf('source', OFFICIAL_SALARY_SOURCES),
 )
 export class OfficialSalary {
   @PrimaryGeneratedColumn()
@@ -42,4 +48,7 @@ export class OfficialSalary {
 
   @Column({ type: 'double precision', nullable: true })
   medianChangePct: number | null;
+
+  @Column({ type: 'varchar', length: 10, default: 'OPENAPI' })
+  source: OfficialSalaryDto['source'];
 }

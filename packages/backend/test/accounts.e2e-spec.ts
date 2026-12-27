@@ -157,8 +157,8 @@ describe('帳號（e2e）', () => {
 
   describe('Email 驗證', () => {
     const sent = () => t.mail.sendEmailVerification.mock.calls as string[][];
-    const verify = (token: unknown) =>
-      t.send('post', '/auth/verify-email').send({ token });
+    const verify = (session: string, token: unknown) =>
+      t.send('post', '/auth/verify-email', { token: session }).send({ token });
     const resend = (token: string) =>
       t.send('post', '/me/verify-email', { token });
     const isVerified = async (token: string) => {
@@ -186,20 +186,33 @@ describe('帳號（e2e）', () => {
       expect(hours).toBeGreaterThan(23.9);
       expect(hours).toBeLessThanOrEqual(24);
 
-      await verify('wrong-token').expect(400);
+      await verify(token, 'wrong-token').expect(400);
       for (const invalid of ['', undefined, { $ne: '' }, 'a'.repeat(201)]) {
-        await verify(invalid).expect(400);
+        await verify(token, invalid).expect(400);
       }
       expect(await isVerified(token)).toBe(false);
-      const { body } = await verify(link).expect(200);
+      const { body } = await verify(token, link).expect(200);
       expect(body).toEqual({ message: 'Email 已完成驗證' });
       expect(await isVerified(token)).toBe(true);
-      const again = await verify(link).expect(400);
+      const again = await verify(token, link).expect(400);
       expect(again.body).toEqual({
         statusCode: 400,
-        message: '驗證連結無效或已過期',
+        message: '驗證連結無效、已過期，或不屬於目前登入的帳號',
       });
       await resend(token).expect(409);
+    });
+
+    it('只收得到信、但沒有登入該帳號的人不能驗證', async () => {
+      const { token, link } = await newUser('verify-owner');
+      const { accessToken: other } = await t.signup('verify-other');
+      await t
+        .send('post', '/auth/verify-email')
+        .send({ token: link })
+        .expect(401);
+      await verify(other, link).expect(400);
+      expect(await isVerified(token)).toBe(false);
+      expect(await isVerified(other)).toBe(false);
+      await verify(token, link).expect(200);
     });
 
     it('寄信失敗或寄不出去都不影響註冊，也不延遲，日誌不含 Email 與 token', async () => {
@@ -225,13 +238,13 @@ describe('帳號（e2e）', () => {
         `UPDATE users SET "verifyTokenExpiresAt" = now() - interval '1 second'
          WHERE email = 'verify-expired@example.test'`,
       );
-      await verify(link).expect(400);
+      await verify(token, link).expect(400);
       t.mail.sendEmailVerification.mockClear();
       const { body } = await resend(token).expect(200);
       expect(body).toEqual({ sent: true });
       const [[, fresh]] = sent();
-      await verify(link).expect(400);
-      await verify(fresh).expect(200);
+      await verify(token, link).expect(400);
+      await verify(token, fresh).expect(200);
       expect(await isVerified(token)).toBe(true);
     });
 
@@ -267,7 +280,11 @@ describe('帳號（e2e）', () => {
         .send({ token, password: 'new-password-1' })
         .expect(200);
       expect(await verified()).toBe(true);
-      await verify(link).expect(400);
+      const { body } = await login(
+        'verify-reset@example.test',
+        'new-password-1',
+      ).expect(200);
+      await verify((body as AuthResult).accessToken, link).expect(400);
     });
   });
 

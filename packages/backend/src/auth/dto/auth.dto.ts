@@ -4,7 +4,7 @@ import { IsEmail, IsNotEmpty, IsString, MaxLength } from 'class-validator';
 import { IsNickname } from '../../users/dto/me.dto';
 import { IsNewPassword } from '../password';
 
-class EmailDto {
+export class EmailDto {
   @Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? value.trim().toLowerCase() : value,
   )

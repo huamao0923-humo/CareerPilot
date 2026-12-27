@@ -32,7 +32,8 @@ const LIST_COLUMNS = `
     'year', o.year,
     'averageAnnual', o."averageAnnual",
     'medianAnnual', o."medianAnnual",
-    'medianChangePct', o."medianChangePct"
+    'medianChangePct', o."medianChangePct",
+    'source', o.source
   ) END AS official,
   coalesce(i.count, 0) AS "interviewCount"`;
 

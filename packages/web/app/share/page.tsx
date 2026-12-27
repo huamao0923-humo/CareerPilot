@@ -35,7 +35,7 @@ export default async function SharePage({ searchParams }: { searchParams: Search
         title="匿名分享你的經驗"
         description={
           openAccessUntil(overview)
-            ? '填面試、薪資，或兩個都填。人工審核後才公開。'
+            ? '填面試、薪資，或兩個都填。人工審核後才公開；通過後，你的全文閱讀期限會比目前公告的免費期多 14 天。'
             : '填面試、薪資，或兩個都填。人工審核後才公開；通過後，你可以閱讀全部面試心得 14 天。'
         }
       />

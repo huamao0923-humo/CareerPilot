@@ -1,5 +1,13 @@
 import { applyDecorators } from '@nestjs/common';
-import { IsNotEmpty, IsString, Matches } from 'class-validator';
+import type { LoginProvider } from '@careerpilot/shared';
+import {
+  IsIn,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  Matches,
+} from 'class-validator';
+import { LOGIN_PROVIDERS } from '../../common/enums';
 import { IsText } from '../../common/text';
 
 export function IsNickname(): PropertyDecorator {
@@ -15,7 +23,13 @@ export class UpdateMeDto {
 }
 
 export class DeleteMeDto {
+  @IsOptional()
   @IsString()
   @IsNotEmpty({ message: '請輸入密碼' })
-  password: string;
+  password?: string;
+}
+
+export class LoginProviderParam {
+  @IsIn(LOGIN_PROVIDERS)
+  provider: LoginProvider;
 }

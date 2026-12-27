@@ -54,6 +54,8 @@ const officialData = (): OfficialData => ({
     salary('0003', 2025, null),
     salary('9999', 2025, 500_000),
   ],
+  // 開放資料檔已有的公司與年度不採用；沒有對應公司的略過
+  mopsSalaries: [salary('0002', 2025, 100_000), salary('9999', 2025, 100_000)],
   wages: [
     {
       code: 'C',
@@ -169,6 +171,7 @@ describe('公開資料（e2e）', () => {
         { ...company(stockCode, '測試丁公司', '測試丁'), taxId: '12345678' },
       ],
       salaries: [],
+      mopsSalaries: [],
       wages: [],
     });
     const find = () =>
@@ -183,6 +186,39 @@ describe('公開資料（e2e）', () => {
     const rows = await find();
     expect(rows.map(({ stockCode }) => stockCode)).toEqual(['0005']);
     await t.db.query('DELETE FROM companies WHERE id = $1', [rows[0].id]);
+  });
+
+  it('開放資料檔漏列的公司改用觀測站的數字，之後補上就以開放資料檔為準', async () => {
+    const save = (data: Partial<OfficialData>) =>
+      t.db.transaction((manager) =>
+        saveOfficialData(manager, {
+          companies: [company('0006', '測試戊公司', '測試戊')],
+          salaries: [],
+          mopsSalaries: [salary('0006', 2025, 610_000)],
+          wages: [],
+          ...data,
+        }),
+      );
+    const official = async () => {
+      const [{ data }] = [
+        await get<Paginated<CompanyListItem>>('/companies?q=0006'),
+      ];
+      return data[0].official;
+    };
+    for (let i = 0; i < 2; i++) await save({});
+    expect(await official()).toMatchObject({
+      medianAnnual: 610_000,
+      source: 'MOPS',
+    });
+    await save({ mopsSalaries: [salary('0006', 2025, 615_000)] });
+    expect(await official()).toMatchObject({ medianAnnual: 615_000 });
+    await save({ salaries: [salary('0006', 2025, 620_000)] });
+    await save({});
+    expect(await official()).toMatchObject({
+      medianAnnual: 620_000,
+      source: 'OPENAPI',
+    });
+    await t.db.query(`DELETE FROM companies WHERE "stockCode" = '0006'`);
   });
 
   it('列表依最新年度中位數排序，沒有中位數的排最後', async () => {
@@ -205,6 +241,7 @@ describe('公開資料（e2e）', () => {
         averageAnnual: 800_000,
         medianAnnual: 700_000,
         medianChangePct: 2.05,
+        source: 'OPENAPI',
       },
       interviewCount: 0,
       matchedDepartment: null,
@@ -335,6 +372,7 @@ describe('公開資料（e2e）', () => {
         salaries: codes.map((code, i) =>
           salary(code, 2025, medians[i] ?? null),
         ),
+        mopsSalaries: [],
         wages: [],
       }),
     );

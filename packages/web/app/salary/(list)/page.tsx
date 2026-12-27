@@ -25,7 +25,7 @@ import { getForVisitor, getPublic } from '@/lib/backend';
 import { formatChangePct, formatWan } from '@/lib/format';
 import { companyHref } from '@/lib/halls';
 import { withoutOther } from '@/lib/roles';
-import { isListed } from '@/lib/sources';
+import { isListed, salarySource } from '@/lib/sources';
 import { buildHref, choiceParam, pageParam, textParam, type SearchParams } from '@/lib/search-params';
 
 export const metadata: Metadata = {
@@ -280,7 +280,9 @@ function CompanyTable({ companies, rankedYear, rankOffset, caption }: CompanyTab
             year={year}
             sources={[
               ...new Set(
-                companies.flatMap(({ official, market }) => (official?.year === year && isListed(market) ? market : []))
+                companies.flatMap(({ official, market }) =>
+                  official?.year === year && isListed(market) ? salarySource(official, market) : []
+                )
               ),
             ]}
           />

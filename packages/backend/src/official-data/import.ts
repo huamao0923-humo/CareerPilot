@@ -2,6 +2,7 @@ import type { EntityManager } from 'typeorm';
 import { Company } from '../companies/company.entity';
 import { OfficialSalary } from '../companies/official-salary.entity';
 import { OccupationWage } from '../roles/occupation-wage.entity';
+import { MOPS_SALARIES } from './mops-salaries';
 import {
   type CompanyRow,
   parseCompany,
@@ -21,6 +22,8 @@ import {
 export interface OfficialData {
   companies: CompanyRow[];
   salaries: SalaryRow[];
+  /** 開放資料檔漏列、改取自公開資訊觀測站的薪資 */
+  mopsSalaries: SalaryRow[];
   wages: WageRow[];
 }
 
@@ -73,6 +76,7 @@ export async function fetchOfficialData(): Promise<OfficialData> {
   return {
     companies: markets.flatMap(({ companies }) => companies),
     salaries: markets.flatMap(({ salaries }) => salaries),
+    mopsSalaries: MOPS_SALARIES,
     wages: wages.flat(),
   };
 }
@@ -80,7 +84,7 @@ export async function fetchOfficialData(): Promise<OfficialData> {
 /** 需在交易中執行。回傳找不到對應公司而略過的薪資筆數。 */
 export async function saveOfficialData(
   manager: EntityManager,
-  { companies, salaries, wages }: OfficialData,
+  { companies, salaries, mopsSalaries, wages }: OfficialData,
 ): Promise<{ skippedSalaries: number }> {
   // 換過股票代號的公司以統編認出來，否則會被當成新公司而與舊資料的統編衝突
   await manager.query(
@@ -98,11 +102,23 @@ export async function saveOfficialData(
     select: { id: true, stockCode: true },
   });
   const ids = new Map(saved.map(({ stockCode, id }) => [stockCode, id]));
-  const salaryRows = salaries.flatMap(({ stockCode, ...salary }) => {
-    const companyId = ids.get(stockCode);
-    return companyId ? [{ companyId, ...salary }] : [];
-  });
+  const withCompany = (rows: SalaryRow[], source: OfficialSalary['source']) =>
+    rows.flatMap(({ stockCode, ...salary }) => {
+      const companyId = ids.get(stockCode);
+      return companyId ? [{ companyId, ...salary, source }] : [];
+    });
+  const salaryRows = withCompany(salaries, 'OPENAPI');
+  // 補充檔更正後要能更新，所以先清掉再整批寫入
+  await manager.delete(OfficialSalary, { source: 'MOPS' });
   await manager.upsert(OfficialSalary, salaryRows, ['companyId', 'year']);
+  // 不覆寫已有的資料：開放資料檔有的，一律以開放資料檔為準
+  await manager
+    .createQueryBuilder()
+    .insert()
+    .into(OfficialSalary)
+    .values(withCompany(mopsSalaries, 'MOPS'))
+    .orIgnore()
+    .execute();
 
   await manager.upsert(OccupationWage, wages, [
     'year',

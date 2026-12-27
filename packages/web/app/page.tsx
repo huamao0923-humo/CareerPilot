@@ -33,6 +33,7 @@ import { COUNTY_MAP } from '@/lib/maps';
 import { openAccessUntil } from '@/lib/open-access';
 import { buildHref } from '@/lib/search-params';
 import { TAGLINE } from '@/lib/site';
+import { LISTED_SALARY_SOURCES } from '@/lib/sources';
 import { LATEST_WAGES, NATIONAL, WAGE_YEAR } from '@/lib/wages';
 
 const tools = [
@@ -55,7 +56,7 @@ const notes = [
   {
     title: '政府公開資料',
     Icon: Landmark,
-    text: '公司薪資來自證交所與櫃買中心，職務薪資與職缺取自勞動部，各縣市薪資由主計總處公布。',
+    text: '公司薪資來自證交所、櫃買中心與公開資訊觀測站，職務薪資與職缺取自勞動部，各縣市薪資由主計總處公布。',
   },
   {
     title: '匿名分享，人工審核',
@@ -275,7 +276,7 @@ async function SalarySnapshot() {
                 </li>
               ))}
             </ol>
-            <OfficialSourceNote year={year} sources={['TWSE', 'TPEX']} />
+            <OfficialSourceNote year={year} sources={LISTED_SALARY_SOURCES} />
           </>
         ) : (
           <p className="my-6 text-sm text-muted-foreground" role="status">
