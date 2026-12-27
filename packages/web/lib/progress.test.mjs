@@ -7,6 +7,7 @@ import {
   draftFromProgress,
   emptyProgress,
   groupProgress,
+  timelineOrder,
   recentMonths,
   taipeiDate,
 } from './progress.ts';
@@ -133,4 +134,14 @@ test('同公司同職務放一起，順序照最近更新', () => {
 test('還在等的紀錄不會說成已計入', () => {
   assert.match(describeStatsStatus({ statsStatus: 'INCLUDED', outcome: 'WAITING' }), /更新結果後/);
   assert.match(describeStatsStatus({ statsStatus: 'UNVERIFIED', outcome: 'OFFER' }), /還沒計入/);
+});
+
+test('時間軸按月份及新增順序排列，不改動最近更新清單', () => {
+  const items = [
+    report({ id: 3, month: '2026-11' }),
+    report({ id: 4, month: '2026-10' }),
+    report({ id: 1, month: '2026-11' }),
+  ];
+  assert.deepEqual(timelineOrder(items).map(({ id }) => id), [4, 1, 3]);
+  assert.deepEqual(items.map(({ id }) => id), [3, 4, 1]);
 });

@@ -15,6 +15,7 @@ import {
   type CompensationInput,
 } from '@/lib/compensation';
 import { Difference, formatAmount } from './Difference';
+import { OfferChart } from './OfferChart';
 import { OfferBenchmark } from './OfferBenchmark';
 
 type Field = keyof CompensationInput;
@@ -132,6 +133,7 @@ export function OfferComparison({ roles }: { roles: RoleItem[] | null }) {
 
       <section>
         <SectionHeader title="換算結果" />
+        <OfferChart offers={results.filter((offer) => offer !== null)} />
         <ResultTable offers={offers} results={results} />
         <details className="mt-4 text-sm leading-relaxed">
           <summary className="w-fit cursor-pointer font-semibold text-primary">怎麼算的</summary>
@@ -156,6 +158,7 @@ interface OfferFieldsProps {
 
 function OfferFields({ offer, onChange, onRemove }: OfferFieldsProps) {
   const id = useId();
+  const result = evaluate(offer);
   return (
     <fieldset className="offer-card min-w-0 rounded-[var(--radius-lg)] border bg-card p-5">
       <legend className="sr-only">Offer {offer.id}</legend>
@@ -195,6 +198,9 @@ function OfferFields({ offer, onChange, onRemove }: OfferFieldsProps) {
           />
         ))}
       </div>
+      <p className="mt-5 flex flex-wrap justify-between gap-1 border-t pt-4 text-sm font-semibold text-muted-foreground">
+        預估總年薪 <strong className="text-base tabular-nums text-primary">{result ? `${formatAmount(result.total)} 元` : '—'}</strong>
+      </p>
     </fieldset>
   );
 }
@@ -233,6 +239,12 @@ function CompensationField({ id, field, label, unit, value, onChange }: Compensa
         aria-describedby={invalid ? `${id}-error` : undefined}
         className="tabular-nums"
       />
+      {isMonths && (
+        <input type="range" min={min} max={max} step="0.1" aria-label="調整保障年終月數"
+          className="block h-6 w-full cursor-pointer accent-primary"
+          value={parseField(field, value) ?? min}
+          onChange={(event) => onChange(event.target.value)} />
+      )}
       {invalid && (
         <p id={`${id}-error`} className="text-xs font-medium text-destructive">
           請填 {min.toLocaleString('zh-TW')} 到 {max.toLocaleString('zh-TW')}

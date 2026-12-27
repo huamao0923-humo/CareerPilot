@@ -21,18 +21,42 @@ export function HeroMotion({ children }: { children: ReactNode }) {
     const root = hero.current;
     if (!root || paused) return;
 
-    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+    const finePointer = window.matchMedia(
+      '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
+    );
+    const shield = root.querySelector('.orbit-shield');
+    const trails = root.querySelectorAll('.orbit-trail');
     let frame = 0;
+    const speed = (near: boolean) => {
+      if (near === root.hasAttribute('data-near')) return;
+      root.toggleAttribute('data-near', near);
+      trails.forEach((trail) =>
+        trail.getAnimations().forEach((animation) => animation.updatePlaybackRate(near ? 1.65 : 1))
+      );
+    };
     const reset = () => {
       cancelAnimationFrame(frame);
-      root.style.removeProperty('--drift-x');
+      speed(false);
+      for (const key of ['--drift-x', '--tilt-x', '--tilt-y', '--shine-x', '--shine-y']) root.style.removeProperty(key);
     };
-    const move = ({ clientX, pointerType }: PointerEvent) => {
+    const move = ({ clientX, clientY, pointerType }: PointerEvent) => {
       if (!finePointer.matches || pointerType !== 'mouse') return;
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         const box = root.getBoundingClientRect();
-        root.style.setProperty('--drift-x', `${((clientX - box.left) / box.width - 0.5) * 32}px`);
+        if (!shield || !box.width || !box.height) return;
+        const bounds = shield.getBoundingClientRect();
+        const x = (clientX - box.left) / box.width - 0.5;
+        const y = (clientY - box.top) / box.height - 0.5;
+        root.style.setProperty('--tilt-x', `${-y * 12}deg`);
+        root.style.setProperty('--tilt-y', `${x * 16}deg`);
+        root.style.setProperty('--shine-x', `${x * 360}px`);
+        root.style.setProperty('--shine-y', `${y * 400}px`);
+        speed(
+          Math.hypot(clientX - bounds.left - bounds.width / 2, clientY - bounds.top - bounds.height / 2) <
+            bounds.width * 0.42
+        );
+        root.style.setProperty('--drift-x', `${x * 32}px`);
       });
     };
 
@@ -41,10 +65,12 @@ export function HeroMotion({ children }: { children: ReactNode }) {
       if (!entry.isIntersecting) reset();
     });
     observer.observe(root);
+    finePointer.addEventListener('change', reset);
     root.addEventListener('pointermove', move);
     root.addEventListener('pointerleave', reset);
     return () => {
       observer.disconnect();
+      finePointer.removeEventListener('change', reset);
       root.removeEventListener('pointermove', move);
       root.removeEventListener('pointerleave', reset);
       reset();

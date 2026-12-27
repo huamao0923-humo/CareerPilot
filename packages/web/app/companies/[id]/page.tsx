@@ -90,7 +90,7 @@ export default async function CompanyPage(props: Props) {
         }
       />
       <nav aria-label="公司資料分頁" className="company-tabs border-b bg-card">
-        <Container className="flex gap-1">
+        <Container className="flex gap-1" data-active={current ?? 'overview'}>
           {TABS.map(({ tab, label }) => (
             <Link
               key={label}
@@ -110,7 +110,7 @@ export default async function CompanyPage(props: Props) {
         </Container>
       </nav>
       <Container className="gap-8 py-8 md:py-10 xl:flex xl:items-start">
-        <div className="min-w-0 flex-1 space-y-12">
+        <div key={current ?? 'overview'} className="company-panel min-w-0 flex-1 space-y-12">
           {current === 'interview' ? (
             <>
               {/* 有投稿時先看網友的經驗；還沒有人投稿時先看整理好的資料，邀請放最後 */}

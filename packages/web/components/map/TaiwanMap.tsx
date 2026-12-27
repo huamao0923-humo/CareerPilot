@@ -83,6 +83,7 @@ export function TaiwanMap({
                 aria-current={name === selected ? 'true' : undefined}
                 data-tip={tip}
                 data-area={areaId}
+                data-region={name}
                 className="group outline-none"
               >
                 {/* 離島太小：整個外框都可以點，並用同色描邊加粗 */}

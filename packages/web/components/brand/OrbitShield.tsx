@@ -5,6 +5,11 @@ export function OrbitShield() {
   return (
     <svg aria-hidden="true" className="orbit-shield" viewBox="1075 55 850 650">
       <defs>
+        <radialGradient id="iceShine">
+          <stop stopColor="white" stopOpacity=".85" />
+          <stop offset=".45" stopColor="#9aeaff" stopOpacity=".38" />
+          <stop offset="1" stopColor="white" stopOpacity="0" />
+        </radialGradient>
         <clipPath id="shieldMask">
           <path d={outline} />
         </clipPath>
@@ -61,6 +66,7 @@ export function OrbitShield() {
               <use href="#shieldFace" transform="translate(1508 265) scale(1.02 .82) translate(-1508 -265)" />
             </g>
           </g>
+          <ellipse className="ice-shine" cx="1480" cy="310" rx="180" ry="235" fill="url(#iceShine)" />
         </g>
         <path d={outline} stroke="white" fill="none" style={{ strokeWidth: 3 }} />
       </g>

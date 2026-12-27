@@ -14,6 +14,7 @@ import { FilterForm } from '@/components/blocks/FilterForm';
 import { OfficialSourceNote } from '@/components/blocks/OfficialDataCard';
 import { PageHeader } from '@/components/blocks/PageHeader';
 import { Pagination } from '@/components/blocks/Pagination';
+import { CompanyPreview } from '@/components/company/CompanyPreview';
 import { CompanySearchBox } from '@/components/company/CompanySearchBox';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -187,7 +188,7 @@ export default async function CompanyListPage({ searchParams }: { searchParams: 
 function CompanyRow({ company, showYear }: { company: CompanyListItem; showYear: boolean }) {
   const { id, name, shortName, stockCode, industry, official, interviewCount, matchedDepartment } = company;
   return (
-    <li className="company-row relative flex flex-col gap-3 p-5 hover:bg-muted sm:flex-row sm:items-center sm:justify-between">
+    <CompanyPreview company={company}>
       <div className="min-w-0">
         <h3 className="font-semibold break-words">
           <Link
@@ -212,6 +213,6 @@ function CompanyRow({ company, showYear }: { company: CompanyListItem; showYear:
           </span>
         )}
       </p>
-    </li>
+    </CompanyPreview>
   );
 }

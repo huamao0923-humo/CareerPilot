@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import Link from 'next/link';
-import { ClipboardList, Loader2, Plus, Trash2 } from 'lucide-react';
+import { Check, ChevronDown, ClipboardList, Clock3, Loader2, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { MyProgress, ProgressOutcome } from '@careerpilot/shared';
 import { EmptyState } from '@/components/blocks/EmptyState';
@@ -30,6 +30,7 @@ import {
   describeStatsStatus,
   draftFromProgress,
   groupProgress,
+  timelineOrder,
   PROGRESS_OUTCOME_LABEL,
   PROGRESS_STAGE_LABEL,
   SALARY_TIMING_LABEL,
@@ -116,6 +117,7 @@ interface RowHandlers {
 
 function ProgressGroup({ group, ...handlers }: RowHandlers & { group: MyProgress[] }) {
   const { company, role } = group[0];
+  const stages = timelineOrder(group);
   // 以最後新增的一關判斷，之後再修改前面的關卡也不會重複詢問
   const lastStage = group.reduce((a, b) => (b.id > a.id ? b : a));
   return (
@@ -134,11 +136,11 @@ function ProgressGroup({ group, ...handlers }: RowHandlers & { group: MyProgress
           </Button>
         </div>
       )}
-      <ul className="mt-4 divide-y border-t">
-        {group.map((report) => (
+      <ol className="stage-list mt-5 border-t" aria-label="應徵時間軸">
+        {stages.map((report) => (
           <ProgressRow key={report.id} report={report} {...handlers} />
         ))}
-      </ul>
+      </ol>
     </li>
   );
 }
@@ -148,31 +150,45 @@ function ProgressRow({ report, today, emailVerified, onUpdated, onDeleted }: Row
   const days = waitingSince && daysWaiting(waitingSince, today);
   const edit = { report, today, emailVerified, onUpdated };
   return (
-    <li className="py-4 last:pb-0">
-      <div className="flex flex-wrap items-center gap-2">
-        <h4 className="font-semibold">{PROGRESS_STAGE_LABEL[stage]}</h4>
-        <Badge variant={outcome === 'WAITING' ? 'accent' : 'secondary'}>{PROGRESS_OUTCOME_LABEL[outcome]}</Badge>
-      </div>
-      {waitingSince ? (
-        <p className="mt-2 tabular-nums">
-          <span className="text-lg font-bold">{days === 0 ? '今天開始等' : `已等 ${days} 天`}</span>
-          <span className="ml-2 text-sm text-muted-foreground">從 {formatDate(waitingSince)} 起</span>
-        </p>
-      ) : (
-        <p className="mt-2 text-sm tabular-nums text-muted-foreground">
-          {formatMonth(month)}
-          {waitBand && `，${WAIT_BAND_LABEL[waitBand]}收到結果`}
-        </p>
-      )}
-      {salaryTiming && (
-        <p className="mt-1 text-sm text-muted-foreground">公司說薪資的時機：{SALARY_TIMING_LABEL[salaryTiming]}</p>
-      )}
-      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{describeStatsStatus(report)}。</p>
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        {outcome === 'WAITING' && <EditProgress {...edit} resultOnly />}
-        <EditProgress {...edit} />
-        <DeleteProgress report={report} onDeleted={() => onDeleted(report.id)} />
-      </div>
+    <li className="stage-item" data-outcome={outcome}>
+      <details open={outcome === 'WAITING' || undefined}>
+        <summary className="flex cursor-pointer list-none flex-wrap items-center gap-2 py-3">
+          <span className="stage-mark" aria-hidden>
+            {outcome === 'WAITING' ? (
+              <Clock3 size={16} />
+            ) : outcome === 'ADVANCED' || outcome === 'OFFER' ? (
+              <Check size={16} />
+            ) : (
+              <span className="size-2 rounded-full bg-current" />
+            )}
+          </span>
+          <span className="stage-name font-bold text-heading">{PROGRESS_STAGE_LABEL[stage]}</span>
+          <Badge variant={outcome === 'WAITING' ? 'accent' : 'secondary'}>{PROGRESS_OUTCOME_LABEL[outcome]}</Badge>
+          <span className="stage-date ml-auto text-sm tabular-nums text-muted-foreground">{formatMonth(month)}</span>
+          <ChevronDown className="stage-chevron" aria-hidden size={16} />
+        </summary>
+        <div className="stage-details">
+          {waitingSince ? (
+            <p className="mt-2 tabular-nums">
+              <span className="text-lg font-bold">{days === 0 ? '今天開始等' : `已等 ${days} 天`}</span>
+              <span className="ml-2 text-sm text-muted-foreground">從 {formatDate(waitingSince)} 起</span>
+            </p>
+          ) : (
+            <p className="mt-2 text-sm tabular-nums text-muted-foreground">
+              {waitBand ? `${WAIT_BAND_LABEL[waitBand]}收到結果` : PROGRESS_OUTCOME_LABEL[outcome]}
+            </p>
+          )}
+          {salaryTiming && (
+            <p className="mt-1 text-sm text-muted-foreground">公司說薪資的時機：{SALARY_TIMING_LABEL[salaryTiming]}</p>
+          )}
+          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{describeStatsStatus(report)}。</p>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            {outcome === 'WAITING' && <EditProgress {...edit} resultOnly />}
+            <EditProgress {...edit} />
+            <DeleteProgress report={report} onDeleted={() => onDeleted(report.id)} />
+          </div>
+        </div>
+      </details>
     </li>
   );
 }
@@ -189,7 +205,7 @@ function EditProgress({ report, today, emailVerified, onUpdated, resultOnly = fa
   const draft = draftFromProgress(report);
   const waitedOver30 = !waitingSince || daysWaiting(waitingSince, today) > 30;
   const outcomes = OUTCOMES.filter(
-    (outcome) => (outcome !== 'WAITING' || !resultOnly) && (outcome !== 'NO_REPLY' || waitedOver30),
+    (outcome) => (outcome !== 'WAITING' || !resultOnly) && (outcome !== 'NO_REPLY' || waitedOver30)
   );
   const label = resultOnly ? '有結果了' : '修改';
   const subject = `${company.name}，${role.name}，${PROGRESS_STAGE_LABEL[stage]}`;

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { guaranteedAnnual, totalAnnual } from './compensation.ts';
+import { guaranteedAnnual, totalAnnual, payDivisor } from './compensation.ts';
 
 const offer = {
   baseMonthly: 50_000,
@@ -40,4 +40,13 @@ test('規格允許的最大值仍在安全整數內', () => {
     stockAnnual: 50_000_000,
   });
   assert.equal(max, 222_000_000);
+});
+
+test('Offer 圖表以相同的週工時比較，無效工時不影響年薪及月均', () => {
+  assert.equal(624000 / payDivisor('annual', 0), 624000);
+  assert.equal(624000 / payDivisor('monthly', NaN), 52000);
+  assert.equal(624000 / payDivisor('hourly', 40), 300);
+  for (const invalid of [0, -1, 170, NaN, Infinity]) {
+    assert.equal(payDivisor('hourly', invalid), null);
+  }
 });

@@ -1,49 +1,30 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { connection } from 'next/server';
-import {
-  ArrowRight,
-  BriefcaseBusiness,
-  ChartNoAxesCombined,
-  ClipboardList,
-  Database,
-  MapPinned,
-  MessagesSquare,
-  PenLine,
-  Scale,
-  TrendingUp,
-} from 'lucide-react';
-import type { CompanyListItem, Overview, Paginated } from '@careerpilot/shared';
+import { ArrowRight, ClipboardList, Database, PenLine, TrendingUp } from 'lucide-react';
+import type { CompanyListItem, JobMap, Overview, Paginated } from '@careerpilot/shared';
 import { Container } from '@/components/blocks/Container';
 import { OfficialSourceNote } from '@/components/blocks/OfficialDataCard';
 import { HeroMotion } from '@/components/brand/HeroMotion';
 import { OrbitShield } from '@/components/brand/OrbitShield';
 import { NorthStar, Pathway } from '@/components/brand/Pathway';
 import { HomeSearch } from '@/components/company/HomeSearch';
-import { MapCredit } from '@/components/map/MapCredit';
-import { TaiwanMap } from '@/components/map/TaiwanMap';
+import { CityExplorer } from '@/components/map/CityExplorer';
 import { SalaryBars } from '@/components/salary/SalaryBars';
-import { QuickRank } from '@/components/salary/QuickRank';
 import { Button } from '@/components/ui/button';
 import { getPublic } from '@/lib/backend';
 import { HALLS } from '@/lib/halls';
-import { formatDate, formatWan } from '@/lib/format';
+import { formatDate } from '@/lib/format';
 import { COUNTY_MAP } from '@/lib/maps';
 import { openAccessUntil } from '@/lib/open-access';
-import { buildHref } from '@/lib/search-params';
 import { TAGLINE } from '@/lib/site';
 import { LISTED_SALARY_SOURCES } from '@/lib/sources';
-import { LATEST_WAGES, NATIONAL, WAGE_YEAR } from '@/lib/wages';
 
 const tools = [
-  { ...HALLS.interview, code: 'Interview', Icon: MessagesSquare, text: '面試流程、考題與心得' },
-  { ...HALLS.salary, code: 'Salary', Icon: ChartNoAxesCombined, text: '公司與職務薪資行情' },
-  { name: 'Offer 比較', href: '/salary/offer', code: 'Offer', Icon: Scale, text: '比較底薪、獎金與總年薪' },
+  { ...HALLS.interview, code: 'Interview', text: '面試流程、考題與心得' },
+  { ...HALLS.salary, code: 'Salary', text: '公司與職務薪資行情' },
+  { name: 'Offer 比較', href: '/salary/offer', code: 'Offer', text: '比較底薪、獎金與總年薪' },
 ];
-
-const CITY_MEDIANS = Object.fromEntries(
-  Object.entries(LATEST_WAGES).flatMap(([name, wages]) => (name === NATIONAL ? [] : [[name, wages.all]]))
-);
 
 export default function HomePage() {
   return (
@@ -61,7 +42,8 @@ export default function HomePage() {
               台灣公司面試與薪資查詢
             </p>
             <h1 id="home-title">
-              {TAGLINE[0]}<span>{TAGLINE[1]}</span>
+              {TAGLINE[0]}
+              <span>{TAGLINE[1]}</span>
             </h1>
             <p className="hero-intro">面試怎麼問、薪水怎麼開？把親身經驗寫下來，讓大家少踩雷。</p>
           </div>
@@ -74,10 +56,38 @@ export default function HomePage() {
         </Container>
       </HeroMotion>
       <Container as="nav" className="portal-grid" aria-label="職涯工具">
-        {tools.map(({ name, href, code, Icon, text }, index) => (
+        {tools.map(({ name, href, code, text }, index) => (
           <Link className="portal-card" href={href} key={code}>
             <span className="portal-icon" aria-hidden>
-              <Icon strokeWidth={1.65} />
+              <svg
+                viewBox="0 0 32 32"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                {code === 'Interview' ? (
+                  <>
+                    <path d="M5 5h22a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H14l-7 5v-5H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" />
+                    {[10, 16, 22].map((x) => (
+                      <circle key={x} className="typing-dot" cx={x} cy="14" r="1" fill="currentColor" />
+                    ))}
+                  </>
+                ) : code === 'Salary' ? (
+                  <>
+                    <path d="M4 4v24h25" />
+                    {[10, 17, 24].map((x, i) => (
+                      <path className="rising-bar" key={x} d={`M${x} 22v-${6 + 5 * i}`} strokeWidth="3.5" />
+                    ))}
+                  </>
+                ) : (
+                  <>
+                    <path d="M16 3v25M9 28h14" />
+                    <path className="balance-beam" d="M3 9l13-2 13 2M7 9 2 20q5 5 10 0L7 9Zm18 0-5 11q5 5 10 0L25 9Z" />
+                  </>
+                )}
+              </svg>
             </span>
             <span className="portal-copy">
               <span aria-hidden className="portal-code">
@@ -91,56 +101,32 @@ export default function HomePage() {
         ))}
       </Container>
       <Container className="home-body">
-        <Suspense fallback={<div aria-busy className="min-h-64" />}>
+        <Suspense
+          fallback={
+            <div aria-busy="true" aria-label="載入公司薪資排行" className="snapshot-skeleton min-h-64 rounded-3xl" />
+          }
+        >
           <SalarySnapshot />
         </Suspense>
-        <section data-hall="salary" className="mt-6 md:mt-9" aria-labelledby="map-title">
-          <div className="grid gap-8 rounded-[22px] border bg-linear-to-br from-white via-white to-accent/60 p-5 shadow-sm sm:p-8 lg:grid-cols-2 lg:items-center lg:gap-12">
-            <div>
-              <p aria-hidden className="compass-label">
-                <NorthStar /> TAIWAN MAP
-              </p>
-              <h2 id="map-title" className="mt-2 text-2xl font-extrabold tracking-tight md:text-3xl">
-                在哪裡工作，薪水差多少？
-              </h2>
-              <p className="mt-3 text-muted-foreground">
-                全國年薪中位數 <strong className="text-heading">{formatWan(LATEST_WAGES[NATIONAL].all)}</strong>，點地圖看你的縣市。
-              </p>
-              <div className="mt-6">
-                <QuickRank />
-              </div>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <Button asChild variant="outline">
-                  <Link href="/salary/map">
-                    <MapPinned /> 薪資地圖
-                  </Link>
-                </Button>
-                <Button asChild variant="outline">
-                  <Link href="/jobs">
-                    <BriefcaseBusiness /> 職缺地圖
-                  </Link>
-                </Button>
-              </div>
-            </div>
-            <div>
-              <TaiwanMap
-                shape={COUNTY_MAP}
-                label="各縣市年薪中位數地圖"
-                values={CITY_MEDIANS}
-                format={formatWan}
-                legend={`年薪中位數，主計總處 ${WAGE_YEAR} 年`}
-                emptyLabel="沒有公布"
-                hrefFor={(city) => buildHref('/salary/map', { city })}
-                className="mx-auto max-w-sm"
-              />
-              <div className="mx-auto mt-4 max-w-sm">
-                <MapCredit />
-              </div>
-            </div>
-          </div>
-        </section>
+        <Suspense
+          fallback={
+            <div aria-busy="true" aria-label="載入縣市資料" className="snapshot-skeleton mt-6 min-h-96 rounded-3xl" />
+          }
+        >
+          <HomeMap />
+        </Suspense>
       </Container>
     </>
+  );
+}
+
+async function HomeMap() {
+  const jobs = await getPublic<JobMap>('/jobs/map').catch(() => null);
+  return (
+    <CityExplorer
+      shape={COUNTY_MAP}
+      jobs={jobs?.importedAt ? { total: jobs.total, areas: jobs.areas, importedAt: jobs.importedAt } : null}
+    />
   );
 }
 
@@ -156,13 +142,15 @@ async function SalarySnapshot() {
     list?.data.flatMap((company) => {
       const pay = company.official;
       if (!year || pay?.year !== year || !pay.medianAnnual) return [];
-      return [{
-        id: company.id,
-        name: company.shortName ?? company.name,
-        stockCode: company.stockCode,
-        median: pay.medianAnnual,
-        average: pay.averageAnnual,
-      }];
+      return [
+        {
+          id: company.id,
+          name: company.shortName ?? company.name,
+          stockCode: company.stockCode,
+          median: pay.medianAnnual,
+          average: pay.averageAnnual,
+        },
+      ];
     }) ?? [];
   return (
     <div className="snapshot">
@@ -206,9 +194,7 @@ async function SalarySnapshot() {
           後人繞道
         </h2>
         <p>
-          {openUntil
-            ? `全站免費看到 ${formatDate(openUntil)}，不用登入。`
-            : '投稿通過審核，可閱讀全部面試心得 14 天。'}
+          {openUntil ? `全站免費看到 ${formatDate(openUntil)}，不用登入。` : '投稿通過審核，可閱讀全部面試心得 14 天。'}
         </p>
         {overview && (
           <p className="mb-5 flex flex-wrap gap-x-4 gap-y-1 text-sm text-white">

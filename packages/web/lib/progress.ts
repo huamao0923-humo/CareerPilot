@@ -200,3 +200,8 @@ export function groupProgress(reports: MyProgress[]): MyProgress[][] {
   }
   return [...groups.values()];
 }
+
+/** 紀錄只有月份，同月按新增順序排列，編輯舊紀錄不會改變順序。 */
+export function timelineOrder(reports: MyProgress[]): MyProgress[] {
+  return [...reports].sort((a, b) => a.month.localeCompare(b.month) || a.id - b.id);
+}

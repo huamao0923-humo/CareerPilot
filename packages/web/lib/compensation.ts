@@ -37,3 +37,10 @@ export const COMPENSATION_LIMITS: Record<keyof CompensationInput, { min: number;
   variableBonusAnnual: { min: 0, max: 50_000_000 },
   stockAnnual: { min: 0, max: 50_000_000 },
 };
+
+/** 年薪總額換算成每期的除數。工時相同才可直接沿用年薪圖表比例。 */
+export function payDivisor(unit: 'annual' | 'monthly' | 'hourly', weeklyHours: number): number | null {
+  if (unit === 'annual') return 1;
+  if (unit === 'monthly') return 12;
+  return weeklyHours >= 0.1 && weeklyHours <= 168 ? 52 * weeklyHours : null;
+}

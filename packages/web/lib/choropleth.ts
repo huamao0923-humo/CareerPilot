@@ -25,3 +25,14 @@ export function toLevels(values: number[]): LevelRange[] {
 export function levelOf(value: number, ranges: LevelRange[]): Level | undefined {
   return ranges.find(({ min, max }) => value >= min && value <= max)?.level;
 }
+
+/** 比較已公布的區域，不含全國；同數值並列。 */
+export function regionRank(values: Record<string, number>, region: string): number | null {
+  const value = values[region];
+  return value == null ? null : 1 + Object.values(values).filter((other) => other > value).length;
+}
+
+export function yearChange(value: number, previous: number | undefined) {
+  if (!previous || previous < 0) return null;
+  return Math.round((value / previous - 1) * 10000) / 100;
+}
