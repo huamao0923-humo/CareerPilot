@@ -4,6 +4,7 @@ import { Inter, JetBrains_Mono, Noto_Sans_TC } from 'next/font/google';
 import './globals.css';
 import './brand.css';
 import './home.css';
+import './motion.css';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
 import { AuthProvider } from '@/components/providers/AuthProvider';

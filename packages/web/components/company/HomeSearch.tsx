@@ -18,7 +18,7 @@ export function HomeSearch() {
   return (
     <div className="home-search">
       <h2 className="sr-only">查一家公司</h2>
-      <div className="search-switch" role="group" aria-label="搜尋範圍">
+      <div className="search-switch" data-hall-scope={hall ?? 'company'} role="group" aria-label="搜尋範圍">
         {scopes.map((scope) => (
           <button
             key={scope.label}

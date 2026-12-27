@@ -4,6 +4,15 @@ export function Pathway() {
     <svg viewBox="0 0 520 180" className="pathway" fill="none" aria-hidden>
       <path d="M0 175 116 102H193L283 49H360L438 10H520" stroke="currentColor" strokeWidth="1.3" />
       <path
+        className="pathway-signal"
+        d="M0 175 116 102H193L283 49H360L438 10H520"
+        pathLength="100"
+        stroke="white"
+        strokeWidth="3"
+        strokeLinecap="round"
+        strokeDasharray="11 110"
+      />
+      <path
         d="M0 159 108 91H184L272 39H355L433 0M67 180 191 108H316L447 33H520"
         stroke="currentColor"
         opacity=".4"

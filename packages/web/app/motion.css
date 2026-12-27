@@ -1,0 +1,354 @@
+/* The control is outside the animated artwork, so it stays still as the pointer moves. */
+.motion-control {
+  position: absolute;
+  right: max(24px, calc(50% - 604px));
+  bottom: 83px;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #fff9;
+  border-radius: 50%;
+  background: #12479199;
+  color: white;
+  cursor: pointer;
+  box-shadow: 0 3px 14px #05357c15;
+}
+.motion-control svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+}
+.motion-control:hover {
+  background: #063e9f;
+}
+@media (min-width: 761px) and (max-width: 960px) {
+  .pilot-hero .orbit-shield { width: 42%; }
+}
+@media (max-width: 760px) and (max-height: 740px) {
+  .pilot-hero .orbit-shield {
+    width: min(45vw, 190px);
+    top: clamp(65px, 17.5vw, 84px);
+  }
+}
+@media (max-width: 760px) {
+  .motion-control {
+    inset: clamp(94px, 27vw, 134px) 12px auto auto;
+    width: 32px;
+    height: 32px;
+    color: var(--brand-blue);
+    background: #ffffffcf;
+  }
+  .motion-control:hover {
+    background: white;
+  }
+}
+.aurora {
+  position: absolute;
+  top: -9%;
+  right: -5%;
+  width: 58%;
+  height: 91%;
+  background:
+    radial-gradient(ellipse 60% 53% at 48% 4%, transparent 65%, #5b9bff31 77%, #94fffc7a 88%, transparent 100%),
+    radial-gradient(ellipse 53% 47% at 75% 17%, transparent 62%, #b1adff50 84%, transparent 96%);
+  transform: rotate(-17deg);
+  filter: blur(11px);
+  mix-blend-mode: screen;
+  opacity: 0.78;
+}
+.orbit-trail,
+.pathway-signal {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pilot-hero .skyline {
+    translate: calc(var(--drift-x, 0px) * -0.4) 0;
+    transition: translate 850ms ease-out;
+  }
+  .pilot-hero .aurora {
+    animation: aurora-flow 9s ease-in-out infinite alternate;
+  }
+  .orbit-trail {
+    opacity: 1;
+    filter: drop-shadow(0 0 6px #b9ffff);
+    animation: orbit-lap 8.4s linear infinite;
+  }
+  .orbit-trail.inner {
+    animation: orbit-lap 6s linear -2s infinite reverse;
+  }
+  .glints use {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: star-turn var(--turn-time, 32s) linear infinite, star-glow 5s ease-in-out infinite;
+  }
+  .glints g:nth-child(2) { --turn-time: 38s; }
+  .glints g:nth-child(3) { --turn-time: 42s; }
+  .glints g:nth-child(4) { --turn-time: 35s; }
+  .glints g:nth-child(even) use { animation-delay: 0s, -2.5s; }
+  .hall-banner .orbit-trail {
+    animation-duration: 3.8s;
+    animation-iteration-count: 1;
+  }
+  .pilot-hero:is([data-paused='true'], [data-offscreen]) :is(.glints use, .aurora, .orbit-trail) {
+    animation-play-state: paused;
+  }
+  .hall-art .pathway-signal,
+  .contribution:is(:hover, :focus-within) .pathway-signal {
+    animation: pathway-trace 1.6s ease-out;
+  }
+  @supports (animation-timeline: view()) {
+    .home-body [aria-labelledby='map-title'] {
+      animation: pilot-arrive auto linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 32%;
+    }
+  }
+  .home-copy,
+  .hall-copy,
+  .portal-card,
+  .account-card {
+    animation: pilot-arrive 480ms cubic-bezier(.17,.75,.29,1) backwards;
+  }
+  .portal-card:nth-child(2) { animation-delay: 70ms; }
+  .portal-card:nth-child(3) { animation-delay: 140ms; }
+
+  @keyframes pilot-arrive {
+    from { opacity: 0.36; translate: 0 12px; }
+    to { opacity: 1; translate: 0; }
+  }
+  @keyframes aurora-flow {
+    from { translate: -4% -6%; opacity: 0.54; }
+    to { translate: 4% 9%; opacity: 1; }
+  }
+  @keyframes star-turn {
+    to { transform: rotate(1turn); }
+  }
+  @keyframes orbit-lap {
+    to { stroke-dashoffset: -1000; }
+  }
+  @keyframes star-glow {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .65; }
+  }
+  @keyframes pathway-trace {
+    from { stroke-dashoffset: 11; opacity: 0; }
+    30%, 75% { opacity: 1; }
+    to { stroke-dashoffset: -100; opacity: 0; }
+  }
+}
+
+/* Three equal segments share a single sliding selection surface. */
+.search-switch {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.search-switch::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 4px auto 4px 4px;
+  width: calc((100% - 14px) / 3);
+  border-radius: inherit;
+  background: white;
+  box-shadow: 0 2px 7px #193f791a;
+}
+.search-switch[data-hall-scope='interview']::before { translate: calc(100% + 3px); }
+.search-switch[data-hall-scope='salary']::before { translate: calc(200% + 6px); }
+.search-switch button[aria-pressed='true'] {
+  background: transparent;
+  box-shadow: none;
+}
+.search-capsule:focus-within {
+  outline: 2px solid #2675fa;
+  box-shadow: 0 0 0 6px #ffffffbf, 0 12px 30px #0044b838;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .search-switch::before {
+    transition: translate 310ms cubic-bezier(.2,.8,.22,1.18);
+  }
+  .search-switch button,
+  .quick-links a,
+  .search-capsule,
+  .progress-entry a,
+  .pilot-nav nav a svg,
+  .company-tabs a,
+  .pay-panel li a,
+  .company-row,
+  .salary-table td,
+  .motion-control {
+    transition: color .18s, background-color .18s, box-shadow .22s, translate .22s;
+  }
+  .quick-links a:is(:hover, :focus-visible),
+  .pilot-nav nav a:is(:hover, :focus-visible) svg {
+    translate: 0 -2px;
+  }
+  [role='search'] [role='listbox'],
+  .chart-tip {
+    animation: tip-arrive .18s ease-out;
+  }
+  @keyframes tip-arrive {
+    from { opacity: .25; margin-top: 5px; }
+  }
+  [data-slot='button']:not(:disabled),
+  .portal-icon,
+  .portal-icon::before,
+  .portal-icon::after,
+  .portal-arrow,
+  .home-body a.group > span:first-child,
+  .progress-entry svg:last-child,
+  .pay-title a svg {
+    transition: transform .27s cubic-bezier(.2,.8,.25,1.25), box-shadow .2s, background-color .2s, color .2s;
+  }
+  .portal-card:is(:hover, :focus-visible) .portal-icon::before {
+    transform: translate(19%, -13%) rotate(20deg);
+  }
+  .portal-card:is(:hover, :focus-visible) .portal-icon::after {
+    transform: translate(-4%, 9%) rotate(-11deg);
+  }
+  .portal-card:is(:hover, :focus-visible) .portal-icon,
+  .home-body a.group:is(:hover, :focus-visible) > span:first-child {
+    transform: scale(1.08);
+  }
+  .portal-card:is(:hover, :focus-visible) .portal-arrow,
+  :is(.pay-title, .progress-entry) a:is(:hover, :focus-visible) svg:last-child {
+    transform: translateX(4px);
+  }
+  @media (hover: hover) {
+    .pilot-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 17px #0034af42;
+    }
+    .portal-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      background: linear-gradient(115deg, transparent 36%, #ffffffb0 50%, transparent 64%) 110% 0 / 290% 100% no-repeat;
+    }
+    .portal-card:hover::before {
+      transition: background-position .72s ease-out;
+      background-position: -10% 0;
+    }
+  }
+  [data-slot='button']:not(:disabled):active,
+  .progress-entry a:active,
+  .portal-card:active {
+    transform: scale(.97);
+    transition-duration: 80ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-control { display: none; }
+  .portal-card:hover, .card-hover:hover { transform: none; }
+}
+
+/* Both salary series use the same scale, including when averages are higher. */
+.salary-bars .bar-tools,
+.bar-key,
+.bar-key span,
+.bar-tools button {
+  display: flex;
+  align-items: center;
+}
+.bar-tools {
+  justify-content: space-between;
+  gap: 6px;
+  margin: -6px 0 4px;
+  color: #405776;
+  font-size: 13px;
+  font-weight: 600;
+}
+.bar-key { gap: 12px; }
+.bar-key span { gap: 5px; }
+.bar-key span::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  background: #105ee7;
+  border-radius: 3px;
+}
+.bar-key span + span::before { background: #009884; }
+.bar-tools button {
+  min-height: 40px;
+  gap: 8px;
+  color: var(--brand-blue);
+  cursor: pointer;
+}
+.bar-tools button span {
+  display: flex;
+  align-items: center;
+  width: 32px;
+  height: 19px;
+  padding: 3px;
+  border-radius: 12px;
+  background: #8396b3;
+}
+.bar-tools button span::after {
+  content: '';
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: white;
+}
+.bar-tools [aria-checked='true'] span { background: var(--brand-icy); }
+.bar-tools [aria-checked='true'] span::after { translate: 13px; }
+.bar-values,
+.bar-pair {
+  display: grid;
+  align-items: center;
+  overflow: clip;
+  gap: 0;
+}
+.bar-pair {
+  grid-template-rows: 8px 0;
+}
+.bar-values {
+  grid-template-rows: 22px 0;
+}
+[data-compare='true'] .bar-pair { grid-template-rows: 8px 8px; gap: 17px; }
+[data-compare='true'] .bar-values { grid-template-rows: 22px 22px; gap: 3px; }
+.bar-values strong {
+  font-size: clamp(13px, 1.45vw, 16px);
+  line-height: 22px;
+  white-space: nowrap;
+}
+.bar-values .average { color: #007360; }
+.meter.average { background: #e1f5f3; }
+.meter.average span { background: linear-gradient(95deg, #00817d, #2ccfb7); }
+.salary-bars li a { border-radius: 8px; }
+.salary-bars li a:focus-visible { background-color: var(--background); }
+@media (max-width: 760px) {
+  .bar-tools { font-size: 12px; }
+  .bar-key { gap: 7px; }
+  .bar-key span { gap: 3px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bar-pair, .bar-values {
+    transition: grid-template-rows .28s ease, gap .28s ease;
+  }
+  .bar-tools button span,
+  .bar-tools button span::after {
+    transition: background-color .2s, translate .24s ease;
+  }
+  .salary-bars .meter span {
+    transform-origin: left;
+    transition: width .45s cubic-bezier(.22,.8,.2,1);
+  }
+  .bars-enter .meter span { animation: meter-grow .7s cubic-bezier(.17,.76,.3,1) backwards; }
+  .bars-enter li:nth-child(2) { --lag: 55ms; }
+  .bars-enter li:nth-child(3) { --lag: 110ms; }
+  .bars-enter li:nth-child(4) { --lag: 165ms; }
+  .bars-enter li:nth-child(5) { --lag: 220ms; }
+  .bars-enter .meter:not(.average) span { animation-delay: var(--lag, 0ms); }
+  .bars-enter .meter.average span { animation-duration: .44s; }
+  .bar-values .average { animation: pilot-arrive .24s .1s ease-out backwards; }
+  @keyframes meter-grow {
+    from { transform: scaleX(0); }
+  }
+}

@@ -16,15 +16,17 @@ import {
 import type { CompanyListItem, Overview, Paginated } from '@careerpilot/shared';
 import { Container } from '@/components/blocks/Container';
 import { OfficialSourceNote } from '@/components/blocks/OfficialDataCard';
+import { HeroMotion } from '@/components/brand/HeroMotion';
 import { OrbitShield } from '@/components/brand/OrbitShield';
 import { NorthStar, Pathway } from '@/components/brand/Pathway';
 import { HomeSearch } from '@/components/company/HomeSearch';
 import { MapCredit } from '@/components/map/MapCredit';
 import { TaiwanMap } from '@/components/map/TaiwanMap';
+import { SalaryBars } from '@/components/salary/SalaryBars';
 import { QuickRank } from '@/components/salary/QuickRank';
 import { Button } from '@/components/ui/button';
 import { getPublic } from '@/lib/backend';
-import { companyHref, HALLS } from '@/lib/halls';
+import { HALLS } from '@/lib/halls';
 import { formatDate, formatWan } from '@/lib/format';
 import { COUNTY_MAP } from '@/lib/maps';
 import { openAccessUntil } from '@/lib/open-access';
@@ -46,9 +48,10 @@ const CITY_MEDIANS = Object.fromEntries(
 export default function HomePage() {
   return (
     <>
-      <section className="pilot-hero" aria-labelledby="home-title">
+      <HeroMotion>
         <div aria-hidden className="hero-art">
           <div className="skyline" />
+          <div className="aurora" />
         </div>
         <Container className="hero-content">
           <OrbitShield />
@@ -69,7 +72,7 @@ export default function HomePage() {
             </Link>
           </div>
         </Container>
-      </section>
+      </HeroMotion>
       <Container as="nav" className="portal-grid" aria-label="職涯工具">
         {tools.map(({ name, href, code, Icon, text }, index) => (
           <Link className="portal-card" href={href} key={code}>
@@ -152,9 +155,15 @@ async function SalarySnapshot() {
   const rows =
     list?.data.flatMap((company) => {
       const pay = company.official;
-      return year && pay?.year === year && pay.medianAnnual ? [{ company, salary: pay.medianAnnual }] : [];
+      if (!year || pay?.year !== year || !pay.medianAnnual) return [];
+      return [{
+        id: company.id,
+        name: company.shortName ?? company.name,
+        stockCode: company.stockCode,
+        median: pay.medianAnnual,
+        average: pay.averageAnnual,
+      }];
     }) ?? [];
-  const highest = Math.max(1, ...rows.map(({ salary }) => salary));
   return (
     <div className="snapshot">
       <section className="pay-panel">
@@ -176,23 +185,7 @@ async function SalarySnapshot() {
         )}
         {rows.length && year ? (
           <>
-            <ol>
-              {rows.map(({ company, salary }, i) => (
-                <li key={company.id}>
-                  <Link href={companyHref(company.id, 'salary')}>
-                    <span className="rank">{i + 1}</span>
-                    <span>
-                      {company.shortName ?? company.name}
-                      <small>{company.stockCode}</small>
-                    </span>
-                    <span className="meter" aria-hidden>
-                      <span style={{ width: `${(100 * salary) / highest}%` }} />
-                    </span>
-                    <strong>{formatWan(salary)}</strong>
-                  </Link>
-                </li>
-              ))}
-            </ol>
+            <SalaryBars rows={rows} />
             <OfficialSourceNote year={year} sources={LISTED_SALARY_SOURCES} />
           </>
         ) : (
