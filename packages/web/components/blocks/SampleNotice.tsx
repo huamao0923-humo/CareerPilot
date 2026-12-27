@@ -6,7 +6,7 @@ interface SampleNoticeProps {
   required: number;
   /** 達標後會顯示的內容，例如「薪資中位數」 */
   subject: string;
-  /** 決定「補上一筆」連到投稿表單的哪一段 */
+  /** 決定分享按鈕連到投稿表單的哪一段 */
   shareFrom: Hall;
 }
 
@@ -27,7 +27,7 @@ export function SampleNotice({ required, subject, shareFrom }: SampleNoticeProps
         href={`/share?from=${shareFrom}`}
         className="shrink-0 text-sm font-semibold text-primary underline-offset-4 hover:underline"
       >
-        匿名補上一筆
+        {shareFrom === 'salary' ? '分享薪資' : '分享面試經驗'}
       </Link>
     </div>
   );

@@ -25,7 +25,7 @@ export async function InterviewTab({ company, page }: { company: CompanyDetail; 
       <EmptyState
         icon={<MessagesSquare />}
         title="還沒有這家公司的面試心得"
-        description="如果你面試過這家公司，可以匿名寫下流程與考題，通過審核後會出現在這裡。"
+        description="如果你面試過這家公司，可以登入後寫下流程與考題，通過審核後會出現在這裡。"
         action={
           <Button asChild>
             <Link href={buildHref('/share', { from: 'interview', company: id })}>分享我的面試</Link>
@@ -53,7 +53,7 @@ export async function InterviewTab({ company, page }: { company: CompanyDetail; 
     <section>
       <SectionHeader
         title="面試心得"
-        description="網友匿名投稿，不等於公司實際的錄取率。"
+        description="統計來自會員投稿，不代表公司的實際錄取率。"
       />
       <dl className="data-panel mb-4 grid gap-5 sm:grid-cols-3 sm:gap-0 sm:divide-x">
         {summary.map(([label, value, hint]) => (

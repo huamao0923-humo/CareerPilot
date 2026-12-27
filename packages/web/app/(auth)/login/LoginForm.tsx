@@ -44,8 +44,8 @@ export default function LoginForm({ from, notice, socialError = '', social }: Lo
         from.startsWith('/verify-email')
           ? '請登入要驗證 Email 的帳號，登入後按一下按鈕就完成。'
           : from.startsWith('/share')
-          ? '分享前請先登入或註冊。投稿會匿名顯示，不會公開你的帳號。'
-          : from.startsWith('/progress') && '應徵紀錄存在你的帳號裡，請先登入或註冊。單筆紀錄不會公開。'
+          ? '分享經驗前請先登入或註冊。公開內容不會顯示你的暱稱與 Email。'
+          : from.startsWith('/progress') && '登入或註冊後，即可查看你的私人應徵紀錄。'
       }
       footer={
         <>
@@ -64,7 +64,6 @@ export default function LoginForm({ from, notice, socialError = '', social }: Lo
       <div className={socialError && 'mb-5'}>
         <FormError message={socialError} />
       </div>
-      {social}
       <form onSubmit={handleSubmit} className="space-y-5">
         <div className="space-y-2">
           <Label htmlFor="email">Email</Label>
@@ -90,9 +89,10 @@ export default function LoginForm({ from, notice, socialError = '', social }: Lo
         </div>
         <FormError message={error} />
         <Button type="submit" className="w-full" disabled={loading}>
-          {loading && <Loader2 className="animate-spin" />} 登入
+          {loading && <Loader2 className="animate-spin" />} 使用 Email 登入
         </Button>
       </form>
+      {social}
     </AuthCard>
   );
 }

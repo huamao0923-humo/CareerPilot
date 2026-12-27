@@ -39,7 +39,12 @@ export async function SocialLogin({ from }: { from: string }) {
   );
   if (providers.length === 0) return googleHint || null;
   return (
-    <div className="mb-6">
+    <div className="mt-6">
+      <div className="mb-4 flex items-center gap-3 text-xs text-muted-foreground">
+        <span aria-hidden className="h-px flex-1 bg-border" />
+        或使用其他帳號繼續
+        <span aria-hidden className="h-px flex-1 bg-border" />
+      </div>
       {googleHint}
       <ul className="space-y-3">
         {providers.map((provider) => {
@@ -72,11 +77,6 @@ export async function SocialLogin({ from }: { from: string }) {
         </a>
         。我們不會取得你的姓名與照片。
       </p>
-      <div className="mt-6 flex items-center gap-3 text-xs text-muted-foreground">
-        <span aria-hidden className="h-px flex-1 bg-border" />
-        或使用 Email
-        <span aria-hidden className="h-px flex-1 bg-border" />
-      </div>
     </div>
   );
 }

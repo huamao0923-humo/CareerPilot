@@ -59,7 +59,7 @@ export function Footer() {
           </nav>
           <Link href="/share" className={styles.share}>
             <PenLine aria-hidden size={16} />
-            匿名分享經驗
+            分享經驗
           </Link>
         </div>
         <div className={styles.bottom}>

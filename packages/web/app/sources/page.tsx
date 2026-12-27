@@ -41,7 +41,7 @@ export default function SourcesPage() {
         <section>
           <h2 className="text-xl font-bold">網友投稿與推估</h2>
           <ul className="mt-4 list-disc space-y-1.5 pl-6 leading-loose">
-            <li>面試心得與薪資由網友匿名投稿，審核後公開，代表個人經驗。</li>
+            <li>面試心得與薪資由會員提供，審核後公開，代表個人經驗。公開內容不顯示會員的暱稱與 Email。</li>
             <li>同一家公司或職務至少 3 人投稿，才顯示薪資統計。</li>
             <li>人數不夠時，用政府資料推算，畫面會標「站方推估」。</li>
             <li>標「編輯整理」的內容來自公司官網、招考簡章與政府公開資料，不是網友投稿。</li>

@@ -48,7 +48,7 @@ export default function RegisterForm({ from, social }: { from: string; social: R
   return (
     <AuthCard
       title="建立帳號"
-      description="投稿和管理自己的內容需要帳號。"
+      description="註冊後就能記錄應徵進度、分享面試經驗與薪資。"
       footer={
         <>
           已經有帳號？{' '}
@@ -58,7 +58,6 @@ export default function RegisterForm({ from, social }: { from: string; social: R
         </>
       }
     >
-      {social}
       <form noValidate onSubmit={handleSubmit} className="space-y-5">
         <div className="space-y-2">
           <Label htmlFor="email">Email</Label>
@@ -107,7 +106,7 @@ export default function RegisterForm({ from, social }: { from: string; social: R
         </div>
         <FormError message={error} />
         <Button type="submit" className="w-full" disabled={loading}>
-          {loading && <Loader2 className="animate-spin" />} 建立帳號
+          {loading && <Loader2 className="animate-spin" />} 使用 Email 註冊
         </Button>
         <p className="text-xs leading-relaxed text-muted-foreground">
           建立帳號即表示你同意
@@ -121,6 +120,7 @@ export default function RegisterForm({ from, social }: { from: string; social: R
           。
         </p>
       </form>
+      {social}
     </AuthCard>
   );
 }

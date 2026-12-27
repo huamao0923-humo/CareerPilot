@@ -8,8 +8,8 @@ import { buildHref, choiceParam, idParam, textParam, type SearchParams } from '@
 import { ShareForm } from './ShareForm';
 
 export const metadata: Metadata = {
-  title: '匿名分享',
-  description: '匿名分享你的面試經驗或薪資，人工審核後才公開。',
+  title: '分享經驗',
+  description: '登入後可分享面試經驗或薪資，投稿經人工審核後才公開。',
 };
 
 export default async function SharePage({ searchParams }: { searchParams: SearchParams }) {
@@ -32,7 +32,7 @@ export default async function SharePage({ searchParams }: { searchParams: Search
       <PageHeader
         scene="share"
         hall={from}
-        title="匿名分享你的經驗"
+        title="分享你的經驗"
         description={
           openAccessUntil(overview)
             ? '填面試、薪資，或兩個都填。人工審核後才公開；通過後，你的全文閱讀期限會比目前公告的免費期多 14 天。'

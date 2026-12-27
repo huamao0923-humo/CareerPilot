@@ -165,7 +165,7 @@ export default async function InterviewListPage({ searchParams }: { searchParams
           <EmptyState
             icon={<MessagesSquare />}
             title="還沒有公開的面試心得"
-            description="投稿通過人工審核後會出現在這裡。如果你最近面試過，可以匿名寫下第一篇；也可以先查公司的官方薪資資料。"
+            description="投稿通過人工審核後會出現在這裡。如果你最近面試過，可以登入後分享面試經驗；也可以先查公司的官方薪資資料。"
             action={
               <div className="flex flex-wrap justify-center gap-2">
                 <Button asChild>

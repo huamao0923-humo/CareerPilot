@@ -28,7 +28,7 @@ import { cn } from '@/lib/utils';
 
 export const metadata: Metadata = {
   title: '公司搜尋',
-  description: '查上市櫃公司的非主管薪資中位數，以及網友匿名分享的面試心得與薪資統計。',
+  description: '查上市櫃公司的非主管薪資中位數，以及會員分享的面試心得與薪資統計。',
 };
 
 /** median 是預設值，網址不帶 sort */
@@ -70,9 +70,9 @@ export default async function CompanyListPage({ searchParams }: { searchParams: 
       <PageHeader
         scene="company"
         label={isLanding ? '公司搜尋' : undefined}
-        title={isLanding ? '雷人公司，無所遁形' : '公司搜尋'}
+        title={isLanding ? '公司薪資與面試資訊' : '公司搜尋'}
         description={isLanding
-          ? '投履歷前，先查薪資行情，看看面試過的人怎麼說。'
+          ? '輸入公司名稱、股票代號或部門，查詢薪資行情與面試心得。'
           : '收錄上市櫃、公開發行與規模較大的公司，以及網友投稿過的其他公司。'}
       >
         <CompanySearchBox key={q} defaultQuery={q} />

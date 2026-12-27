@@ -333,7 +333,7 @@
   gap: 24px;
 }
 .pay-panel,
-.contribution {
+.member-panel {
   border-radius: 22px;
   box-shadow: 0 7px 24px #18468009;
   padding: 27px 30px;
@@ -428,7 +428,7 @@
   background: linear-gradient(95deg, #0045d4, #47c6ff);
   border-radius: 8px;
 }
-.contribution {
+.member-panel {
   position: relative;
   overflow: hidden;
   isolation: isolate;
@@ -438,22 +438,22 @@
     #0034af;
   color: white;
 }
-.contribution .compass-label {
+.member-panel .compass-label {
   color: #afe9ff;
 }
-.contribution .pathway {
+.member-panel .pathway {
   width: 66%;
   opacity: 0.32;
   right: -16%;
   top: 4%;
 }
-.contribution h2 {
+.member-panel h2 {
   font-size: clamp(24px, 2.2vw, 34px);
   font-weight: 770;
   line-height: 1.4;
   margin-top: 15px;
 }
-.contribution h2 + p {
+.member-panel h2 + p {
   font-size: 15px;
   color: #eff8ff;
   max-width: 21em;
@@ -461,12 +461,24 @@
   margin-block: 14px 22px;
   text-shadow: 0 1px 5px #042568;
 }
-.contribution a {
-  background: #fff;
-  color: var(--brand-blue);
+.member-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.member-actions a {
+  padding-inline: clamp(14px, 1.45vw, 20px);
+  border: 1px solid #bce2ffb3;
+  background: #03286b66;
+  color: white;
   border-radius: 24px;
 }
-.contribution a:hover {
+.member-actions a:first-child {
+  background: #fff;
+  color: var(--brand-blue);
+}
+.member-actions a:hover {
+  color: var(--brand-blue);
   background: #def2ff;
 }
 .pathway {
@@ -496,7 +508,7 @@
     font-size: 21px;
   }
   .pay-panel,
-  .contribution {
+  .member-panel {
     padding: 23px;
   }
   .hero-intro {
@@ -575,7 +587,7 @@
   .pay-title h2 {
     font-size: 20px;
   }
-  .contribution {
+  .member-panel {
     background-position: 72% bottom;
   }
 }
@@ -744,16 +756,19 @@
     width: 100%;
     padding-left: 20px;
   }
-  .contribution {
+  .member-panel {
     background:
       linear-gradient(155deg, #042568 8%, #0034aff2 50%, #0034afc7 96%),
       url('/brand/taipei.webp') 82% bottom/cover no-repeat,
       #0034af;
   }
-  .contribution h2 + p {
-    max-width: 70%;
+  .member-panel h2 + p {
+    max-width: 22em;
     font-size: 14px;
   }
+}
+@media (max-width: 374px) {
+  .member-actions a { flex: 1 0 100%; }
 }
 @media (max-width: 760px) and (max-height: 740px) {
   .hero-content {

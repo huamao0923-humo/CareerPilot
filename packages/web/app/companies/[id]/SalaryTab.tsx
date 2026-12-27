@@ -22,7 +22,7 @@ export async function SalaryTab({ company }: { company: CompanyDetail }) {
       <section>
         <SectionHeader
           title="網友投稿薪資"
-          description="匿名投稿，人工審核後才公開；不分職務。"
+          description="會員提供的薪資資料，經人工審核後彙整，不分職務。"
         />
         {company.salaryStats.medianTotalAnnual === null && (
           <SampleNotice required={company.salaryStats.required} subject="薪資統計與明細" shareFrom="salary" />

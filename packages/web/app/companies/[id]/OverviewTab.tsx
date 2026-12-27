@@ -20,7 +20,7 @@ export function OverviewTab({ company }: { company: CompanyDetail }) {
     <>
       <OfficialPay company={company} />
       <section>
-        <SectionHeader title="網友投稿" description="匿名投稿，人工審核後才公開。" />
+        <SectionHeader title="會員投稿" description="投稿經人工審核後才公開，不顯示會員的暱稱與 Email。" />
         <div className="grid gap-4 md:grid-cols-2">
           <StatCard
             label="面試心得"

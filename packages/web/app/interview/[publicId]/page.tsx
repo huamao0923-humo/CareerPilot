@@ -126,7 +126,7 @@ export default async function InterviewPage(props: Props) {
         )}
 
         <footer className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
-          <p className="text-sm text-muted-foreground">網友匿名投稿，為個人經驗，不代表公司立場。</p>
+          <p className="text-sm text-muted-foreground">內容為會員的個人經驗，不代表公司立場。</p>
           <ReportDialog targetType="INTERVIEW" publicId={publicId} />
         </footer>
       </article>

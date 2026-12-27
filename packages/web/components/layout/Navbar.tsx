@@ -92,11 +92,24 @@ export function Navbar() {
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
-          <Button asChild size="sm" className="h-10 rounded-full px-4 max-[360px]:px-3 lg:px-5">
-            <Link href={shareHref}>
-              <PenLine className="max-[400px]:hidden" /> 分享經驗
-            </Link>
-          </Button>
+          {user ? (
+            <Button asChild size="sm" className="h-10 rounded-full px-4 max-[360px]:px-3 lg:px-5">
+              <Link href={shareHref}>
+                <PenLine className="max-[400px]:hidden" /> 分享經驗
+              </Link>
+            </Button>
+          ) : (
+            <>
+              <Button asChild variant="ghost" size="sm" className="h-10 px-2 max-[360px]:px-1 lg:px-4">
+                <Link href="/login">登入</Link>
+              </Button>
+              <Button asChild size="sm" className="h-10 rounded-full px-4 max-[360px]:px-3 lg:px-5">
+                <Link href="/register" className="gap-0">
+                  <span className="max-[360px]:hidden">免費</span>註冊
+                </Link>
+              </Button>
+            </>
+          )}
 
           {user && (
             <DropdownMenu>
@@ -138,11 +151,6 @@ export function Navbar() {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-          )}
-          {user === null && (
-            <Button asChild variant="ghost" size="sm" className="hidden lg:-order-1 lg:inline-flex">
-              <Link href="/login">登入</Link>
-            </Button>
           )}
 
           <MobileMenu shareHref={shareHref} onLogout={handleLogout} />
@@ -191,9 +199,11 @@ function MobileMenu({ shareHref, onLogout }: { shareHref: string; onLogout: () =
         <div className="mt-auto flex flex-col gap-2 px-6 pb-6">
           <SheetClose asChild>
             <Button asChild>
-              <Link href={shareHref}>
-                <PenLine /> 分享經驗
-              </Link>
+              {user ? (
+                <Link href={shareHref}><PenLine /> 分享經驗</Link>
+              ) : (
+                <Link href="/register">使用 Email 註冊</Link>
+              )}
             </Button>
           </SheetClose>
           {user && (
@@ -204,7 +214,7 @@ function MobileMenu({ shareHref, onLogout }: { shareHref: string; onLogout: () =
           {user === null && (
             <SheetClose asChild>
               <Button asChild variant="outline">
-                <Link href="/login">登入或註冊</Link>
+                <Link href="/login">會員登入</Link>
               </Button>
             </SheetClose>
           )}

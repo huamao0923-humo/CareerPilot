@@ -95,7 +95,7 @@
     animation-play-state: paused;
   }
   .hall-art .pathway-signal,
-  .contribution:is(:hover, :focus-within) .pathway-signal {
+  .member-panel:is(:hover, :focus-within) .pathway-signal {
     animation: pathway-trace 1.6s ease-out;
   }
   @supports (animation-timeline: view()) {

@@ -47,7 +47,7 @@ export default async function RolePage({ params }: Props) {
           <>
             <Button asChild>
               <Link href="/share?from=salary">
-                <PenLine /> 匿名分享薪資
+                <PenLine /> 分享薪資
               </Link>
             </Button>
             <Button asChild variant="outline">

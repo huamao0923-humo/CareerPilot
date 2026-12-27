@@ -51,8 +51,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   return {
     title: `${shortName ?? name} 面試心得與薪資`,
     description: official
-      ? `${name} ${official.year} 年非主管員工薪資的政府公開資料，以及網友匿名分享的面試心得與薪資統計。`
-      : `${name} 的網友匿名面試心得與薪資統計。`,
+      ? `${name} ${official.year} 年非主管員工薪資的政府公開資料，以及會員分享的面試心得與薪資統計。`
+      : `${name} 的面試心得與薪資統計。`,
     robots: hasContent ? undefined : { index: false },
   };
 }
@@ -83,7 +83,7 @@ export default async function CompanyPage(props: Props) {
         actions={
           <>
             <Button asChild>
-              <Link href={buildHref('/share', { from: current, company: id })}>匿名分享經驗</Link>
+              <Link href={buildHref('/share', { from: current, company: id })}>分享經驗</Link>
             </Button>
             <InviteLink path={buildHref('/share', { from: 'interview', company: id })} label="複製邀請連結" />
           </>

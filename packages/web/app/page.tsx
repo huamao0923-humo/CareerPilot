@@ -1,22 +1,20 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { connection } from 'next/server';
-import { ArrowRight, ClipboardList, Database, PenLine, TrendingUp } from 'lucide-react';
+import { ArrowRight, ClipboardList, Database, TrendingUp } from 'lucide-react';
 import type { CompanyListItem, JobMap, Overview, Paginated } from '@careerpilot/shared';
 import { Container } from '@/components/blocks/Container';
 import { OfficialSourceNote } from '@/components/blocks/OfficialDataCard';
 import { HeroMotion } from '@/components/brand/HeroMotion';
 import { OrbitShield } from '@/components/brand/OrbitShield';
-import { NorthStar, Pathway } from '@/components/brand/Pathway';
+import { NorthStar } from '@/components/brand/Pathway';
 import { HomeSearch } from '@/components/company/HomeSearch';
 import { CityExplorer } from '@/components/map/CityExplorer';
+import { MemberPanel } from '@/components/profile/MemberPanel';
 import { SalaryBars } from '@/components/salary/SalaryBars';
-import { Button } from '@/components/ui/button';
 import { getPublic } from '@/lib/backend';
 import { HALLS } from '@/lib/halls';
-import { formatDate } from '@/lib/format';
 import { COUNTY_MAP } from '@/lib/maps';
-import { openAccessUntil } from '@/lib/open-access';
 import { TAGLINE } from '@/lib/site';
 import { LISTED_SALARY_SOURCES } from '@/lib/sources';
 
@@ -45,12 +43,12 @@ export default function HomePage() {
               {TAGLINE[0]}
               <span>{TAGLINE[1]}</span>
             </h1>
-            <p className="hero-intro">面試怎麼問、薪水怎麼開？把親身經驗寫下來，讓大家少踩雷。</p>
+            <p className="hero-intro">查公司薪資、看面試心得，比較適合你的工作機會。</p>
           </div>
           <HomeSearch />
           <div className="progress-entry">
             <Link href="/progress/new">
-              <ClipboardList aria-hidden size={17} /> 回報我的進度 <ArrowRight aria-hidden size={15} />
+              <ClipboardList aria-hidden size={17} /> 記錄應徵進度 <ArrowRight aria-hidden size={15} />
             </Link>
           </div>
         </Container>
@@ -137,7 +135,6 @@ async function SalarySnapshot() {
     getPublic<Paginated<CompanyListItem>>('/companies?sort=median&limit=5').catch(() => null),
   ]);
   const year = overview?.officialSalaryYear;
-  const openUntil = openAccessUntil(overview);
   const rows =
     list?.data.flatMap((company) => {
       const pay = company.official;
@@ -182,39 +179,7 @@ async function SalarySnapshot() {
           </p>
         )}
       </section>
-      <section id="share-experience" className="contribution on-dark">
-        <Pathway />
-        <p className="compass-label">
-          <NorthStar />
-          匿名分享
-        </p>
-        <h2>
-          前人踩雷，
-          <br />
-          後人繞道
-        </h2>
-        <p>
-          {openUntil ? `全站免費看到 ${formatDate(openUntil)}，不用登入。` : '投稿通過審核，可閱讀全部面試心得 14 天。'}
-        </p>
-        {overview && (
-          <p className="mb-5 flex flex-wrap gap-x-4 gap-y-1 text-sm text-white">
-            {overview.publishedInterviews > 0 ? (
-              <span>{overview.publishedInterviews.toLocaleString('zh-TW')} 篇公開面試心得</span>
-            ) : (
-              <span>還沒有公開的面試心得，歡迎寫下第一篇。</span>
-            )}
-            {overview.salaryContributors !== null && (
-              <span>{overview.salaryContributors.toLocaleString('zh-TW')} 位網友分享過薪資</span>
-            )}
-          </p>
-        )}
-        <Button asChild>
-          <Link href="/share">
-            <PenLine />
-            分享我的經驗
-          </Link>
-        </Button>
-      </section>
+      <MemberPanel />
     </div>
   );
 }
