@@ -74,7 +74,6 @@ export function OrbitShield() {
         {/* 外層固定位置和大小，旋轉只套在每顆星自身。 */}
         <g transform="translate(1810 176) scale(1.12)"><use href="#glint" /></g>
         <g transform="translate(1220 584) scale(.78)"><use href="#glint" /></g>
-        <g transform="translate(1505 625) scale(.9)"><use href="#glint" /></g>
         <g transform="translate(1256 207) scale(.46)"><use href="#glint" /></g>
         <circle cx="1811" cy="335.5" r="9" fill="#fff" />
       </g>

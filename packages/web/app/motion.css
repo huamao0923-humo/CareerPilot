@@ -84,9 +84,8 @@
     animation: star-turn var(--turn-time, 32s) linear infinite, star-glow 5s ease-in-out infinite;
   }
   .glints g:nth-child(2) { --turn-time: 38s; }
-  .glints g:nth-child(3) { --turn-time: 42s; }
-  .glints g:nth-child(4) { --turn-time: 35s; }
-  .glints g:nth-child(even) use { animation-delay: 0s, -2.5s; }
+  .glints g:nth-child(3) { --turn-time: 35s; }
+  .glints g:not(:first-child) use { animation-delay: 0s, -2.5s; }
   .hall-banner .orbit-trail {
     animation-duration: 3.8s;
     animation-iteration-count: 1;
