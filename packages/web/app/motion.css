@@ -447,7 +447,7 @@
   font-weight: 800;
   letter-spacing: -.025em;
   font-variant-numeric: tabular-nums;
-  color: var(--brand-navy);
+  color: var(--highlight-text);
 }
 .city-rank {
   border-radius: 9px;

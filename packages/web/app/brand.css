@@ -42,6 +42,9 @@ select {
   background: url('/brand/prism.webp') right center/cover no-repeat;
   mask-image: linear-gradient(100deg, transparent 18%, #000 100%);
 }
+.hall-banner[data-scene='jobs'] .hall-art {
+  background: linear-gradient(105deg, var(--highlight-soft), #f6faff 30%, #d8eaff 52%, #377bf0);
+}
 .hall-art .pathway {
   width: min(44%, 670px);
   color: white;
@@ -218,12 +221,15 @@ select {
   background: linear-gradient(transparent, #e7f1ff);
 }
 .data-panel {
-  background-image: linear-gradient(115deg, white 50%, #edf6ff);
+  --hall: var(--highlight);
+  background-image: linear-gradient(115deg, white 52%, var(--highlight-soft));
   padding: 24px;
 }
-.data-panel p:nth-child(2),
-.company-row strong,
+.data-panel :is(p, dd).text-heading,
 .salary-table td span.font-bold {
+  color: var(--highlight-text);
+}
+.company-row strong {
   color: var(--brand-blue);
 }
 .company-list {

@@ -2,7 +2,7 @@
 @import 'tw-animate-css';
 
 /* ----------------------------------------------------------------
- * 設計 Tokens — 深藍品牌系統
+ * 設計 Tokens — 深藍主色與霧青綠輔助色
  * 文字與底色的組合皆達 WCAG AA（4.5:1），輸入框邊線達 3:1。
  * 調整顏色時請重新計算對比。
  * ---------------------------------------------------------------- */
@@ -14,8 +14,13 @@
   --brand-icy: #0a4cd0;
   --brand-light: #67d6ff;
 
+  /* 輔助色用於數據與裝飾，文字使用深色版 */
+  --highlight: #469d98;
+  --highlight-text: #226c6a;
+  --highlight-soft: #e7f5f2;
+
   /* Surface */
-  --background: #f3f7ff;
+  --background: #f7f8fa;
   --foreground: oklch(0.2 0.04 265);
   --heading: #062358;
   --card: oklch(1 0 0);
@@ -24,7 +29,7 @@
   --popover-foreground: oklch(0.2 0.04 265);
   --muted: oklch(0.96 0.015 255);
   --muted-foreground: oklch(0.47 0.045 265);
-  --border: #d4e2f6;
+  --border: #dfe4eb;
   --input: oklch(0.63 0.04 262);
 
   --primary: var(--brand-blue);
@@ -33,7 +38,7 @@
   --accent-foreground: var(--brand-blue);
   --ring: var(--brand-blue);
 
-  --secondary: oklch(0.96 0.015 255);
+  --secondary: #f0f2f5;
   --secondary-foreground: oklch(0.2 0.04 265);
 
   /* 強調色只用在色條、圖示底；-text 是可當文字的深色版 */
@@ -104,6 +109,7 @@
   --color-brand-navy: var(--brand-navy);
   --color-brand-icy: var(--brand-icy);
   --color-brand-light: var(--brand-light);
+  --color-highlight-text: var(--highlight-text);
 
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);

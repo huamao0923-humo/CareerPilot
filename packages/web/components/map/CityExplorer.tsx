@@ -203,6 +203,7 @@ export function CityExplorer({ shape, jobs }: Props) {
         }}
       >
         <TaiwanMap
+          className={mode === 'jobs' ? 'jobs-map' : undefined}
           shape={shape}
           label={`各縣市${modes[mode]}地圖`}
           values={values}

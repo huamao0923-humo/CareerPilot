@@ -1,3 +1,17 @@
+.jobs-map {
+  --map-1: #badfda;
+  --map-2: #80bfba;
+  --map-3: #3d807f;
+  --map-4: #2b636e;
+  --map-5: #214558;
+}
+/* 淺色區的地名可能跨到深色鄰區。 */
+.jobs-map .map-label .fill-foreground {
+  stroke: var(--highlight-soft);
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
 .taiwan-map [data-area] { cursor: pointer; }
 .map-face {
   visibility: hidden;

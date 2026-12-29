@@ -169,7 +169,7 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
                   emptyLabel={map.unspecified > 0 ? '沒有標示到這一區的職缺' : '沒有職缺'}
                   hrefFor={areaHref}
                   selected={district}
-                  className={city ? undefined : 'mx-auto max-w-md'}
+                  className={cn('jobs-map', !city && 'mx-auto max-w-md')}
                 />
                 {map.unspecified > 0 && (
                   <p className="mt-3 text-xs text-muted-foreground">
@@ -197,7 +197,7 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
               <h2 className="text-lg font-extrabold">
                 <span role="status">
-                  {place}共 {formatCount(meta.total)}職缺
+                  {place}共 <span className="text-highlight-text tabular-nums">{formatCount(meta.total)}</span>職缺
                 </span>
               </h2>
               {hasFilter && (
@@ -260,7 +260,7 @@ function JobCard({ job }: { job: JobItem }) {
         <ExternalLink aria-hidden className="mt-1 size-4 shrink-0 text-muted-foreground" />
       </div>
       <p className="mt-1 text-sm break-words text-muted-foreground">{job.employer}</p>
-      <p className="mt-2 font-semibold tabular-nums text-heading">{formatJobSalary(job)}</p>
+      <p className="mt-2 font-semibold tabular-nums text-highlight-text">{formatJobSalary(job)}</p>
       <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
         <Badge variant="accent">
           <MapPin aria-hidden /> {job.city}

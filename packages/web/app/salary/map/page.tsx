@@ -161,7 +161,7 @@ export default async function SalaryMapPage({ searchParams }: { searchParams: Se
                               {name}
                             </Link>
                           </th>
-                          <td className="text-right font-semibold">{formatWan(value)}</td>
+                          <td className="text-right font-semibold text-highlight-text">{formatWan(value)}</td>
                           <td className="text-right text-muted-foreground">{versusNational(value)}</td>
                         </tr>
                       ))}
