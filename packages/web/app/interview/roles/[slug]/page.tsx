@@ -44,7 +44,7 @@ export default async function RolePrepPage({ params, searchParams }: Props) {
   const { slug, name, aliases, prep, interviewCount } = role;
   const page = pageParam((await searchParams).page);
   const qa = await getForVisitor<RoleQa>(buildHref(`/roles/${slug}/qa`, { page }));
-  if (!qa) throw new Error('讀不到職務問答');
+  if (!qa) throw new Error('讀不到職稱問答');
 
   return (
     <>
@@ -64,13 +64,13 @@ export default async function RolePrepPage({ params, searchParams }: Props) {
         ) : (
           <EmptyState
             icon={<BookOpenCheck />}
-            title="這個職務還沒有準備內容"
+            title="這個職稱還沒有準備內容"
             description="可以先看下面的網友提問、心得與薪資。"
           />
         )}
         <Questions slug={slug} qa={qa} page={page} hasPrep={prep !== null} />
         <section>
-          <SectionHeader title="這個職務的其他資料" />
+          <SectionHeader title="這個職稱的其他資料" />
           <ul className="flex flex-col gap-x-8 gap-y-3 font-semibold text-primary sm:flex-row sm:flex-wrap [&_a]:underline-offset-4 [&_a:hover]:underline">
             <li>
               <Link href={`/interview?role=${slug}`}>
@@ -133,7 +133,7 @@ function Questions({ slug, qa: { questions, acceptingQuestions }, page, hasPrep 
             description={
               hasPrep
                 ? '可以先挑一題練習題，寫下你會怎麼答，給正在準備的人參考。'
-                : acceptingQuestions && '對這個職務的工作或面試有疑問，可以在這裡問。'
+                : acceptingQuestions && '對這個職稱的工作或面試有疑問，可以在這裡問。'
             }
             action={
               hasPrep && (

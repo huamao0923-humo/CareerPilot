@@ -131,7 +131,7 @@ export class QaService {
       throw new BadRequestException(['請選擇一則提問或一題練習題']);
     }
     if (yearsBand && !workedInRole) {
-      throw new BadRequestException(['做過這個職務才能填寫年資']);
+      throw new BadRequestException(['擔任過這個職稱才能填寫年資']);
     }
     const role = await this.role(slug);
     if (practiceQuestion) {
@@ -197,7 +197,7 @@ export class QaService {
     const role = /^[a-z0-9-]+$/.test(slug)
       ? await this.db.getRepository(JobRole).findOneBy({ slug })
       : null;
-    if (!role) throw new NotFoundException('找不到這個職務');
+    if (!role) throw new NotFoundException('找不到這個職稱');
     return role;
   }
 }

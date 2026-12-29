@@ -12,14 +12,14 @@ import { getPublic } from '@/lib/backend';
 import { withoutOther } from '@/lib/roles';
 
 export const metadata: Metadata = {
-  title: '依職務查薪資',
-  description: '各職務在勞動部調查中的各行業平均月薪，以及網友投稿人數。',
+  title: '依職稱查薪資',
+  description: '各職稱在勞動部調查中的各行業平均月薪，以及網友投稿人數。',
 };
 
 export default async function RolesPage() {
   await connection(); // 建置時後端不一定在線，所以不預先產生
   const all = await getPublic<RoleItem[]>('/roles');
-  if (!all) throw new Error('讀不到職務清單');
+  if (!all) throw new Error('讀不到職稱清單');
   const roles = withoutOther(all);
 
   const byCategory = new Map<string, RoleItem[]>();
@@ -32,7 +32,7 @@ export default async function RolesPage() {
     <>
       <PageHeader
         hall="salary"
-        title="依職務查薪資"
+        title="依職稱查薪資"
         description="各行業的平均月薪，從最低到最高；含固定津貼與獎金，不含加班費與年終。"
       >
         <RoleSearchBox roles={roles} />
@@ -44,7 +44,7 @@ export default async function RolesPage() {
       </PageHeader>
 
       <Container className="py-8 md:py-12">
-        {roles.length === 0 && <EmptyState icon={<BriefcaseBusiness />} title="目前沒有職務資料" />}
+        {roles.length === 0 && <EmptyState icon={<BriefcaseBusiness />} title="目前沒有職稱資料" />}
         <div className="space-y-10">
           {[...byCategory].map(([category, items]) => (
             <section key={category}>

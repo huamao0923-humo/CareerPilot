@@ -140,11 +140,11 @@ export class CreateSubmissionDto implements CreateSubmission {
   @IsText(2, 200, { message: '公司名稱需為 2 到 200 字' })
   newCompanyName?: string;
 
-  @IsString({ message: '請選擇職務' })
-  @Matches(/^[a-z0-9-]+$/, { message: '請選擇職務' })
+  @IsString({ message: '請選擇職稱' })
+  @Matches(/^[a-z0-9-]+$/, { message: '請選擇職稱' })
   roleSlug: string;
 
-  @IsText(1, 50, { message: '職稱需為 1 到 50 字' })
+  @IsText(1, 50, { message: '職務需為 1 到 50 字' })
   jobTitle: string;
 
   @IsOptional()

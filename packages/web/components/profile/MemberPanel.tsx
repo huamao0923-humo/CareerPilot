@@ -19,7 +19,7 @@ export function MemberPanel() {
         從投履歷到面試，<br />
         進度一目瞭然
       </h2>
-      <p>記下應徵的公司和職務，<br />隨時查看面試結果和等待天數。</p>
+      <p>記下應徵的公司和職稱，<br />隨時查看面試結果和等待天數。</p>
       <div className="member-actions">
         {user ? (
           <>

@@ -175,7 +175,7 @@ function PostForm({
               aria-describedby={`${id}-worked-hint`}
               className="size-5 shrink-0 accent-primary"
             />
-            我做過這個職務
+            我擔任過這個職稱
           </label>
           {workedInRole && (
             <Field id={`${id}-years`} label="做了多久" optional>

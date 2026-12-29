@@ -31,7 +31,7 @@ export function ProgressTable(props: ProgressTableProps) {
         </>
       }
       columns={[
-        ['職務', ({ role }) => role.name],
+        ['職稱', ({ role }) => role.name],
         ['關卡', ({ stage }) => PROGRESS_STAGE_LABEL[stage]],
         ['結果', ({ outcome }) => PROGRESS_OUTCOME_LABEL[outcome]],
         ['月份', ({ month }) => <span className="whitespace-nowrap">{formatMonth(month)}</span>],

@@ -65,7 +65,7 @@ export class CreateAnswerDto implements CreateAnswer {
   @IsQaBody(10, 300, '回答')
   body: string;
 
-  @IsBoolean({ message: '請選擇是否做過這個職務' })
+  @IsBoolean({ message: '請選擇是否擔任過這個職稱' })
   workedInRole: boolean;
 
   @IsOptional()

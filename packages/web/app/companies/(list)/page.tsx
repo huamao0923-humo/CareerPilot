@@ -150,7 +150,7 @@ export default async function CompanyListPage({ searchParams }: { searchParams: 
             {years.length > 0 && (
               <div className="mt-3 space-y-1">
                 <p className="text-xs text-muted-foreground">
-                  全公司非主管全時員工的年薪，不分部門與職務。
+                  全公司非主管全時員工的年薪，不分部門與職稱。
                 </p>
                 {years.map((year) => (
                   <OfficialSourceNote key={year} year={year} sources={LISTED_SALARY_SOURCES} />

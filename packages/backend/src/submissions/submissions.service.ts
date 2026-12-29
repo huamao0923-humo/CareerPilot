@@ -76,7 +76,7 @@ export class SubmissionsService {
   ): Promise<MySubmission> {
     await manager.increment(User, { id: userId }, 'submissionCount', 1);
     const role = await manager.findOneBy(JobRole, { slug: input.roleSlug });
-    if (!role) throw new BadRequestException(['找不到這個職務']);
+    if (!role) throw new BadRequestException(['找不到這個職稱']);
 
     const companyId = input.newCompanyName
       ? await findOrCreateCompany(manager, input.newCompanyName, userId)

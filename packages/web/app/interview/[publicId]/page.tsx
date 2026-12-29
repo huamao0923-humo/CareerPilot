@@ -36,7 +36,7 @@ export default async function InterviewPage(props: Props) {
   const { publicId, company, role, jobTitle, city, rounds, questions, advice } = interview;
 
   const facts: Array<[label: string, value: React.ReactNode]> = [
-    ['職務', role.name],
+    ['職稱', role.name],
     ['面試時間', formatPeriod(interview.interviewPeriod)],
     ['難度', `${interview.difficulty} / 5`],
     ...(rounds ? [['面試關卡', `${rounds} 關`] as [string, string]] : []),
@@ -89,7 +89,7 @@ export default async function InterviewPage(props: Props) {
           </dl>
           {jobTitle === null && (
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              這家公司公開的面試心得還沒滿 3 位作者（只算 Email 已驗證的人），所以不顯示職稱與城市，時間也只寫到半年，避免投稿者被認出來。
+              這家公司公開的面試心得還沒滿 3 位作者（只算 Email 已驗證的人），所以不顯示職務與城市，時間也只寫到半年，避免投稿者被認出來。
             </p>
           )}
         </header>

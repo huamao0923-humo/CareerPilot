@@ -73,7 +73,7 @@ export class RolesService {
     const role = /^[a-z0-9-]+$/.test(slug)
       ? await this.roles.findOneBy({ slug })
       : null;
-    if (!role) throw new NotFoundException('找不到這個職務');
+    if (!role) throw new NotFoundException('找不到這個職稱');
 
     const [[item], salaryStats, official, editorial] = await Promise.all([
       this.roles.query<[RoleItem]>(`${ROLE_ITEMS} WHERE j.id = $1`, [role.id]),

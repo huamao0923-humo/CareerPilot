@@ -20,7 +20,7 @@ import { LISTED_SALARY_SOURCES } from '@/lib/sources';
 
 const tools = [
   { ...HALLS.interview, code: 'Interview', text: '面試流程、考題與心得' },
-  { ...HALLS.salary, code: 'Salary', text: '公司與職務薪資行情' },
+  { ...HALLS.salary, code: 'Salary', text: '公司與職稱薪資行情' },
   { name: 'Offer 比較', href: '/salary/offer', code: 'Offer', text: '比較底薪、獎金與總年薪' },
 ];
 

@@ -186,7 +186,7 @@ export function ProgressForm({
         <div id="share-hint" className="mt-1 space-y-1.5 text-sm leading-relaxed text-muted-foreground">
           <p>不勾選的話，只有你自己看得到，審核員也看不到。</p>
           <p>
-            勾選後，審核員會看到這筆的內容，但看不到你的暱稱和 Email。通過後只併入公司、職務與同產業的統計，單筆不會公開；公司滿
+            勾選後，審核員會看到這筆的內容，但看不到你的暱稱和 Email。通過後只併入公司、職稱與同產業的統計，單筆不會公開；公司滿
             3 人才顯示等待時間，滿 5 人才顯示比例。之後可以隨時取消。
           </p>
           {draft.shareInStats && !emailVerified && (

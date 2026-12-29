@@ -42,7 +42,7 @@ export function CompanySearchBox({ tab, defaultQuery = '', className, searchHall
           aria-label="搜尋公司"
           placeholder={
             searchHall === 'interview'
-              ? '輸入公司、職務或職稱'
+              ? '輸入公司、職稱或職務'
               : searchHall === 'salary'
                 ? '輸入公司名稱查薪資'
                 : '公司、股票代號或部門'

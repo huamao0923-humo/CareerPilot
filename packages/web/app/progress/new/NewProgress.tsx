@@ -62,7 +62,7 @@ export function NewProgress({ company, roleSlug, roles, today, emailVerified }: 
               />
             )}
           </Field>
-          <Field id="role" label="職務" hint="選最接近的一項；都不合適時選「其他職務」。" error={errors.role}>
+          <Field id="role" label="職稱" hint="選最接近的一項；都不合適時選「其他職稱」。" error={errors.role}>
             {(props) => (
               <RolePicker
                 {...props}

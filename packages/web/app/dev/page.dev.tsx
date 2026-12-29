@@ -32,7 +32,7 @@ export default async function DevPage() {
         { href: '/jobs', label: '職缺地圖', note: '全台 22 縣市' },
         { href: buildHref('/jobs', { city: '桃園市' }), label: '職缺地圖：桃園市各區' },
         { href: buildHref('/jobs', { q: '工程師' }), label: '職缺地圖：搜尋「工程師」' },
-        { href: '/interview/roles', label: '職務面試準備', note: '編輯內容' },
+        { href: '/interview/roles', label: '職稱面試準備', note: '編輯內容' },
         ...(guided?.data ?? []).slice(0, 1).map(({ id, shortName, name }) => ({
           href: companyHref(id),
           label: `公司導覽與部門：${shortName ?? name}`,
@@ -48,7 +48,7 @@ export default async function DevPage() {
         { href: '/interview', label: '面試館' },
         ...(interview ? [{ href: `/interview/${interview.publicId}`, label: '面試心得內頁', note: '測試資料' }] : []),
         { href: '/salary', label: '薪資館' },
-        { href: '/salary/roles', label: '職務薪資' },
+        { href: '/salary/roles', label: '職稱薪資' },
         { href: '/salary/offer', label: 'Offer 比較' },
         { href: '/companies', label: '公司搜尋' },
         ...(companies?.data ?? []).map(({ id, name }) => ({

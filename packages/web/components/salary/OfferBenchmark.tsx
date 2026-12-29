@@ -31,7 +31,7 @@ export function OfferBenchmark({ roles, offers }: OfferBenchmarkProps) {
     <section>
       <SectionHeader
         title="對照政府資料（選用）"
-        description="選了公司或職務後，只會向伺服器查詢那一筆公開資料，你填的金額不會一起送出。"
+        description="選了公司或職稱後，只會向伺服器查詢那一筆公開資料，你填的金額不會一起送出。"
       />
       <div className="grid gap-8 lg:grid-cols-2">
         <div className="min-w-0 space-y-4">
@@ -43,11 +43,11 @@ export function OfferBenchmark({ roles, offers }: OfferBenchmarkProps) {
         </div>
         <div className="min-w-0 space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="benchmark-role">職務</Label>
+            <Label htmlFor="benchmark-role">職稱</Label>
             {roles ? (
               <RolePicker id="benchmark-role" roles={withoutOther(roles)} value={role} onChange={setRole} />
             ) : (
-              <p className="text-sm text-muted-foreground">目前讀不到職務清單，請稍後再重新整理。</p>
+              <p className="text-sm text-muted-foreground">目前讀不到職稱清單，請稍後再重新整理。</p>
             )}
           </div>
           {/* 換職務時重新掛載，清掉選好的行業 */}
@@ -72,11 +72,11 @@ function CompanyBenchmark({ id, offers }: { id: number; offers: EvaluatedOffer[]
       value={formatWan(official.medianAnnual)}
       year={official.year}
       source={salarySource(official, market)}
-      scope="全公司非主管全時員工，不分職務與年資"
+      scope="全公司非主管全時員工，不分職稱與年資"
     >
       <Differences label="總年薪" offers={offers} get={(offer) => offer.total} reference={official.medianAnnual} />
       <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-        各職務與年資的薪資可能差很多，所以高於或低於這個數字，不代表 Offer 是高是低。
+        各職稱與年資的薪資可能差很多，所以高於或低於這個數字，不代表 Offer 是高是低。
       </p>
     </OfficialDataCard>
   );

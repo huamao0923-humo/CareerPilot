@@ -18,7 +18,7 @@ import { buildHref, choiceParam, pageParam, textParam, type SearchParams } from 
 
 export const metadata: Metadata = {
   title: '面試心得',
-  description: '依公司、職務與結果查網友分享的面試流程、考題與難度。每篇都經人工審核後才公開。',
+  description: '依公司、職稱與結果查網友分享的面試流程、考題與難度。每篇都經人工審核後才公開。',
 };
 
 const RESULTS = Object.keys(INTERVIEW_RESULT_LABEL) as InterviewResult[];
@@ -56,7 +56,7 @@ export default async function InterviewListPage({ searchParams }: { searchParams
             </Button>
             {roles.some(({ hasPrep }) => hasPrep) && (
               <Button asChild variant="outline">
-                <Link href="/interview/roles">依職務準備面試</Link>
+                <Link href="/interview/roles">依職稱準備面試</Link>
               </Button>
             )}
           </>
@@ -77,14 +77,14 @@ export default async function InterviewListPage({ searchParams }: { searchParams
               type="search"
               maxLength={50}
               defaultValue={q}
-              placeholder="公司名稱或職稱"
+              placeholder="公司名稱或職務"
               enterKeyHint="search"
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="role">職務</Label>
+            <Label htmlFor="role">職稱</Label>
             <Select id="role" name="role" defaultValue={filters.role ?? ''}>
-              <option value="">全部職務</option>
+              <option value="">全部職稱</option>
               {[...new Set(roles.map(({ category }) => category))].map((category) => (
                 <optgroup key={category} label={category}>
                   {roles
@@ -148,8 +148,8 @@ export default async function InterviewListPage({ searchParams }: { searchParams
             title="沒有符合條件的面試心得"
             description={
               q
-                ? '可以縮短關鍵字、放寬職務或結果，或到公司搜尋查這家公司的官方薪資資料。'
-                : '這個條件還沒有人分享，可以放寬職務或結果再試一次。'
+                ? '可以縮短關鍵字、放寬職稱或結果，或到公司搜尋查這家公司的官方薪資資料。'
+                : '這個條件還沒有人分享，可以放寬職稱或結果再試一次。'
             }
             action={
               <Button asChild variant="outline">

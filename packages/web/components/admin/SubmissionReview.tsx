@@ -43,7 +43,7 @@ export function SubmissionReview({
         <Facts
           items={[
             ['投稿編號', submission.id],
-            ['職務分類', role.name],
+            ['職稱分類', role.name],
             ['工作地點', submission.city ?? '未填'],
             ['送出日期', formatDate(submission.createdAt)],
             ['同一作者的投稿', `${submission.authorSubmissionCount} 篇（含已刪除）`],

@@ -41,6 +41,10 @@ API 型別以 `packages/shared/index.d.ts` 為唯一合約，前後端都不得�
 
 舊網址以 `next.config.ts` 永久轉址：`/latest-news`、`/interviews/:id` → `/interview`；`/salary-rank`、`/work-shares/:id` → `/salary`；`/strategy` → `/salary/offer`；`/create-post` → `/share`；`/company/:id` → `/companies`。
 
+## 用詞
+
+畫面上，分類選單（`role`）一律叫「職稱」，使用者自己填的 `jobTitle` 一律叫「職務」。本文件與程式註解沿用舊稱，把 `role` 寫成職務、`jobTitle` 寫成職稱。
+
 ## 資料表（`synchronize` 永遠關閉，只用 migration）
 
 - `users`：email、password（`select: false`；只用第三方登入的帳號為 null）、nickname、role、accessUntil、tokenVersion、重設密碼 token **雜湊**與到期。
@@ -48,7 +52,7 @@ API 型別以 `packages/shared/index.d.ts` 為唯一合約，前後端都不得�
 - `companies`：name、shortName、taxId、stockCode、market（TWSE 上市 / TPEX 上櫃 / EMERGING 興櫃 / PUBLIC 公開發行，其他為 null）、industry、capital、address、websiteUrl、sizeBand、sizeBasis、sizeAsOf（員工規模，見「公司清冊」；三欄同時有值或同時為空）、status（ACTIVE / PENDING）、createdByUserId。
 - `official_salaries`：companyId + year 唯一；非主管平均、中位數與變動百分比（元）、source（OPENAPI / MOPS）。
 - `occupation_wages`：year + industryCode + occupation 唯一；受僱人數、月經常性薪資、全年薪資（元）。
-- `job_roles`（另有「其他職務」供投稿選用，沒有薪資頁）：slug、name、category、aliases、occupationName（對應勞動部職類，可空）。
+- `job_roles`（另有「其他職稱」供投稿選用，沒有薪資頁）：slug、name、category、aliases、occupationName（對應勞動部職類，可空）。
 - `submissions`：publicId（uuid）、userId、companyId、roleId、jobTitle、city、status、disputed、confirmationRequestedAt、authorConfirmedAt、accessGrantedAt、moderationNote、publishedAt。
 - `interview_reports`、`salary_reports`：各自與 submission 一對一；**各有自己的 publicId**。
 - `job_openings`：台灣就業通職缺編號為主鍵；每次匯入整批取代。
@@ -136,7 +140,7 @@ API 型別以 `packages/shared/index.d.ts` 為唯一合約，前後端都不得�
 - 每個範圍、每個階段，每人只取最近一筆已有結果的回報（依 month、id）。WAITING、WITHDRAWN 不算有結果。人數為不同信箱數（`+` 別名、Gmail 的點視為同一個）。
 - NO_REPLY 的等待級距視為 OVER_30，否則只算到有回覆的人，等待時間會偏短。
 - 公司滿 3 人：人數級距與等待中位數所在的級距（偶數取較低者）。滿 5 人：各級距與各結果的比例，四捨五入到 10%。
-- 公司加職務：滿 5 人才出現，只算面試後。同產業：滿 5 人才出現。薪資揭露時機：公司滿 5 人回答才出現，只算有結果的回報。「其他職務」不單獨成一組。
+- 公司加職務：滿 5 人才出現，只算面試後。同產業：滿 5 人才出現。薪資揭露時機：公司滿 5 人回答才出現，只算有結果的回報。「其他職稱」不單獨成一組。
 - **大範圍減去小範圍不能剩 1 到 4 人。** 公司減去已顯示的職務，或產業減去已顯示比例的公司，若只剩 1 到 4 人，就能算出他們的內容，此時不顯示職務那一塊，或不顯示產業的該階段。
 - 「超過 30 天」與 NO_REPLY 只在該月 1 日距今已超過 30 天時才能選。
 - 已知限制：統計是即時的，持續比對同一家公司的前後變化，推得出新增那一筆的等待級距與結果，但沒有身分、職稱或日期。第一階段接受，並在隱私頁寫明；每週集中審核可降低影響。
@@ -168,7 +172,7 @@ API 型別以 `packages/shared/index.d.ts` 為唯一合約，前後端都不得�
 - 提問 5–100 字，回答 10–300 字，先審後上。內文不得有網址；不寫公司名稱、人名、考題原文，由審核員把關。
 - 狀態變更同投稿：PENDING → PUBLISHED / REJECTED；PUBLISHED → HIDDEN → PUBLISHED。提問未公開時，底下的回答不公開。審核動作鎖住該筆。
 - 公開 API 不含暱稱、作者編號或「這是同一人」的提示；時間只到月份；同月份依亂數 publicId 排序。
-- 「做過這個職務」與年資是回答者自己填的，畫面標明未查證。
+- 「擔任過這個職稱」與年資是回答者自己填的，畫面標明未查證。
 - **提問的收件上限** `QA_DAILY_QUESTIONS`（預設 20，0 為關閉提問）：台灣時間當天的提問數，或待審提問數，任一達到就暫停收提問。每人待審中的提問最多 3 則、回答最多 10 則。回答不受收件上限影響。
 - 不給閱讀期限、不給積分。不計入任何投稿統計。
 - 檢舉沿用 `content_reports`：加上可空的 `qaPostId`，`submissionId` 改為可空，兩者恰有一個。`moderation_logs` 加上可空的 `qaPostId`。
@@ -253,8 +257,9 @@ Google 與 LINE，OpenID Connect 授權碼流程加 PKCE、state、nonce。環�
 
 `import:registry` 讀 `packages/backend/src/registry/data/company-registry.json`，以統一編號為鍵，全程在一個交易內。檔案由站外的整理工具產生，不要手改。
 
-- 收錄：公開公司（上市、上櫃、興櫃、公開發行）、勞動部身障定額不足額名單上的私人公司，以及少數人工補列的知名品牌。不是「全台前幾大」的排名，頁面不可這樣稱呼。
+- 收錄：公開公司（上市、上櫃、興櫃、公開發行）、勞動部身障定額不足額名單上的私人公司、台灣就業通上有職缺且名稱在稅籍登記只對到一家的公司，以及少數人工補列的知名品牌。不是「全台前幾大」的排名，頁面不可這樣稱呼。
 - 上市櫃公司的基本資料以 `import:official` 為準，這裡只補規模；上市櫃公司不在資料庫時略過並回報家數。其他公司新增為 ACTIVE；網友新增過的同名公司沿用同一筆。
+- 產業：公開公司用交易所產業別。其他公司先看名稱有沒有明講本業（營造、保全、旅行社等），再看稅籍登記的第一個行業代號，明顯不符的逐家更正。公司自行登記的行業常和本業不同，發現錯誤時改清冊工具的 `industryFixes`，不要改資料庫。
 - 離開清冊的公司保留，但清掉規模。統編有誤或重複時整批不匯入。
 - 員工規模只顯示級距與依據，不寫確切人數。`FILING`：公司申報的非主管全時員工人數，金控含子公司。`QUOTA`：由名單上的法定進用人數推估，1 人代表 67–199 人，N 人代表 N×100 人以上。
 - 名單的原意是「未足額進用」。公司頁只把它當規模的推估依據：來源寫正式名稱，不加評語，也不顯示不足額人數。2026-12-29 起匯入時略過 `QUOTA` 規模，公司頁不顯示；公司照樣收錄。
@@ -280,7 +285,7 @@ Google 與 LINE，OpenID Connect 授權碼流程加 PKCE、state、nonce。環�
 - 公司主檔：`https://openapi.twse.com.tw/v1/opendata/t187ap03_L`、`https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O`
 - 非主管薪資：`https://openapi.twse.com.tw/v1/opendata/t187ap46_L_5`、`https://www.tpex.org.tw/openapi/v1/t187ap46_O_5`（單位仟元；欄位名稱尾端可能有空白；缺值為空字串或 `N/A`，存 null 不存 0，114 年度上市 100 家、上櫃 43 家沒有中位數）
 - 開放資料檔漏列的 9 家（2026-12）改取公開資訊觀測站 114 年度彙總表，寫在 `packages/backend/src/official-data/mops-salaries.ts`，隨 `import:official` 匯入，頁面標示觀測站為來源。開放資料檔之後有同一年度的數字，就以開放資料檔為準。每年換新年度時要重新比對漏了哪些公司。
-- 公司清冊：財政部「全國營業(稅籍)登記資料集」（資料集 9400）、勞動部未足額進用身心障礙者單位名單、證交所與櫃買中心的興櫃與公開發行公司基本資料、公開資訊觀測站的非主管全時員工人數。
+- 公司清冊：財政部「全國營業(稅籍)登記資料集」（資料集 9400）、勞動部未足額進用身心障礙者單位名單、台灣就業通職缺的雇主名稱、證交所與櫃買中心的興櫃與公開發行公司基本資料、公開資訊觀測站的非主管全時員工人數。
 - 公司主檔與薪資的匯入規則：以股票代號為鍵；排除存託憑證（名稱以 -DR 結尾，統編為 00000000）；文字欄位的 `&#數字;` 要解碼成中文字。
 - 只匯入、顯示非主管的平均與中位數，不用「員工薪資平均數」：中華電信（2412）該欄為 914 仟元，低於非主管中位數 1,646 仟元，原因不明。
 - 職類別薪資：勞動部 `https://apiservice.mol.gov.tw/OdService/rest/dataset/{id}`，id 為 6648 與 41685–41700，取 JSON 資源。`-` 與 `---` 表示無資料，略過；只匯入行業大類（代碼尾 9 碼為 0）。

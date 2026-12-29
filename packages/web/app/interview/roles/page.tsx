@@ -9,17 +9,17 @@ import { Button } from '@/components/ui/button';
 import { getForVisitor } from '@/lib/backend';
 import { withoutOther } from '@/lib/roles';
 
-const DESCRIPTION = '各職務的工作內容、面試重點與練習題，由編輯整理。題目為編輯自擬，非企業考題。';
+const DESCRIPTION = '各職稱的工作內容、面試重點與練習題，由編輯整理。題目為編輯自擬，非企業考題。';
 
 async function getPreparedRoles(): Promise<RoleItem[]> {
   // 編輯內容下架後要立即消失，所以不用共用快取
   const roles = await getForVisitor<RoleItem[]>('/roles');
-  if (!roles) throw new Error('讀不到職務清單');
+  if (!roles) throw new Error('讀不到職稱清單');
   return withoutOther(roles).filter(({ hasPrep }) => hasPrep);
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const title = '依職務準備面試';
+  const title = '依職稱準備面試';
   const roles = await getPreparedRoles();
   return roles.length > 0 ? { title, description: DESCRIPTION } : { title, robots: { index: false } };
 }
@@ -31,14 +31,14 @@ export default async function PrepRolesPage() {
     <>
       <PageHeader
         hall="interview"
-        title="依職務準備面試"
+        title="依職稱準備面試"
         description={roles.length > 0 && DESCRIPTION}
       />
       <Container className="py-8 md:py-12">
         {roles.length === 0 && (
           <EmptyState
             icon={<BookOpenCheck />}
-            title="還沒有職務的準備內容"
+            title="還沒有職稱的準備內容"
             description="編輯整理的內容經審核後會放在這裡。可以先看網友分享的面試心得。"
             action={
               <Button asChild variant="outline">

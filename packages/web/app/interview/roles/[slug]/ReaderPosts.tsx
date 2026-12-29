@@ -26,7 +26,7 @@ export function ReaderAnswers({ answers }: { answers: QaAnswer[] }) {
           <PostMeta kind="ANSWER">
             {workedInRole && (
               <span>
-                做過這個職務{yearsBand && `，年資${formatYearsBand(yearsBand)}`}（自己填的，未查證）
+                擔任過這個職稱{yearsBand && `，年資${formatYearsBand(yearsBand)}`}（自己填的，未查證）
               </span>
             )}
             <span className="tabular-nums">{formatMonth(publishedMonth)}公開</span>

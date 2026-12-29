@@ -16,7 +16,7 @@ const jetbrainsMono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jet
 const notoSansTC = Noto_Sans_TC({ subsets: ['latin'], variable: '--font-noto-sans-tc' });
 
 const description =
-  '準備面試時看網友分享的流程與考題；評估 Offer 時對照上市櫃公司非主管薪資中位數與各職務薪資。';
+  '準備面試時看網友分享的流程與考題；評估 Offer 時對照上市櫃公司非主管薪資中位數與各職稱薪資。';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

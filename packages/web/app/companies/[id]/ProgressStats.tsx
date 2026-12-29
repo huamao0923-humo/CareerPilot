@@ -28,7 +28,7 @@ export async function ProgressStats({ company: { id } }: { company: CompanyDetai
   const comparisons = (
     <>
       {roles.length > 0 && (
-        <Group title="這家公司的各職務，測驗或面試後">
+        <Group title="這家公司的各職稱，測驗或面試後">
           {roles.map(({ role, stats }) => (
             <PhaseCard key={role.slug} title={role.name} stats={stats} />
           ))}
@@ -98,7 +98,7 @@ export async function ProgressStats({ company: { id } }: { company: CompanyDetai
         {company.length > 0 && (roles.length > 0 || industry) ? (
           <details>
             <summary className="w-fit cursor-pointer py-1 text-sm font-semibold text-primary">
-              再看{[roles.length > 0 && '各職務', industry && '同產業'].filter(Boolean).join('與')}的統計
+              再看{[roles.length > 0 && '各職稱', industry && '同產業'].filter(Boolean).join('與')}的統計
             </summary>
             <div className="mt-5 space-y-8">{comparisons}</div>
           </details>

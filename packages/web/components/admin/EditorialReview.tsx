@@ -32,7 +32,7 @@ const PLACE: Record<EditorialKind, string> = {
   HIRING_GUIDE: '公司頁面試分頁',
   COMPANY_GUIDE: '公司頁總覽',
   COMPANY_NOTES: '公司頁面試與薪資分頁',
-  ROLE_PREP: '職務準備頁',
+  ROLE_PREP: '職稱準備頁',
 };
 
 export function EditorialReview({ item, ...state }: EditorialReviewProps) {

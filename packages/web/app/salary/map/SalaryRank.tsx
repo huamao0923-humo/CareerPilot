@@ -149,7 +149,7 @@ export function SalaryRank({ cities, defaultCity = '' }: { cities: string[]; def
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs text-muted-foreground">
-            主計總處 {WAGE_YEAR} 年資料，本國籍全時員工，不分職務與年資。
+            主計總處 {WAGE_YEAR} 年資料，本國籍全時員工，不分職稱與年資。
           </p>
           <Button
             variant="outline"

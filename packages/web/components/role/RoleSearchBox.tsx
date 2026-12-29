@@ -16,7 +16,7 @@ export function RoleSearchBox({ roles }: { roles: RoleItem[] }) {
       roles={withoutOther(roles)}
       value={null}
       onChange={(slug) => slug && router.push(`/salary/roles/${slug}`)}
-      aria-label="搜尋職務"
+      aria-label="搜尋職稱"
     />
   );
 }

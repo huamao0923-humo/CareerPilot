@@ -68,7 +68,7 @@ export default async function SalaryPage({ searchParams }: { searchParams: Searc
       <PageHeader
         hall="salary"
         title="薪資行情"
-        description="查職務行情，或比較上市櫃公司的薪資中位數。"
+        description="查職稱行情，或比較上市櫃公司的薪資中位數。"
         actions={
           <>
             <Button asChild variant="outline">
@@ -88,20 +88,20 @@ export default async function SalaryPage({ searchParams }: { searchParams: Searc
       <Container className="salary-directory space-y-7 py-8">
         <section aria-labelledby="roles-title">
           <h2 id="roles-title" className="section-heading">
-            依職務查
+            依職稱查
           </h2>
           <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
             <div className="w-full sm:max-w-md">
               <RoleSearchBox roles={roles} />
             </div>
             <Link href="/salary/roles" className={`text-sm ${linkClass}`}>
-              看全部 {withoutOther(roles).length} 個職務
+              看全部 {withoutOther(roles).length} 個職稱
             </Link>
           </div>
         </section>
 
         <section>
-          <SectionHeader title="依上市櫃公司查" description="全公司非主管全時員工的年薪，不分職務。" />
+          <SectionHeader title="依上市櫃公司查" description="全公司非主管全時員工的年薪，不分職稱。" />
 
           <FilterForm
             action="/salary"

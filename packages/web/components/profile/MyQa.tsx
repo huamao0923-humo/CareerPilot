@@ -58,10 +58,10 @@ export function MyQa({ posts }: { posts: MyQaPost[] }) {
         <EmptyState
           icon={<MessagesSquare />}
           title="還沒有提問或回答"
-          description="在職務的面試準備頁可以回答練習題，或問其他網友。"
+          description="在職稱的面試準備頁可以回答練習題，或問其他網友。"
           action={
             <Button asChild variant="outline">
-              <Link href="/interview/roles">選一個職務</Link>
+              <Link href="/interview/roles">選一個職稱</Link>
             </Button>
           }
         />
@@ -88,7 +88,7 @@ export function MyQa({ posts }: { posts: MyQaPost[] }) {
                 </Link>
                 ，{formatDate(post.createdAt)} 送出
                 {post.workedInRole &&
-                  `，標示做過這個職務${post.yearsBand ? `（${formatYearsBand(post.yearsBand)}）` : ''}`}
+                  `，標示擔任過這個職稱${post.yearsBand ? `（${formatYearsBand(post.yearsBand)}）` : ''}`}
               </p>
               {post.moderationNote && (
                 <div className="mt-4 rounded-[var(--radius)] bg-muted p-4 text-sm leading-relaxed">

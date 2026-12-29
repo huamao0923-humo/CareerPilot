@@ -306,7 +306,7 @@ describe('職務問答（e2e）', () => {
         { questionId, body: `${ANSWER} www.example.test` },
         '回答不可包含網址或 Email，請刪除後再送出',
       ],
-      [{ questionId, yearsBand: '1-3' }, '做過這個職務才能填寫年資'],
+      [{ questionId, yearsBand: '1-3' }, '擔任過這個職稱才能填寫年資'],
       [
         { questionId, workedInRole: true, yearsBand: '2' as '1-3' },
         '年資選項不正確',

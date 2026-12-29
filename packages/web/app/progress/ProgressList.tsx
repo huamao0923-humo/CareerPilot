@@ -228,7 +228,7 @@ function EditProgress({ report, today, emailVerified, onUpdated, resultOnly = fa
             {subject}。
             {resultOnly
               ? '月份已依你填的日期帶好，不對的話可以改。等待時間請選實際收到結果時等了多久。'
-              : '公司、職務或關卡選錯時，請刪除後重新記一筆。'}
+              : '公司、職稱或關卡選錯時，請刪除後重新記一筆。'}
           </DialogDescription>
         </DialogHeader>
         <ProgressForm

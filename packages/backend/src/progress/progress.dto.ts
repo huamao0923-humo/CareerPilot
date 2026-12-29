@@ -70,8 +70,8 @@ export class SaveProgressDto implements SaveProgress {
   @IsText(2, 200, { message: '公司名稱需為 2 到 200 字' })
   newCompanyName?: string;
 
-  @IsString({ message: '請選擇職務' })
-  @Matches(/^[a-z0-9-]+$/, { message: '請選擇職務' })
+  @IsString({ message: '請選擇職稱' })
+  @Matches(/^[a-z0-9-]+$/, { message: '請選擇職稱' })
   roleSlug: string;
 
   @IsIn(PROGRESS_STAGES, { message: '請選擇是哪一關' })

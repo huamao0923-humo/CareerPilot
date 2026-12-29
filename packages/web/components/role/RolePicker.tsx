@@ -48,7 +48,7 @@ export function RolePicker({ roles, value, onChange, ...inputProps }: RolePicker
         setQuery(role.name);
         onChange(role.slug);
       }}
-      emptyMessage="找不到這個職務，換個說法試試"
+      emptyMessage="找不到這個職稱，換個說法試試"
     />
   );
 }

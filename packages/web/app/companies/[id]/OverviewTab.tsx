@@ -46,7 +46,7 @@ export function OverviewTab({ company }: { company: CompanyDetail }) {
               <Link href={companyHref(id, 'salary')} className={linkClass}>
                 {salaryStats.medianTotalAnnual === null
                   ? salaryEstimate?.rows[0].range
-                    ? '先看各職務的推估年薪'
+                    ? '先看各職稱的推估年薪'
                     : salaryNotes > 0
                       ? `先看 ${salaryNotes} 則薪資重點整理`
                       : `滿 ${salaryStats.required} 人投稿才顯示，查看薪資`

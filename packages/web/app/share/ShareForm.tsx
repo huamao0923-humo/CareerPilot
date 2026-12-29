@@ -167,7 +167,7 @@ function Form({ initial, storageKey, roles, from }: FormProps) {
   return (
     <form ref={formRef} noValidate onSubmit={handleSubmit} className="space-y-4">
       <section className="space-y-6 rounded-[var(--radius-lg)] border bg-card p-5 md:p-6">
-        <h2 className="text-lg font-bold">公司與職務</h2>
+        <h2 className="text-lg font-bold">公司與職稱</h2>
         <Field
           id="company"
           label="公司"
@@ -187,7 +187,7 @@ function Form({ initial, storageKey, roles, from }: FormProps) {
             />
           )}
         </Field>
-        <Field id="role" label="職稱" hint="選最接近的一項，用來分類和統計；都不合適時選「其他職務」。" error={errors.role}>
+        <Field id="role" label="職稱" hint="選最接近的一項，用來分類和統計；都不合適時選「其他職稱」。" error={errors.role}>
           {(props) => (
             <RolePicker
               {...props}

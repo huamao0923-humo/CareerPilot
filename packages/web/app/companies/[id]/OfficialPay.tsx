@@ -35,7 +35,7 @@ export function OfficialPay({ company }: { company: CompanyDetail }) {
 
   return (
     <section>
-      <SectionHeader title="政府公開薪資" description="全公司非主管全時員工的年薪，不分職務。" />
+      <SectionHeader title="政府公開薪資" description="全公司非主管全時員工的年薪，不分職稱。" />
       {!official && (
         <EmptyState
           title="沒有這家公司的政府薪資資料"

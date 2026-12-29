@@ -163,7 +163,7 @@ async function toValues(
   if (problems.length > 0) throw new BadRequestException(problems);
 
   const role = await manager.findOneBy(JobRole, { slug: input.roleSlug });
-  if (!role) throw new BadRequestException(['找不到這個職務']);
+  if (!role) throw new BadRequestException(['找不到這個職稱']);
   const companyId = input.newCompanyName
     ? await findOrCreateCompany(manager, input.newCompanyName, userId)
     : input.companyId!;

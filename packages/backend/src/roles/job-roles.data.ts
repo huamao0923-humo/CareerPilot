@@ -557,7 +557,7 @@ export const JOB_ROLES: Array<Omit<JobRole, 'id'>> = [
 
   {
     slug: OTHER_ROLE_SLUG,
-    name: '其他職務',
+    name: '其他職稱',
     category: '其他',
     aliases: [],
     occupationName: null,

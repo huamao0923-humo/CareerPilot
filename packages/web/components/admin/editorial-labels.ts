@@ -13,7 +13,7 @@ export const EDITORIAL_KIND_LABEL: Record<EditorialKind, string> = {
   HIRING_GUIDE: '招募流程',
   COMPANY_GUIDE: '公司導覽',
   COMPANY_NOTES: '公司重點整理',
-  ROLE_PREP: '職務準備',
+  ROLE_PREP: '職稱準備',
 };
 
 export const NOTE_TOPIC_LABEL: Record<CompanyNoteTopic, string> = { INTERVIEW: '面試', SALARY: '薪資' };
@@ -49,6 +49,6 @@ export function editorialTitle(item: AdminEditorialItem): [title: string, detail
     case 'COMPANY_NOTES':
       return [company, `${item.payload.notes.length} 則重點`];
     case 'ROLE_PREP':
-      return [item.roles[0]?.name ?? '沒有對應職務', '面試準備'];
+      return [item.roles[0]?.name ?? '沒有對應職稱', '面試準備'];
   }
 }

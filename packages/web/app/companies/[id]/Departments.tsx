@@ -42,7 +42,7 @@ export async function Departments({ departments }: { departments: CompanyDepartm
               {relatedRoles.length > 0 && (
                 <details className="mt-2 text-sm md:mt-0 md:open:mt-2 md:open:w-full">
                   <summary className="w-fit cursor-pointer py-1 text-muted-foreground hover:text-foreground">
-                    相關職務 {relatedRoles.length} 個
+                    相關職稱 {relatedRoles.length} 個
                   </summary>
                   <ul className="flex flex-wrap gap-x-4">
                     {relatedRoles.map(({ slug, name }) => (
