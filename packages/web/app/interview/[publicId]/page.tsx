@@ -87,11 +87,6 @@ export default async function InterviewPage(props: Props) {
               </div>
             ))}
           </dl>
-          {jobTitle === null && (
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              這家公司公開的面試心得還沒滿 3 位作者（只算 Email 已驗證的人），所以不顯示職務與城市，時間也只寫到半年，避免投稿者被認出來。
-            </p>
-          )}
         </header>
 
         <Section title="面試流程">
