@@ -67,25 +67,25 @@ export function Navbar() {
     <header className="pilot-nav sticky top-0 z-50 border-b">
       {/* 毛玻璃獨立一層：backdrop-filter 放在 header 上，手機底部的 fixed 導覽會跑位 */}
       <div aria-hidden className="absolute inset-0 -z-10 bg-white/95 backdrop-blur-lg backdrop-saturate-150" />
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:px-6 lg:h-[72px] lg:gap-6 lg:px-8 xl:gap-12">
-        <Link href="/" className="shrink-0 text-brand-navy" aria-label={`${SITE_NAME} CareerPilot 首頁`}>
+      <div className="mx-auto flex h-16 max-w-[96rem] items-center gap-2 px-4 sm:px-6 lg:h-[72px] lg:gap-6 lg:px-8 xl:gap-12">
+        <Link href="/" className="shrink-0 text-brand-navy 2xl:[zoom:1.15]" aria-label={`${SITE_NAME} CareerPilot 首頁`}>
           <Logo />
         </Link>
 
-        <nav aria-label="主要入口" className="fixed inset-x-0 bottom-0 grid grid-cols-5 border-t bg-card pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_18px_#143b7210] lg:static lg:flex lg:h-full lg:gap-4 xl:gap-5 lg:border-0 lg:bg-transparent lg:pb-0 lg:shadow-none">
+        <nav aria-label="主要入口" className="fixed inset-x-0 bottom-0 grid grid-cols-5 border-t bg-card pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_18px_#143b7210] lg:static lg:flex lg:h-full lg:gap-4 xl:gap-7 2xl:gap-9 lg:border-0 lg:bg-transparent lg:pb-0 lg:shadow-none">
           {LINKS.map(({ href, label, Icon, desktopOnly }) => (
             <Link
               key={href}
               href={href}
               aria-current={active?.href === href ? 'page' : parent?.href === href ? 'true' : undefined}
               className={cn(
-                'min-h-15 flex-col items-center justify-center gap-1 text-xs font-semibold whitespace-nowrap transition-colors lg:border-b-[3px] lg:pt-[3px] lg:flex-row lg:gap-1.5 lg:text-[15px]',
+                'min-h-15 flex-col items-center justify-center gap-1 text-xs font-semibold whitespace-nowrap transition-colors lg:border-b-[3px] lg:pt-[3px] lg:flex-row lg:gap-1.5 lg:text-[15px] xl:text-[17px] 2xl:gap-2 2xl:text-lg',
                 desktopOnly ? 'hidden lg:flex' : 'flex',
                 parent?.href === href && 'max-lg:text-primary',
                 active?.href === href ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:text-primary'
               )}
             >
-              <Icon aria-hidden className="size-5 lg:size-[17px]" />
+              <Icon aria-hidden className="size-5 lg:size-[17px] xl:size-[19px] 2xl:size-5" />
               {label}
             </Link>
           ))}
@@ -93,17 +93,17 @@ export function Navbar() {
 
         <div className="ml-auto flex items-center gap-2">
           {user ? (
-            <Button asChild size="sm" className="h-10 rounded-full px-4 max-[360px]:px-3 lg:px-5">
+            <Button asChild size="sm" className="h-10 rounded-full px-4 max-[360px]:px-3 lg:px-5 xl:text-base 2xl:h-11 2xl:px-6">
               <Link href={shareHref}>
                 <PenLine className="max-[400px]:hidden" /> 分享經驗
               </Link>
             </Button>
           ) : (
             <>
-              <Button asChild variant="ghost" size="sm" className="h-10 px-2 max-[360px]:px-1 lg:px-4">
+              <Button asChild variant="ghost" size="sm" className="h-10 px-2 max-[360px]:px-1 lg:px-4 xl:text-base 2xl:h-11">
                 <Link href="/login">登入</Link>
               </Button>
-              <Button asChild size="sm" className="h-10 rounded-full px-4 max-[360px]:px-3 lg:px-5">
+              <Button asChild size="sm" className="h-10 rounded-full px-4 max-[360px]:px-3 lg:px-5 xl:text-base 2xl:h-11 2xl:px-6">
                 <Link href="/register" className="gap-0">
                   <span className="max-[360px]:hidden">免費</span>註冊
                 </Link>
@@ -119,7 +119,7 @@ export function Navbar() {
                   aria-label="帳號選單"
                   className="hidden items-center gap-1.5 rounded-full p-1 transition-colors hover:bg-muted lg:flex"
                 >
-                  <Avatar className="size-8">
+                  <Avatar className="size-8 2xl:size-9">
                     <AvatarFallback>{Array.from(user.nickname)[0]}</AvatarFallback>
                   </Avatar>
                   <ChevronDown className="size-4 text-muted-foreground" />
