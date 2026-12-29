@@ -27,7 +27,7 @@ import {
 } from '../progress/progress.dto';
 import { User } from '../users/user.entity';
 import { AdminWorkplaceService } from './admin-workplace.service';
-import { SaveWorkplaceDto } from './workplace.dto';
+import { CreateWorkplaceDto, SaveWorkplaceDto } from './workplace.dto';
 import { WorkplaceService } from './workplace.service';
 
 /** :id 為公司編號，一人一家公司只有一筆 */
@@ -39,6 +39,16 @@ export class MyWorkplaceController {
   @Get()
   list(@CurrentUser() user: User): Promise<MyWorkplace[]> {
     return this.workplace.list(user);
+  }
+
+  /** 清單上沒有的公司 */
+  @Post()
+  @Throttle({ default: { limit: 30, ttl: hours(1) } })
+  create(
+    @CurrentUser() user: User,
+    @Body() body: CreateWorkplaceDto,
+  ): Promise<MyWorkplace> {
+    return this.workplace.create(user, body);
   }
 
   @Put(':id')

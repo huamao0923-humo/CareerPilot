@@ -4,6 +4,11 @@ import { readRegistry } from './import-registry';
 describe('正式的公司清冊檔案', () => {
   const companies = readRegistry();
 
+  it('不匯入由不足額名單推估的規模', () => {
+    expect(companies.some(({ size }) => size?.basis === 'QUOTA')).toBe(false);
+    expect(companies.some(({ size }) => size?.basis === 'FILING')).toBe(true);
+  });
+
   it('統一編號與公司代號都不重複，且涵蓋四種市場', () => {
     const taxIds = companies.map(({ taxId }) => taxId);
     expect(taxIds.every((id) => /^\d{8}$/.test(id))).toBe(true);

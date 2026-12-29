@@ -71,7 +71,7 @@ export function ShareForm({ roles, from, companyId, companyName, roleSlug, userI
   const { replaced } = start;
   const changes = [
     replaced.company && `公司已從「${replaced.company.name}」改成「${companyName}」`,
-    replaced.roleSlug && `職務已從「${roleName(replaced.roleSlug)}」改成「${roleName(roleSlug)}」`,
+    replaced.roleSlug && `職稱已從「${roleName(replaced.roleSlug)}」改成「${roleName(roleSlug)}」`,
   ].filter(Boolean);
 
   return (
@@ -174,7 +174,7 @@ function Form({ initial, storageKey, roles, from }: FormProps) {
           hint={
             draft.company?.id === null
               ? '這家公司會在你的投稿通過審核後加入公司清單。'
-              : '從清單選擇；找不到時可以直接新增。'
+              : '先輸入公司名稱再從清單選擇；找不到時，點清單最下面的「新增」。'
           }
           error={errors.company}
         >
@@ -187,7 +187,7 @@ function Form({ initial, storageKey, roles, from }: FormProps) {
             />
           )}
         </Field>
-        <Field id="role" label="職務" hint="選最接近的一項，用來分類和統計；都不合適時選「其他職務」。" error={errors.role}>
+        <Field id="role" label="職稱" hint="選最接近的一項，用來分類和統計；都不合適時選「其他職務」。" error={errors.role}>
           {(props) => (
             <RolePicker
               {...props}
@@ -199,8 +199,8 @@ function Form({ initial, storageKey, roles, from }: FormProps) {
         </Field>
         <Field
           id="jobTitle"
-          label="職稱"
-          hint="同一家公司滿 3 位作者公開面試心得後，才會顯示職稱與工作地點。職稱特殊到能認出是你時，請改用通用的說法。"
+          label="職務"
+          hint="同一家公司滿 3 位作者公開面試心得後，才會顯示職務與工作地點。職務特殊到能認出是你時，請改用通用的說法。"
           error={errors.jobTitle}
         >
           {(props) => (

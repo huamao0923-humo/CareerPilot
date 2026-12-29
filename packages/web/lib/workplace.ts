@@ -1,5 +1,4 @@
 import type {
-  CompanyRef,
   MyWorkplace,
   SaveWorkplace,
   WorkplaceAnswer,
@@ -105,17 +104,18 @@ export function draftFor(company: CompanyChoice | null, mine: MyWorkplace[]): Wo
 /** errors 的鍵為欄位 id，不是空的時候 input 不可送出 */
 export function checkWorkplace({ company, employment, answers }: WorkplaceDraft): {
   errors: Record<string, string>;
-  companyId: CompanyRef['id'];
+  /** null 表示清單上沒有的公司 */
+  companyId: number | null;
   input: SaveWorkplace;
 } {
   const errors: Record<string, string> = {};
   const given = withoutEmpty(answers);
-  if (!company?.id) errors.company = '請從清單選擇公司';
+  if (!company) errors.company = '請從清單選擇公司；找不到時，選清單裡的「新增」';
   if (!employment) errors.employment = '請選擇在職或已離職';
   if (Object.keys(given).length === 0) errors.answers = '請至少回答一題';
   return {
     errors,
-    companyId: company?.id ?? 0,
+    companyId: company?.id ?? null,
     input: { employment: employment as WorkplaceEmployment, ...given },
   };
 }

@@ -29,7 +29,10 @@ export function readRegistry(): RegistryCompany[] {
   const file = JSON.parse(
     readFileSync(join(__dirname, 'data', 'company-registry.json'), 'utf8'),
   ) as { companies: RegistryCompany[] };
-  return file.companies;
+  // 由「不足額」名單推估的規模先不公開，避免像在點名這些公司
+  return file.companies.map((company) =>
+    company.size?.basis === 'QUOTA' ? { ...company, size: null } : company,
+  );
 }
 
 const isListed = ({ market }: RegistryCompany) =>

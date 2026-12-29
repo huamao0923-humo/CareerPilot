@@ -124,7 +124,7 @@ API 型別以 `packages/shared/index.d.ts` 為唯一合約，前後端都不得�
 **表** `progress_reports`：id、userId（CASCADE）、companyId、roleId、stage、outcome、month、waitingSince（date，可空）、waitBand（可空）、salaryTiming（可空）、shareInStats（預設 false）、reviewStatus（PENDING / INCLUDED / EXCLUDED，預設 PENDING）、version（預設 1）、createdAt、updatedAt。
 
 - `waitingSince` 只在 WAITING 時有值，介於一年前到今天，用來顯示「已等幾天」；有結果後清空。`month` 不可晚於本月、不可早於兩年前。WAITING 的 month 由 waitingSince 取得。
-- 每人最多 200 筆。只能選 ACTIVE 公司。
+- 每人最多 200 筆。清單上沒有的公司可以直接新增，見「使用者新增的公司」。
 - **單筆永遠不公開。** 沒有同意計入的，審核員也看不到。
 - 計入統計的條件：`shareInStats`、作者 Email 已驗證、reviewStatus = INCLUDED、公司 ACTIVE，四項都要。
 - 計入統計的欄位有任何變動（含重新勾選同意）：version 加一、退回 PENDING。內容完全相同時不變。
@@ -151,7 +151,7 @@ API 型別以 `packages/shared/index.d.ts` 為唯一合約，前後端都不得�
 
 **表** `workplace_reports`：id、userId（CASCADE）、companyId、employment（CURRENT / FORMER）、十題各一欄（YES / PARTLY / NO，可空，YES 對員工最有利）、reviewStatus、version、createdAt、updatedAt。userId + companyId 唯一；至少回答一題。題目清單在 `common/enums.ts`，題目與選項文字在前端 `lib/workplace.ts`。改變選項的意思時要換新的題目欄位，不能沿用舊回答。
 
-- `PUT /me/workplace/:companyId` 沒填過就新增，填過就整筆覆蓋。每人最多 10 家，只能選 ACTIVE 公司。
+- `PUT /me/workplace/:companyId` 沒填過就新增，填過就整筆覆蓋。每人最多 10 家。清單上沒有的公司用 `POST /me/workplace` 新增，見「使用者新增的公司」。
 - 送出就是同意計入統計，沒有私人紀錄的用途。單筆永遠不公開。
 - 計入條件：作者 Email 已驗證、reviewStatus = INCLUDED、公司 ACTIVE。內容有任何變動：version 加一、退回 PENDING。
 - 審核與進度回報相同：整頁計入或不計入，帶 version，寫入 `moderation_logs`（`workplaceReportId`，可空，刪除時清空）。審核員另外看得到這家公司近 30 天新增幾筆，用來判斷公司自己灌水。
@@ -240,6 +240,15 @@ Google 與 LINE，OpenID Connect 授權碼流程加 PKCE、state、nonce。環�
 
 沒有已核可內容時，區塊整個不顯示，不放佔位文字。
 
+## 使用者新增的公司
+
+投稿、進度回報與工作體驗都可以填清單上沒有的公司。
+
+- 名稱、簡稱或股票代號與既有公司相同就沿用，否則新增為 PENDING。PENDING 公司不出現在搜尋、列表與公司頁，只有新增的人在自己的紀錄裡看得到。
+- 投稿通過，或回報計入統計（INCLUDE）時轉為 ACTIVE。審核員在計入前看得到「新公司」標示。沒有同意計入的進度紀錄不送審，公司就一直是 PENDING。
+- 不能用編號選別人新增的 PENDING 公司；自己紀錄裡原本就是那家時可以沿用。
+- 最後一筆使用它的投稿或回報刪除後，PENDING 公司一併刪除。
+
 ## 公司清冊
 
 `import:registry` 讀 `packages/backend/src/registry/data/company-registry.json`，以統一編號為鍵，全程在一個交易內。檔案由站外的整理工具產生，不要手改。
@@ -248,7 +257,7 @@ Google 與 LINE，OpenID Connect 授權碼流程加 PKCE、state、nonce。環�
 - 上市櫃公司的基本資料以 `import:official` 為準，這裡只補規模；上市櫃公司不在資料庫時略過並回報家數。其他公司新增為 ACTIVE；網友新增過的同名公司沿用同一筆。
 - 離開清冊的公司保留，但清掉規模。統編有誤或重複時整批不匯入。
 - 員工規模只顯示級距與依據，不寫確切人數。`FILING`：公司申報的非主管全時員工人數，金控含子公司。`QUOTA`：由名單上的法定進用人數推估，1 人代表 67–199 人，N 人代表 N×100 人以上。
-- 名單的原意是「未足額進用」。公司頁只把它當規模的推估依據：來源寫正式名稱，不加評語，也不顯示不足額人數。
+- 名單的原意是「未足額進用」。公司頁只把它當規模的推估依據：來源寫正式名稱，不加評語，也不顯示不足額人數。2026-12-29 起匯入時略過 `QUOTA` 規模，公司頁不顯示；公司照樣收錄。
 - `listed=1` 只列上市櫃，用於薪資頁；公司搜尋預設包含全部。
 - 只有登記資料的公司頁標 `noindex`，有官方薪資、面試心得或編輯內容才開放索引。sitemap 只列有官方薪資或面試心得的公司。
 

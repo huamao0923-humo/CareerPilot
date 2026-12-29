@@ -56,6 +56,12 @@ test('空白表單列出必填欄位，統計預設不勾', () => {
   assert.equal(input.shareInStats, false);
 });
 
+test('清單上沒有的公司改送名稱', () => {
+  const { errors, input } = checkProgress(draft({ company: { id: null, name: '測試新公司' } }), TODAY);
+  assert.deepEqual(errors, {});
+  assert.deepEqual([input.companyId, input.newCompanyName], [undefined, '測試新公司']);
+});
+
 test('只送出該結果需要的欄位', () => {
   const sent = (patch) => {
     const { errors, input } = checkProgress(draft({ waitingSince: '2026-12-10', month: '2026-11', ...patch }), TODAY);

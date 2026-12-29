@@ -12,12 +12,14 @@ export default async function NewWorkplacePage({ searchParams }: { searchParams:
   const companyId = idParam((await searchParams).company);
   // 先確認登入仍有效，避免填完才發現要重新登入
   const returnTo = buildHref('/workplace/new', { company: companyId });
-  const [me, mine, company] = await Promise.all([
+  const [me, mine, listed] = await Promise.all([
     getForMember<Me>('/me', returnTo),
     getForMember<MyWorkplace[]>('/me/workplace', returnTo),
     companyId ? getForVisitor<CompanyDetail>(`/companies/${companyId}`) : null,
   ]);
   if (!me || !mine) throw new Error('讀不到工作體驗需要的資料');
+  // 自己新增、還在待審的公司沒有公開資料，從填過的回報裡找
+  const company = listed ?? mine.find((report) => report.company.id === companyId)?.company ?? null;
 
   return (
     <>

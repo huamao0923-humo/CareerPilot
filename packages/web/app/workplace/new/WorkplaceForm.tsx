@@ -51,7 +51,11 @@ export function WorkplaceForm({ company, mine, emailVerified }: WorkplaceFormPro
     }
     setSaving(true);
     try {
-      await api.saveWorkplace(companyId, input);
+      if (companyId === null) {
+        await api.createWorkplace({ ...input, newCompanyName: draft.company!.name });
+      } else {
+        await api.saveWorkplace(companyId, input);
+      }
       toast.success('已儲存，謝謝你的回報');
       router.replace('/profile#workplace');
     } catch (error) {
@@ -69,10 +73,20 @@ export function WorkplaceForm({ company, mine, emailVerified }: WorkplaceFormPro
   return (
     <form ref={formRef} noValidate onSubmit={handleSubmit} className="space-y-8">
       <div className="space-y-6">
-        <Field id="company" label="公司" hint="從清單選擇。目前只能回報清單上的公司。" error={errors.company}>
+        <Field
+          id="company"
+          label="公司"
+          hint={
+            draft.company?.id === null
+              ? '這家公司會在你的回報通過審核後加入公司清單。'
+              : '先輸入公司名稱再從清單選擇；找不到時，點清單最下面的「新增」。'
+          }
+          error={errors.company}
+        >
           {(props) => (
             <CompanyPicker
               {...props}
+              allowNew
               value={draft.company}
               onChange={(value) =>
                 setDraft((current) => {

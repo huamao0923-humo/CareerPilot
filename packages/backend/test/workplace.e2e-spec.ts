@@ -100,6 +100,7 @@ describe('工作體驗（e2e）', () => {
       const { token } = await verifiedUser('crud');
       expect(await save(token)).toEqual({
         company: { id: companyId, name: '測試甲公司' },
+        isNewCompany: false,
         employment: 'CURRENT',
         answers: { ...NO_ANSWERS, leave: 'YES', mentor: 'NO' },
         statsStatus: 'PENDING',
@@ -157,6 +158,52 @@ describe('工作體驗（e2e）', () => {
       expect(await mine(token)).toEqual([]);
     });
 
+    it('可以新增清單外的公司：自己能修改，計入統計後才公開，沒人用就移除', async () => {
+      const add = (token: string, override: object = {}) =>
+        t
+          .send('post', '/me/workplace', { token })
+          .send({ ...input(), newCompanyName: '測試體驗新公司', ...override });
+      const status = async (id: number) =>
+        (
+          await t.db.query<Array<{ status: string }>>(
+            'SELECT status FROM companies WHERE id = $1',
+            [id],
+          )
+        )[0]?.status;
+      const { token, id: userId } = await verifiedUser('new-company');
+      const { token: other } = await verifiedUser('new-company-other');
+
+      await t.send('post', '/me/workplace').send(input()).expect(401);
+      await add(token, { newCompanyName: undefined }).expect(400);
+      await add(token, { newCompanyName: '甲' }).expect(400);
+      await add(token, { leave: undefined, mentor: undefined }).expect(400);
+
+      const created = (await add(token).expect(201)).body as MyWorkplace;
+      expect(created.isNewCompany).toBe(true);
+      const { id } = created.company;
+      await t.send('get', `/companies/${id}`).expect(404);
+      // 填過的不會被整筆覆蓋；待審中也能用編號修改自己的，別人不行
+      await add(token, { leave: 'NO' }).expect(409);
+      await save(token, { leave: 'PARTLY' }, id);
+      await put(other, {}, id).expect(400);
+
+      const [waiting] = (await queue()).data;
+      expect(waiting).toMatchObject({ company: { id }, isNewCompany: true });
+      await reviewed('INCLUDE', { id: waiting.id, version: waiting.version });
+      expect(await status(id)).toBe('ACTIVE');
+      expect((await mine(token))[0].isNewCompany).toBe(false);
+      expect((await row(userId, id)).leave).toBe('PARTLY');
+
+      const unused = (
+        await add(token, { newCompanyName: '測試沒人用公司' }).expect(201)
+      ).body as MyWorkplace;
+      expect(await status(unused.company.id)).toBe('PENDING');
+      await t
+        .send('delete', `/me/workplace/${unused.company.id}`, { token })
+        .expect(204);
+      expect(await status(unused.company.id)).toBeUndefined();
+    });
+
     it('每人最多 10 家公司，同時送出也一樣；同一家公司不會重複', async () => {
       const { token, id } = await verifiedUser('limit');
       const companies: number[] = [];
@@ -211,6 +258,7 @@ describe('工作體驗（e2e）', () => {
           id: expect.any(Number) as number,
           version: 1,
           company: { id: companyId, name: '測試甲公司' },
+          isNewCompany: false,
           employment: 'CURRENT',
           answers: { ...NO_ANSWERS, leave: 'YES', mentor: 'NO' },
           recentForCompany: 1,

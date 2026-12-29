@@ -1,4 +1,5 @@
 import type {
+  CreateWorkplace,
   SaveWorkplace,
   WorkplaceAnswer,
   WorkplaceEmployment,
@@ -6,6 +7,7 @@ import type {
 import { applyDecorators } from '@nestjs/common';
 import { IsIn, IsOptional } from 'class-validator';
 import { WORKPLACE_ANSWERS, WORKPLACE_EMPLOYMENTS } from '../common/enums';
+import { IsText } from '../common/text';
 
 const IsAnswer = () =>
   applyDecorators(
@@ -47,4 +49,12 @@ export class SaveWorkplaceDto implements SaveWorkplace {
 
   @IsAnswer()
   bond?: WorkplaceAnswer;
+}
+
+export class CreateWorkplaceDto
+  extends SaveWorkplaceDto
+  implements CreateWorkplace
+{
+  @IsText(2, 200, { message: '公司名稱需為 2 到 200 字' })
+  newCompanyName: string;
 }

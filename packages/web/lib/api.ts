@@ -8,6 +8,7 @@ import type {
   CreateQuestion,
   CreateReport,
   CreateSubmission,
+  CreateWorkplace,
   LoginInput,
   LoginMethods,
   LoginProvider,
@@ -80,6 +81,7 @@ export const api = {
   updateProgress: (id: number, input: SaveProgress) =>
     request<MyProgress>('PUT', `/me/progress/${id}`, input),
   deleteProgress: (id: number) => request<void>('DELETE', `/me/progress/${id}`),
+  createWorkplace: (input: CreateWorkplace) => request<MyWorkplace>('POST', '/me/workplace', input),
   saveWorkplace: (companyId: number, input: SaveWorkplace) =>
     request<MyWorkplace>('PUT', `/me/workplace/${companyId}`, input),
   deleteWorkplace: (companyId: number) => request<void>('DELETE', `/me/workplace/${companyId}`),

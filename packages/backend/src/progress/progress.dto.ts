@@ -33,6 +33,7 @@ import {
   WAIT_BANDS,
 } from '../common/enums';
 import { IdParam, PageQuery } from '../common/query.dto';
+import { IsText } from '../common/text';
 
 /** 實際存在的日期 YYYY-MM-DD */
 function IsDay(): PropertyDecorator {
@@ -59,10 +60,15 @@ function IsDay(): PropertyDecorator {
 
 /** 欄位是否必填依 outcome 而定，日期範圍要對照原本的紀錄，都由 ProgressService 檢查 */
 export class SaveProgressDto implements SaveProgress {
+  @IsOptional()
   @IsInt({ message: '請選擇公司' })
   @Min(1, { message: '找不到這家公司' })
   @Max(2_147_483_647, { message: '找不到這家公司' })
-  companyId: number;
+  companyId?: number;
+
+  @IsOptional()
+  @IsText(2, 200, { message: '公司名稱需為 2 到 200 字' })
+  newCompanyName?: string;
 
   @IsString({ message: '請選擇職務' })
   @Matches(/^[a-z0-9-]+$/, { message: '請選擇職務' })

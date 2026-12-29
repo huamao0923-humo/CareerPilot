@@ -132,7 +132,7 @@ export function checkDraft(draft: Draft, now: Date): { errors: Errors; input: Cr
 
   ensure('company', draft.company, '請從清單選擇公司；找不到時，選清單裡的「新增」');
   if (draft.company?.id === null) checkLength('company', draft.company.name, 2, 200);
-  ensure('role', draft.roleSlug, '請從清單選擇最接近的職務');
+  ensure('role', draft.roleSlug, '請從清單選擇最接近的職稱');
   ensure('open', draft.open.interview || draft.open.salary, '請至少填寫面試或薪資其中一段');
 
   const input: CreateSubmission = {

@@ -5,6 +5,7 @@ import { flushSync } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import type { CompanyRef, ProgressReview, ProgressReviewResult } from '@careerpilot/shared';
 import { FormError } from '@/components/blocks/FormError';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { readableError } from '@/lib/api-error';
 
@@ -29,7 +30,7 @@ interface StatsReviewTableProps<T> {
 }
 
 /** 只併入統計的回報共用：勾選後整批計入或排除 */
-export function StatsReviewTable<T extends { id: number; version: number; company: CompanyRef }>({
+export function StatsReviewTable<T extends { id: number; version: number; company: CompanyRef; isNewCompany: boolean }>({
   label,
   hint,
   reports,
@@ -99,6 +100,9 @@ export function StatsReviewTable<T extends { id: number; version: number; compan
         <>
           <div className="space-y-1 text-sm leading-relaxed text-muted-foreground">
             {hint}
+            {reports.some(({ isNewCompany }) => isNewCompany) && (
+              <p>標「新公司」的由使用者新增，計入後名稱會出現在搜尋與列表，請先確認名稱正確。</p>
+            )}
           </div>
           <div
             role="region"
@@ -139,7 +143,14 @@ export function StatsReviewTable<T extends { id: number; version: number; compan
                         className="block size-5 accent-primary"
                       />
                     </td>
-                    <td className="px-3 py-2.5 font-semibold">{report.company.name}</td>
+                    <td className="px-3 py-2.5 font-semibold">
+                      {report.company.name}
+                      {report.isNewCompany && (
+                        <Badge variant="accent" className="ml-2">
+                          新公司
+                        </Badge>
+                      )}
+                    </td>
                     {columns.map(([title, cell]) => (
                       <td key={title} className="px-3 py-2.5">
                         {cell(report)}

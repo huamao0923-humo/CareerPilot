@@ -116,16 +116,20 @@ interface RowHandlers {
 }
 
 function ProgressGroup({ group, ...handlers }: RowHandlers & { group: MyProgress[] }) {
-  const { company, role } = group[0];
+  const { company, isNewCompany, role } = group[0];
   const stages = timelineOrder(group);
   // 以最後新增的一關判斷，之後再修改前面的關卡也不會重複詢問
   const lastStage = group.reduce((a, b) => (b.id > a.id ? b : a));
   return (
     <li className="rounded-[var(--radius-lg)] border bg-card p-5">
       <h3 className="break-words font-bold">
-        <Link href={companyHref(company.id, 'interview')} className="underline-offset-4 hover:underline">
-          {company.name}
-        </Link>
+        {isNewCompany ? (
+          company.name
+        ) : (
+          <Link href={companyHref(company.id, 'interview')} className="underline-offset-4 hover:underline">
+            {company.name}
+          </Link>
+        )}
       </h3>
       <p className="mt-0.5 text-sm text-muted-foreground">{role.name}</p>
       {lastStage.outcome === 'ADVANCED' && (

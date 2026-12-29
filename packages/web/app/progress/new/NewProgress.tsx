@@ -2,9 +2,9 @@
 
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import type { CompanyRef, ProgressOutcome, ProgressStage, RoleItem } from '@careerpilot/shared';
+import type { ProgressOutcome, ProgressStage, RoleItem } from '@careerpilot/shared';
 import { Choices, Field } from '@/app/share/Field';
-import { CompanyPicker } from '@/components/company/CompanyPicker';
+import { CompanyPicker, type CompanyChoice } from '@/components/company/CompanyPicker';
 import { RolePicker } from '@/components/role/RolePicker';
 import { api } from '@/lib/api';
 import { emptyProgress, PROGRESS_OUTCOME_LABEL, PROGRESS_STAGE_LABEL } from '@/lib/progress';
@@ -15,7 +15,7 @@ const STAGES = Object.entries(PROGRESS_STAGE_LABEL) as Array<[ProgressStage, str
 const OUTCOMES = Object.keys(PROGRESS_OUTCOME_LABEL) as ProgressOutcome[];
 
 interface NewProgressProps {
-  company: CompanyRef | null;
+  company: CompanyChoice | null;
   roleSlug: string | null;
   roles: RoleItem[];
   today: string;
@@ -46,11 +46,20 @@ export function NewProgress({ company, roleSlug, roles, today, emailVerified }: 
           <Field
             id="company"
             label="公司"
-            hint="從清單選擇。目前只能記錄清單上的公司。"
+            hint={
+              draft.company?.id === null
+                ? '會先記在你的紀錄裡；同意計入統計並通過審核後，才會加入公司清單。'
+                : '先輸入公司名稱再從清單選擇；找不到時，點清單最下面的「新增」。'
+            }
             error={errors.company}
           >
             {(props) => (
-              <CompanyPicker {...props} value={draft.company} onChange={(value) => update({ company: value })} />
+              <CompanyPicker
+                {...props}
+                allowNew
+                value={draft.company}
+                onChange={(value) => update({ company: value })}
+              />
             )}
           </Field>
           <Field id="role" label="職務" hint="選最接近的一項；都不合適時選「其他職務」。" error={errors.role}>

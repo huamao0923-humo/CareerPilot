@@ -1,4 +1,5 @@
-import type { EntityManager } from 'typeorm';
+import { BadRequestException } from '@nestjs/common';
+import { type EntityManager, In } from 'typeorm';
 import { Company } from './company.entity';
 
 /**
@@ -37,7 +38,29 @@ export async function findOrCreateCompany(
   return (identifiers[0] as { id: number }).id;
 }
 
-/** 投稿刪除後，沒有其他投稿的待審公司不再需要 */
+/** 選清單上的公司，或填新的公司名稱，兩者擇一 */
+export function assertOneCompany(input: {
+  companyId?: number;
+  newCompanyName?: string;
+}): void {
+  if (!input.companyId === !input.newCompanyName) {
+    throw new BadRequestException(['請選擇一家公司，或填寫新的公司名稱']);
+  }
+}
+
+/** 審核員通過投稿或計入回報後，待審公司才公開 */
+export async function activateCompanies(
+  manager: EntityManager,
+  ids: number[],
+): Promise<void> {
+  await manager.update(
+    Company,
+    { id: In(ids), status: 'PENDING' },
+    { status: 'ACTIVE' },
+  );
+}
+
+/** 投稿或回報刪除後，沒有人使用的待審公司不再需要 */
 export async function deleteUnusedPendingCompanies(
   manager: EntityManager,
 ): Promise<void> {
@@ -45,6 +68,8 @@ export async function deleteUnusedPendingCompanies(
   await manager.query(
     `DELETE FROM companies c
      WHERE c.status = 'PENDING'
-       AND NOT EXISTS (SELECT 1 FROM submissions s WHERE s."companyId" = c.id)`,
+       AND NOT EXISTS (SELECT 1 FROM submissions s WHERE s."companyId" = c.id)
+       AND NOT EXISTS (SELECT 1 FROM progress_reports p WHERE p."companyId" = c.id)
+       AND NOT EXISTS (SELECT 1 FROM workplace_reports w WHERE w."companyId" = c.id)`,
   );
 }

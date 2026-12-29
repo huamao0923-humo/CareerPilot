@@ -7,6 +7,7 @@ import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { WORKPLACE_QUESTIONS } from '../common/enums';
 import { paginate } from '../common/query.dto';
+import { activateCompanies } from '../companies/pending-companies';
 import { ModerationLog } from '../moderation/moderation-log.entity';
 import type {
   AdminProgressQuery,
@@ -33,6 +34,7 @@ export class AdminWorkplaceService {
       this.db.query<AdminWorkplace[]>(
         `SELECT w.id, w.version,
            json_build_object('id', c.id, 'name', c.name) AS company,
+           c.status = 'PENDING' AS "isNewCompany",
            w.employment, json_build_object(${ANSWERS}) AS answers,
            (
              SELECT count(*)::int FROM workplace_reports o
@@ -64,21 +66,30 @@ export class AdminWorkplaceService {
     const status = action === 'INCLUDE' ? 'INCLUDED' : 'EXCLUDED';
     return this.db.transaction(async (manager) => {
       // 依 id 順序鎖住：作者正在修改時會等修改完成，看到的是新的 version
-      const rows = await manager.query<Array<{ id: number; version: number }>>(
-        `SELECT w.id, w.version ${REVIEWABLE}
+      const rows = await manager.query<
+        Array<{ id: number; version: number; companyId: number }>
+      >(
+        `SELECT w.id, w.version, w."companyId" ${REVIEWABLE}
          WHERE w.id = ANY($1) AND w."reviewStatus" <> $2
          ORDER BY w.id FOR UPDATE OF w`,
         [items.map(({ id }) => id), status],
       );
       const seen = new Map(items.map(({ id, version }) => [id, version]));
-      const ids = rows
-        .filter(({ id, version }) => seen.get(id) === version)
-        .map(({ id }) => id);
+      const matched = rows.filter(
+        ({ id, version }) => seen.get(id) === version,
+      );
+      const ids = matched.map(({ id }) => id);
       // 不更新 updatedAt：那是作者自己清單的排序，也用來判斷哪一筆最新
       await manager.query(
         `UPDATE workplace_reports SET "reviewStatus" = $2 WHERE id = ANY($1)`,
         [ids, status],
       );
+      if (action === 'INCLUDE') {
+        await activateCompanies(
+          manager,
+          matched.map(({ companyId }) => companyId),
+        );
+      }
       await manager.insert(
         ModerationLog,
         ids.map((workplaceReportId) => ({

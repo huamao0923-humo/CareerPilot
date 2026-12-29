@@ -54,13 +54,17 @@ export function MyWorkplace({ initial }: { initial: Report[] }) {
         />
       ) : (
         <ul className="space-y-4">
-          {reports.map(({ company, employment, answers, statsStatus }) => (
+          {reports.map(({ company, isNewCompany, employment, answers, statsStatus }) => (
             <li key={company.id} className="rounded-[var(--radius-lg)] border bg-card p-5">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="font-bold break-words">
-                  <Link href={companyHref(company.id, 'workplace')} className="underline-offset-4 hover:underline">
-                    {company.name}
-                  </Link>
+                  {isNewCompany ? (
+                    company.name
+                  ) : (
+                    <Link href={companyHref(company.id, 'workplace')} className="underline-offset-4 hover:underline">
+                      {company.name}
+                    </Link>
+                  )}
                 </h3>
                 <Badge variant="secondary">{WORKPLACE_EMPLOYMENT_LABEL[employment]}</Badge>
               </div>

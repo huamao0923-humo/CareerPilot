@@ -18,7 +18,7 @@ const ALLOWED: Record<string, RegExp[]> = {
     /^submissions$/,
     /^reports$/,
     /^me\/submissions\/\d+\/confirm$/,
-    /^me\/(verify-email|progress)$/,
+    /^me\/(verify-email|progress|workplace)$/,
     /^roles\/[a-z0-9-]+\/(questions|answers)$/,
     /^admin\/submissions\/\d+\/actions$/,
     /^admin\/reports\/\d+\/resolve$/,

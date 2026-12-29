@@ -8,6 +8,7 @@ import {
 import { DataSource, type EntityManager } from 'typeorm';
 import { Company } from '../companies/company.entity';
 import {
+  assertOneCompany,
   deleteUnusedPendingCompanies,
   findOrCreateCompany,
 } from '../companies/pending-companies';
@@ -29,9 +30,7 @@ export class SubmissionsService {
   constructor(private readonly db: DataSource) {}
 
   create(userId: number, input: CreateSubmissionDto): Promise<MySubmission> {
-    if (!input.companyId === !input.newCompanyName) {
-      throw new BadRequestException(['請選擇一家公司，或填寫新的公司名稱']);
-    }
+    assertOneCompany(input);
     if (!input.interview && !input.salary) {
       throw new BadRequestException(['請至少填寫面試或薪資其中一段']);
     }

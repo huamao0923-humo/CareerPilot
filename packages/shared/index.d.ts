@@ -412,8 +412,10 @@ export type SalaryTiming =
  * 一筆是「一家公司、一個職務、一關」。進下一關時另開一筆。
  */
 export interface SaveProgress {
-  /** 只能選已在清單上的公司 */
-  companyId: number;
+  /** 與 newCompanyName 擇一；清單上的公司，或這筆紀錄原本的公司 */
+  companyId?: number;
+  /** 清單上沒有的公司；計入統計後才會公開 */
+  newCompanyName?: string;
   roleSlug: string;
   stage: ProgressStage;
   outcome: ProgressOutcome;
@@ -438,6 +440,8 @@ export type ProgressStatsStatus = 'PRIVATE' | 'UNVERIFIED' | 'PENDING' | 'INCLUD
 export interface MyProgress {
   id: number;
   company: CompanyRef;
+  /** 使用者新增、審核員還沒看過的公司，沒有公開的公司頁 */
+  isNewCompany: boolean;
   role: RoleRef;
   stage: ProgressStage;
   outcome: ProgressOutcome;
@@ -521,9 +525,16 @@ export interface SaveWorkplace extends Partial<Record<WorkplaceQuestion, Workpla
   employment: WorkplaceEmployment;
 }
 
+/** POST /me/workplace（需登入）→ MyWorkplace；清單上沒有的公司。計入統計後公司才會公開 */
+export interface CreateWorkplace extends SaveWorkplace {
+  newCompanyName: string;
+}
+
 /** GET /me/workplace → MyWorkplace[]，最近更新的在前；DELETE /me/workplace/:companyId → 204 */
 export interface MyWorkplace {
   company: CompanyRef;
+  /** 同 MyProgress.isNewCompany */
+  isNewCompany: boolean;
   employment: WorkplaceEmployment;
   answers: Record<WorkplaceQuestion, WorkplaceAnswer | null>;
   /** 送出就是同意計入統計，所以沒有 PRIVATE */
@@ -812,6 +823,8 @@ export interface AdminProgress {
   /** 內容每改一次加一；動作要帶回，避免計入沒看過的內容 */
   version: number;
   company: CompanyRef;
+  /** 計入後，這個公司名稱會公開 */
+  isNewCompany: boolean;
   role: RoleRef;
   stage: ProgressStage;
   outcome: ProgressOutcome;
@@ -848,6 +861,8 @@ export interface AdminWorkplace {
   id: number;
   version: number;
   company: CompanyRef;
+  /** 計入後，這個公司名稱會公開 */
+  isNewCompany: boolean;
   employment: WorkplaceEmployment;
   answers: Record<WorkplaceQuestion, WorkplaceAnswer | null>;
   /** 這家公司最近 30 天新增幾筆（Email 已驗證者），供判斷公司自己灌水 */

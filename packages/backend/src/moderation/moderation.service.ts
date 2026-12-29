@@ -15,7 +15,7 @@ import {
 import { DataSource, type EntityManager, In } from 'typeorm';
 import { openAccessUntil } from '../common/open-access';
 import { paginate } from '../common/query.dto';
-import { Company } from '../companies/company.entity';
+import { activateCompanies } from '../companies/pending-companies';
 import { MailService } from '../mail/mail.service';
 import { Submission } from '../submissions/submission.entity';
 import { PUBLIC_QA_POSTS } from '../qa/public-qa-posts';
@@ -227,11 +227,7 @@ export class ModerationService {
           moderationNote: null,
         });
         await scheduleSalary(manager, submission.id);
-        await manager.update(
-          Company,
-          { id: submission.companyId, status: 'PENDING' },
-          { status: 'ACTIVE' },
-        );
+        await activateCompanies(manager, [submission.companyId]);
         // accessGrantedAt 保證每篇只給一次；greatest 會略過 null。
         // 免費開放期間人人可看全文，所以天數從開放結束後才起算
         if (!submission.accessGrantedAt) {

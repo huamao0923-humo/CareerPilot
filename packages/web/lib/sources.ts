@@ -14,7 +14,7 @@ export const OFFICIAL_SOURCES: Record<OfficialSource, { name: string; short: str
   DGBAS: { name: '主計總處全年總薪資統計', short: '主計總處', usedFor: '各縣市與各年齡層薪資', href: 'https://earnings.dgbas.gov.tw/' },
   MOPS: { name: '公開資訊觀測站薪資申報', short: '公開資訊觀測站', usedFor: '公司員工人數與少數公司薪資', href: 'https://mops.twse.com.tw/' },
   TAX_REGISTER: { name: '財政部全國營業（稅籍）登記資料集', short: '財政部', usedFor: '未上市公司登記資料', href: 'https://data.gov.tw/dataset/9400' },
-  QUOTA_LIST: { name: '勞動部身心障礙者定額進用不足額義務單位名單', short: '勞動部不足額名單', usedFor: '私人公司員工規模推估', href: 'https://data.gov.tw/dataset/177707' },
+  QUOTA_LIST: { name: '勞動部身心障礙者定額進用不足額義務單位名單', short: '勞動部不足額名單', usedFor: '公司清單的收錄範圍', href: 'https://data.gov.tw/dataset/177707' },
   TAIWANJOBS: { name: '勞動部台灣就業通職缺資料', short: '台灣就業通', usedFor: '職缺', href: 'https://data.gov.tw/dataset/44062' },
 };
 

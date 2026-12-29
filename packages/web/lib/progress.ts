@@ -153,7 +153,7 @@ export function checkProgress(
     if (!ok) errors[id] = message;
   };
 
-  ensure('company', company?.id, '請從清單選擇公司');
+  ensure('company', company, '請從清單選擇公司；找不到時，選清單裡的「新增」');
   ensure('role', roleSlug, '請從清單選擇最接近的職務');
   ensure('stage', stage, '請選擇是哪一關');
   ensure('outcome', outcome, '請選擇結果');
@@ -179,7 +179,7 @@ export function checkProgress(
   return {
     errors,
     input: {
-      companyId: company?.id ?? 0,
+      ...(company?.id ? { companyId: company.id } : { newCompanyName: company?.name }),
       roleSlug: roleSlug ?? '',
       stage: stage as ProgressStage,
       outcome: outcome as ProgressOutcome,

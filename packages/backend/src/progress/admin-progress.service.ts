@@ -8,6 +8,7 @@ import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import type { ProgressReviewStatus } from '../common/enums';
 import { paginate } from '../common/query.dto';
+import { activateCompanies } from '../companies/pending-companies';
 import { ModerationLog } from '../moderation/moderation-log.entity';
 import type { AdminProgressQuery, ProgressReviewDto } from './progress.dto';
 
@@ -34,6 +35,7 @@ export class AdminProgressService {
       this.db.query<AdminProgress[]>(
         `SELECT p.id, p.version,
            json_build_object('id', c.id, 'name', c.name) AS company,
+           c.status = 'PENDING' AS "isNewCompany",
            json_build_object('slug', j.slug, 'name', j.name) AS role,
            p.stage, p.outcome, p.month, p."waitBand", p."salaryTiming",
            json_build_object(
@@ -68,21 +70,30 @@ export class AdminProgressService {
     const status = NEXT_STATUS[action];
     return this.db.transaction(async (manager) => {
       // 依 id 順序鎖住：作者正在修改時會等修改完成，看到的是新的 version
-      const rows = await manager.query<Array<{ id: number; version: number }>>(
-        `SELECT p.id, p.version ${REVIEWABLE}
+      const rows = await manager.query<
+        Array<{ id: number; version: number; companyId: number }>
+      >(
+        `SELECT p.id, p.version, p."companyId" ${REVIEWABLE}
            AND p.id = ANY($1) AND p."reviewStatus" <> $2
          ORDER BY p.id FOR UPDATE OF p`,
         [items.map(({ id }) => id), status],
       );
       const seen = new Map(items.map(({ id, version }) => [id, version]));
-      const ids = rows
-        .filter(({ id, version }) => seen.get(id) === version)
-        .map(({ id }) => id);
+      const matched = rows.filter(
+        ({ id, version }) => seen.get(id) === version,
+      );
+      const ids = matched.map(({ id }) => id);
       // 不更新 updatedAt：那是作者自己清單的排序
       await manager.query(
         `UPDATE progress_reports SET "reviewStatus" = $2 WHERE id = ANY($1)`,
         [ids, status],
       );
+      if (action === 'INCLUDE') {
+        await activateCompanies(
+          manager,
+          matched.map(({ companyId }) => companyId),
+        );
+      }
       await manager.insert(
         ModerationLog,
         ids.map((progressReportId) => ({

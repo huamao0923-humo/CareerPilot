@@ -122,6 +122,7 @@ describe('進度回報（e2e）', () => {
       expect(body).toEqual({
         id: expect.any(Number) as number,
         company: { id: companyId, name: '測試甲公司' },
+        isNewCompany: false,
         role: { slug: ROLE_SLUG, name: '測試職務 test-role' },
         stage: 'FIRST_INTERVIEW',
         outcome: 'WAITING',
@@ -176,6 +177,9 @@ describe('進度回報（e2e）', () => {
       const { token } = await verifiedUser('invalid');
       const cases: Array<[string, object]> = [
         ['公司不存在', { companyId: 2_000_000_000 }],
+        ['沒有公司', { companyId: undefined }],
+        ['同時指定既有與新公司', { newCompanyName: '測試新公司' }],
+        ['新公司名稱過短', { companyId: undefined, newCompanyName: '甲' }],
         ['職務不存在', { roleSlug: 'no-such-role' }],
         ['關卡錯誤', { stage: 'NOPE' }],
         ['結果錯誤', { outcome: 'NOPE' }],
@@ -263,6 +267,69 @@ describe('進度回報（e2e）', () => {
       await put(token, still.id, { month: since.slice(0, 7) }).expect(200);
     });
 
+    it('可以新增清單外的公司：自己能繼續更新，計入統計後才公開，沒人用就移除', async () => {
+      const { token } = await verifiedUser('new-company');
+      const { token: other } = await verifiedUser('new-company-other');
+      const add = (as: string, override: object = {}) =>
+        save(as, {
+          companyId: undefined,
+          newCompanyName: '測試進度新公司',
+          ...override,
+        });
+      const status = async (id: number) =>
+        (
+          await t.db.query<Array<{ status: string }>>(
+            'SELECT status FROM companies WHERE id = $1',
+            [id],
+          )
+        )[0]?.status;
+
+      const kept = await add(token, { shareInStats: false });
+      expect(kept.isNewCompany).toBe(true);
+      const { id } = kept.company;
+      await t.send('get', `/companies/${id}`).expect(404);
+      // 同名沿用同一家；別人不能用編號選
+      expect((await add(other)).company.id).toBe(id);
+      await t
+        .send('post', '/me/progress', {
+          token: (await verifiedUser('by-id')).token,
+        })
+        .send(input({ companyId: id }))
+        .expect(400);
+      // 原本就是這家的紀錄，待審中也能更新結果
+      await put(token, kept.id, {
+        companyId: id,
+        outcome: 'REJECTED',
+        shareInStats: false,
+      }).expect(200);
+
+      const [shared] = await mine(other);
+      await t
+        .send('delete', `/me/progress/${shared.id}`, { token: other })
+        .expect(204);
+      expect(await status(id)).toBe('PENDING');
+
+      // 沒有同意計入的不送審，公司名稱也不會出現在審核清單
+      const inQueue = async () =>
+        (await queue()).data.filter(({ company }) => company.id === id);
+      expect(await inQueue()).toEqual([]);
+      const again = await add(other);
+      const [waiting] = await inQueue();
+      expect(waiting).toMatchObject({ id: again.id, isNewCompany: true });
+      await reviewed('EXCLUDE', { id: again.id, version: waiting.version });
+      expect(await status(id)).toBe('PENDING');
+      await reviewed('INCLUDE', { id: again.id, version: waiting.version });
+      expect(await status(id)).toBe('ACTIVE');
+      await t.send('get', `/companies/${id}`).expect(200);
+      expect((await mine(token))[0].isNewCompany).toBe(false);
+
+      const unused = await add(token, { newCompanyName: '測試沒人用公司' });
+      await t
+        .send('delete', `/me/progress/${unused.id}`, { token })
+        .expect(204);
+      expect(await status(unused.company.id)).toBeUndefined();
+    });
+
     it('待審公司不能選', async () => {
       const { token } = await verifiedUser('pending-company');
       const [{ id }] = await t.db.query<[{ id: number }]>(
@@ -345,6 +412,7 @@ describe('進度回報（e2e）', () => {
           id: shared.id,
           version: 1,
           company: { id: companyId, name: '測試甲公司' },
+          isNewCompany: false,
           role: { slug: ROLE_SLUG, name: '測試職務 test-role' },
           stage: 'APPLIED',
           outcome: 'OFFER',

@@ -13,6 +13,11 @@ import {
   yearsBefore,
 } from '../common/taipei-time';
 import { Company } from '../companies/company.entity';
+import {
+  assertOneCompany,
+  deleteUnusedPendingCompanies,
+  findOrCreateCompany,
+} from '../companies/pending-companies';
 import { JobRole } from '../roles/job-role.entity';
 import { User } from '../users/user.entity';
 import type { SaveProgressDto } from './progress.dto';
@@ -49,8 +54,7 @@ export class ProgressService {
 
   create(user: User, input: SaveProgressDto): Promise<MyProgress> {
     return this.db.transaction(async (manager) => {
-      const values = await toValues(manager, input);
-      // 鎖住使用者，同時送出多筆也不會超過上限
+      // 鎖住使用者，同時送出多筆也不會超過上限。要在新增公司之前，與刪除帳號的上鎖順序一致
       await manager.findOneOrFail(User, {
         select: { id: true },
         where: { id: user.id },
@@ -64,6 +68,7 @@ export class ProgressService {
           `應徵紀錄最多 ${MAX_REPORTS_PER_USER} 筆，請先刪除不需要的紀錄`,
         );
       }
+      const values = await toValues(manager, user.id, input);
       const { identifiers } = await manager.insert(ProgressReport, {
         userId: user.id,
         ...values,
@@ -80,7 +85,7 @@ export class ProgressService {
         lock: { mode: 'pessimistic_write' },
       });
       if (!report) throw new NotFoundException('找不到這筆紀錄');
-      const values = await toValues(manager, input, report);
+      const values = await toValues(manager, user.id, input, report);
       if (COUNTED_FIELDS.some((field) => report[field] !== values[field])) {
         await manager.update(ProgressReport, id, {
           ...values,
@@ -92,24 +97,30 @@ export class ProgressService {
           waitingSince: values.waitingSince,
         });
       }
+      if (report.companyId !== values.companyId) {
+        await deleteUnusedPendingCompanies(manager);
+      }
       return load(manager, user, id);
     });
   }
 
   async remove(userId: number, id: number): Promise<void> {
-    const { affected } = await this.db
-      .getRepository(ProgressReport)
-      .delete({ id, userId });
-    if (!affected) throw new NotFoundException('找不到這筆紀錄');
+    await this.db.transaction(async (manager) => {
+      const { affected } = await manager.delete(ProgressReport, { id, userId });
+      if (!affected) throw new NotFoundException('找不到這筆紀錄');
+      await deleteUnusedPendingCompanies(manager);
+    });
   }
 }
 
-/** saved：修改前的紀錄。日期沒改就不重查範圍，時間久了仍可以取消同意 */
+/** saved：修改前的紀錄。日期沒改就不重查範圍，時間久了仍可以取消同意；公司沒改時，待審中也可以沿用 */
 async function toValues(
   manager: EntityManager,
+  userId: number,
   input: SaveProgressDto,
   saved?: ProgressReport,
 ) {
+  assertOneCompany(input);
   const { outcome, waitingSince, month, waitBand } = input;
   const waiting = outcome === 'WAITING';
   const answered = ['ADVANCED', 'OFFER', 'REJECTED'].includes(outcome);
@@ -151,10 +162,16 @@ async function toValues(
   }
   if (problems.length > 0) throw new BadRequestException(problems);
 
-  const { companyId } = input;
   const role = await manager.findOneBy(JobRole, { slug: input.roleSlug });
   if (!role) throw new BadRequestException(['找不到這個職務']);
-  if (!(await manager.existsBy(Company, { id: companyId, status: 'ACTIVE' }))) {
+  const companyId = input.newCompanyName
+    ? await findOrCreateCompany(manager, input.newCompanyName, userId)
+    : input.companyId!;
+  if (
+    input.companyId &&
+    companyId !== saved?.companyId &&
+    !(await manager.existsBy(Company, { id: companyId, status: 'ACTIVE' }))
+  ) {
     throw new BadRequestException(['找不到這家公司']);
   }
   return {
@@ -188,6 +205,7 @@ function toMyProgress(report: ProgressReport, user: User): MyProgress {
   return {
     id: report.id,
     company: { id: company.id, name: company.name },
+    isNewCompany: company.status === 'PENDING',
     role: { slug: role.slug, name: role.name },
     stage: report.stage,
     outcome: report.outcome,
