@@ -68,7 +68,7 @@ export function IdentityForm({ user, profile, roles, cities }: IdentityFormProps
         onSubmit={handleSubmit}
         className="mt-5 space-y-6 rounded-[var(--radius-lg)] border bg-card p-5 md:p-6"
       >
-        <div className="grid gap-6 sm:grid-cols-2">
+        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
           <Field id="nickname" label="暱稱" hint="2–20 個字，不會出現在投稿上。" error={errors.nickname}>
             {(props) => (
               <Input

@@ -48,6 +48,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
     <>
       <PageHeader
         scene="account"
+        size="wide"
         title="我的投稿與帳號"
         description="這一頁只有你自己看得到。"
         actions={
@@ -59,7 +60,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
         }
       />
       <nav aria-label="個人頁面分頁" className="border-b bg-card">
-        <Container size="content" className="flex gap-1">
+        <Container size="wide" className="flex gap-1">
           {TABS.map(({ tab, label }) => (
             <Link
               key={label}
@@ -78,7 +79,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
           ))}
         </Container>
       </nav>
-      <Container size="content" className="space-y-14 py-8 md:py-12">
+      <Container size="wide" className="space-y-14 py-8 md:py-12">
         {current === 'records' ? (
           <RecordsTab me={me} returnTo={returnTo} />
         ) : (

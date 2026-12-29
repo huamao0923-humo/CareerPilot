@@ -2,12 +2,14 @@ import type { ReactNode } from 'react';
 import { HALLS, type Hall } from '@/lib/halls';
 import { OrbitShield } from '@/components/brand/OrbitShield';
 import { NorthStar, Pathway } from '@/components/brand/Pathway';
-import { Container } from './Container';
+import { Container, type Size } from './Container';
 
 interface PageHeaderProps {
   hall?: Hall;
   label?: string;
   scene?: 'company' | 'offer' | 'account' | 'share' | 'dev' | 'jobs' | 'progress';
+  /** 與下方內容的 Container 相同，左右才會對齊 */
+  size?: Size;
   title: ReactNode;
   description?: ReactNode;
   actions?: ReactNode;
@@ -27,7 +29,7 @@ const scenes = {
   guide: 'CareerPilot',
 };
 
-export function PageHeader({ hall, label, scene, title, description, actions, children }: PageHeaderProps) {
+export function PageHeader({ hall, label, scene, size, title, description, actions, children }: PageHeaderProps) {
   const view = scene ?? hall ?? 'guide';
   return (
     <div data-hall={hall} className="hall-banner" data-scene={view}>
@@ -36,7 +38,7 @@ export function PageHeader({ hall, label, scene, title, description, actions, ch
         {(view === 'salary' || view === 'progress') && <Pathway />}
         {(view === 'interview' || view === 'account' || view === 'dev') && <OrbitShield />}
       </div>
-      <Container className="hall-inner">
+      <Container size={size} className="hall-inner">
         <div className="hall-copy">
           <p className="compass-label">
             <NorthStar />

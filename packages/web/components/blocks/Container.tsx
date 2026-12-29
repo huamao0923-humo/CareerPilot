@@ -1,9 +1,11 @@
 import * as React from 'react';
 import { cn } from '@/lib/utils';
 
-type Size = 'default' | 'content' | 'narrow';
+export type Size = 'wide' | 'default' | 'content' | 'narrow';
 
 const sizeClasses: Record<Size, string> = {
+  /** 與導覽列同寬 */
+  wide: 'max-w-[96rem] px-4 sm:px-6 lg:px-8',
   default: 'max-w-7xl px-4 sm:px-6 lg:px-8',
   content: 'max-w-5xl px-4 sm:px-6',
   narrow: 'max-w-md px-4',
