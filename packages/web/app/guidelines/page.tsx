@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { PolicyPage, PolicySection, ToFill } from '@/components/blocks/PolicyPage';
+import { ContactEmail, PolicyPage, PolicySection } from '@/components/blocks/PolicyPage';
 import { RECORDS_HREF } from '@/lib/profile';
 
 export const metadata: Metadata = {
@@ -113,7 +113,7 @@ export default function GuidelinesPage() {
           <li>面試準備裡的練習題都是編輯自擬，不是任何企業的考題。</li>
         </ul>
         <p>
-          發現內容有誤或已經過時，請寫信到 <ToFill>聯絡 Email</ToFill>
+          發現內容有誤或已經過時，請寫信到 <ContactEmail />
           ，附上頁面網址，並指出哪一段有問題。我們會重新核對來源，再更正或下架。
         </p>
       </PolicySection>
@@ -121,7 +121,7 @@ export default function GuidelinesPage() {
       <PolicySection title="公司或當事人的聯絡方式">
         <p>
           如果你是頁面上的公司或當事人，請先使用「檢舉」功能。需要提供文件或正式函件時，請聯絡{' '}
-          <ToFill>聯絡 Email</ToFill>。
+          <ContactEmail />。
         </p>
       </PolicySection>
     </PolicyPage>

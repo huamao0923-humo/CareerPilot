@@ -42,6 +42,12 @@ export function PolicySection({
   );
 }
 
+const CONTACT_EMAIL = 'huamao0923@gmail.com';
+
+export function ContactEmail() {
+  return <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>;
+}
+
 /** 需由營運者補上的資訊，刻意醒目，避免未填就上線。 */
 export function ToFill({ children }: { children: React.ReactNode }) {
   return (

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { PolicyPage, PolicySection, ToFill } from '@/components/blocks/PolicyPage';
+import { ContactEmail, PolicyPage, PolicySection, ToFill } from '@/components/blocks/PolicyPage';
 import { OPEN_DATA_LICENSE } from '@/lib/sources';
 
 export const metadata: Metadata = {
@@ -82,7 +82,7 @@ export default function TermsPage() {
           責任限制、準據法與管轄法院：<ToFill>由律師撰寫</ToFill>。
         </p>
         <p>
-          營運者：<ToFill>營運者名稱</ToFill>。聯絡方式：<ToFill>聯絡 Email</ToFill>。
+          營運者：<ToFill>營運者名稱</ToFill>。聯絡方式：<ContactEmail />。
         </p>
       </PolicySection>
     </PolicyPage>

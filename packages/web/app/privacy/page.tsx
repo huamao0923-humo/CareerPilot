@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { PolicyPage, PolicySection, ToFill } from '@/components/blocks/PolicyPage';
+import { ContactEmail, PolicyPage, PolicySection, ToFill } from '@/components/blocks/PolicyPage';
 
 export const metadata: Metadata = {
   title: '隱私權政策',
@@ -15,7 +15,7 @@ export default function PrivacyPage() {
     >
       <PolicySection title="誰在處理你的資料">
         <p>
-          本站由 <ToFill>營運者名稱</ToFill> 營運。個人資料相關問題請聯絡 <ToFill>聯絡 Email</ToFill>。
+          本站由 <ToFill>營運者名稱</ToFill> 營運。個人資料相關問題請聯絡 <ContactEmail />。
         </p>
       </PolicySection>
 
@@ -151,7 +151,7 @@ export default function PrivacyPage() {
         </ul>
         <p>
           依個人資料保護法，你可以要求查詢、閱覽、取得複本、補充、更正、停止蒐集處理利用或刪除你的個人資料。網站上做不到的，請寫信到{' '}
-          <ToFill>聯絡 Email</ToFill>。
+          <ContactEmail />。
         </p>
       </PolicySection>
     </PolicyPage>
