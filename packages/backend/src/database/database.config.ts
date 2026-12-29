@@ -9,6 +9,7 @@ import { ModerationLog } from '../moderation/moderation-log.entity';
 import { JobOpening } from '../jobs/job-opening.entity';
 import { ProgressReport } from '../progress/progress-report.entity';
 import { QaPost } from '../qa/qa-post.entity';
+import { RegisteredCompany } from '../registry/registered-company.entity';
 import { JobRole } from '../roles/job-role.entity';
 import { OccupationWage } from '../roles/occupation-wage.entity';
 import { InterviewReport } from '../submissions/interview-report.entity';
@@ -26,6 +27,7 @@ import { CompanyRegistry1798588800000 } from './migrations/1798588800000-Company
 import { OfficialSalarySource1798675200000 } from './migrations/1798675200000-OfficialSalarySource';
 import { UserIdentities1798761600000 } from './migrations/1798761600000-UserIdentities';
 import { Workplace1798934400000 } from './migrations/1798934400000-Workplace';
+import { RegisteredCompanies1799020800000 } from './migrations/1799020800000-RegisteredCompanies';
 
 const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
 
@@ -50,6 +52,7 @@ export function databaseOptions(): PostgresConnectionOptions {
       ProgressReport,
       QaPost,
       WorkplaceReport,
+      RegisteredCompany,
     ],
     migrations: [
       Baseline1798156800000,
@@ -61,6 +64,7 @@ export function databaseOptions(): PostgresConnectionOptions {
       OfficialSalarySource1798675200000,
       UserIdentities1798761600000,
       Workplace1798934400000,
+      RegisteredCompanies1799020800000,
     ],
     synchronize: false,
     // 使用 PostgreSQL 內建的 gen_random_uuid()，不需要安裝任何擴充套件

@@ -1,4 +1,5 @@
-import type { MySubmission } from '@careerpilot/shared';
+import type { MySubmission, RegisteredCompanyItem } from '@careerpilot/shared';
+import { importRegister } from '../src/registry/import-register';
 import {
   createCompany,
   createRole,
@@ -291,5 +292,88 @@ describe('投稿（e2e）', () => {
       t.send('post', '/submissions', { token, ip: '203.0.113.9' }).send({});
     for (let i = 0; i < 10; i++) await attempt().expect(400);
     await attempt().expect(429);
+  });
+
+  describe('財政部登記的公司', () => {
+    const load = (lines: string[]) =>
+      t.db.transaction((manager) => importRegister(manager, lines, 1));
+    const search = async (q: string) =>
+      (
+        (
+          await t
+            .send('get', `/companies/register?q=${encodeURIComponent(q)}`)
+            .expect(200)
+        ).body as RegisteredCompanyItem[]
+      ).map(({ name }) => name);
+
+    beforeAll(() =>
+      load([
+        '20000001\t台灣登記甲股份有限公司\t食品工業\t1000000',
+        '20000002\t美商登記乙有限公司\t\t',
+        '20000003\t登記同名有限公司\t食品工業\t100',
+        '20000004\t登記同名有限公司\t食品工業\t200',
+      ]),
+    );
+
+    it('可以省略「台灣」與國別搜尋，萬用字元不生效', async () => {
+      expect(await search('登記甲')).toEqual(['台灣登記甲股份有限公司']);
+      expect(await search('臺灣登記甲')).toEqual(['台灣登記甲股份有限公司']);
+      expect(await search('登記乙')).toEqual(['美商登記乙有限公司']);
+      expect(await search('登')).toEqual([]);
+      expect(await search('%%')).toEqual([]);
+    });
+
+    it('以正式名稱新增時帶入統編與產業，公開後不再列在登記名單', async () => {
+      const { company, id } = await submit(t, token, {
+        newCompanyName: '臺灣登記甲股份有限公司',
+        salary: salary(),
+      });
+      const [row] = await t.db.query<unknown[]>(
+        `SELECT name, "taxId", industry, capital, status FROM companies WHERE id = $1`,
+        [company.id],
+      );
+      expect(row).toEqual({
+        name: '台灣登記甲股份有限公司',
+        taxId: '20000001',
+        industry: '食品工業',
+        capital: '1000000',
+        status: 'PENDING',
+      });
+      expect(await search('登記甲')).toHaveLength(1);
+      await moderate(t, moderator, id, 'APPROVE');
+      expect(await search('登記甲')).toEqual([]);
+    });
+
+    it('同名超過一家時不猜統編；站上名稱不同但統編相同時沿用', async () => {
+      const same = await submit(t, token, {
+        newCompanyName: '登記同名有限公司',
+        salary: salary(),
+      });
+      const [{ id }] = await t.db.query<[{ id: number }]>(
+        `INSERT INTO companies (name, "taxId", status)
+         VALUES ('登記乙舊名有限公司', '20000002', 'ACTIVE') RETURNING id`,
+      );
+      const renamed = await submit(t, otherToken, {
+        newCompanyName: '美商登記乙有限公司',
+        salary: salary(),
+      });
+      expect(renamed.company.id).toBe(id);
+      const rows = await t.db.query<unknown[]>(
+        `SELECT "taxId" FROM companies WHERE id = $1`,
+        [same.company.id],
+      );
+      expect(rows).toEqual([{ taxId: null }]);
+    });
+
+    it('重新匯入以新檔案為準；格式不對或筆數太少時整批不匯入', async () => {
+      await expect(load(['2000\t壞資料\t\t'])).rejects.toThrow('看不懂');
+      await expect(
+        t.db.transaction((manager) => importRegister(manager, [])),
+      ).rejects.toThrow('只有 0 家');
+      expect(await search('登記同名')).toHaveLength(2);
+      await load(['20000003\t登記改名有限公司\t\t100']);
+      expect(await search('登記同名')).toEqual([]);
+      expect(await search('登記改名')).toHaveLength(1);
+    });
   });
 });

@@ -6,6 +6,7 @@ import type {
   DepartmentCategoryItem,
   IndustryItem,
   Paginated,
+  RegisteredCompanyItem,
 } from '@careerpilot/shared';
 import { Controller, Get, Param, Query } from '@nestjs/common';
 import { IdParam } from '../common/query.dto';
@@ -28,6 +29,13 @@ export class CompaniesController {
   @Get('search')
   search(@Query() { q }: CompanySearchQuery): Promise<CompanySearchItem[]> {
     return this.companies.search(q);
+  }
+
+  @Get('register')
+  register(
+    @Query() { q }: CompanySearchQuery,
+  ): Promise<RegisteredCompanyItem[]> {
+    return this.companies.register(q);
   }
 
   @Get('industries')

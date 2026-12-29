@@ -6,7 +6,7 @@ import { clearSessionCookie, SESSION_COOKIE } from '@/lib/session';
 /** 瀏覽器可以呼叫的後端路徑；不在清單上的一律 404。 */
 const ALLOWED: Record<string, RegExp[]> = {
   GET: [
-    /^companies(\/search|\/industries|\/\d+(\/salaries|\/progress|\/workplace)?)?$/,
+    /^companies(\/search|\/register|\/industries|\/\d+(\/salaries|\/progress|\/workplace)?)?$/,
     /^roles(\/[a-z0-9-]+(\/qa)?)?$/,
     /^interviews(\/[0-9a-f-]{36})?$/,
     /^stats\/overview$/,

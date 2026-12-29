@@ -1,5 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 import { type EntityManager, In } from 'typeorm';
+import { normalizeCompanyName, registerKey } from '../registry/register-key';
+import { RegisteredCompany } from '../registry/registered-company.entity';
 import { Company } from './company.entity';
 
 /**
@@ -12,27 +14,48 @@ async function lockPendingCompanies(manager: EntityManager): Promise<void> {
   );
 }
 
-/** 名稱、簡稱或股票代號與既有公司（含待審）相同就沿用，否則新增為 PENDING。回傳公司 id。 */
+/** 財政部登記中名稱相同的公司；同名超過一家時分不出是哪一家，視為沒有 */
+async function findRegistered(
+  manager: EntityManager,
+  name: string,
+): Promise<RegisteredCompany | null> {
+  const sameKey = await manager.findBy(RegisteredCompany, {
+    searchKey: registerKey(name),
+  });
+  const matches = sameKey.filter(
+    (row) => normalizeCompanyName(row.name) === normalizeCompanyName(name),
+  );
+  return matches.length === 1 ? matches[0] : null;
+}
+
+/**
+ * 統編、名稱、簡稱或股票代號與既有公司（含待審）相同就沿用，否則新增為 PENDING。
+ * 名稱是登記的正式名稱時，帶入統編、產業與資本額。回傳公司 id。
+ */
 export async function findOrCreateCompany(
   manager: EntityManager,
   name: string,
   userId: number,
 ): Promise<number> {
   await lockPendingCompanies(manager);
+  const registered = await findRegistered(manager, name);
   const [existing] = await manager.query<Array<{ id: number }>>(
     `SELECT id FROM (
-       SELECT id, status, "stockCode" = $1 AS "codeMatches",
+       SELECT id, status, "stockCode" = $1 AS "codeMatches", "taxId" = $2 AS "taxIdMatches",
          lower(replace(name, '臺', '台')) = lower(replace($1, '臺', '台')) AS "nameMatches",
          lower(replace("shortName", '臺', '台')) = lower(replace($1, '臺', '台')) AS "shortNameMatches"
        FROM companies
      ) c
-     WHERE "nameMatches" OR "shortNameMatches" OR "codeMatches"
-     ORDER BY "nameMatches" DESC, status, id LIMIT 1`,
-    [name],
+     WHERE "nameMatches" OR "shortNameMatches" OR "codeMatches" OR "taxIdMatches"
+     ORDER BY "taxIdMatches" DESC NULLS LAST, "nameMatches" DESC, status, id LIMIT 1`,
+    [name, registered?.taxId ?? null],
   );
   if (existing) return existing.id;
   const { identifiers } = await manager.insert(Company, {
-    name,
+    name: registered?.name ?? name,
+    taxId: registered?.taxId,
+    industry: registered?.industry,
+    capital: registered?.capital ? Number(registered.capital) : null,
     createdByUserId: userId,
   });
   return (identifiers[0] as { id: number }).id;

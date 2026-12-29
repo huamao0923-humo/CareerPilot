@@ -17,6 +17,7 @@
     "migration:run": "typeorm-ts-node-commonjs migration:run -d src/database/data-source.ts",
     "import:official": "ts-node src/cli/import-official.ts",
     "import:registry": "ts-node src/cli/import-registry.ts",
+    "import:register": "ts-node src/cli/import-register.ts",
     "seed:roles": "ts-node src/cli/seed-roles.ts",
     "import:editorial": "ts-node src/cli/import-editorial.ts",
     "import:jobs": "ts-node src/cli/import-jobs.ts",

@@ -22,6 +22,7 @@ import type {
   ProgressReview,
   ProgressReviewResult,
   QaAction,
+  RegisteredCompanyItem,
   RoleDetail,
   RoleItem,
   SaveProgress,
@@ -88,6 +89,8 @@ export const api = {
 
   searchCompanies: (q: string, signal?: AbortSignal) =>
     request<CompanySearchItem[]>('GET', `/companies/search?${query({ q })}`, undefined, signal),
+  searchRegister: (q: string, signal?: AbortSignal) =>
+    request<RegisteredCompanyItem[]>('GET', `/companies/register?${query({ q })}`, undefined, signal),
   company: (id: number) => request<CompanyDetail>('GET', `/companies/${id}`),
   roles: () => request<RoleItem[]>('GET', '/roles'),
   role: (slug: string) => request<RoleDetail>('GET', `/roles/${slug}`),

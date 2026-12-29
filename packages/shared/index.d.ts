@@ -149,6 +149,13 @@ export interface CompanySearchItem extends CompanyRef {
   matchedDepartment: string | null;
 }
 
+/** GET /companies/register?q= → 財政部登記、站上還沒有的公司，最多 5 家 */
+export interface RegisteredCompanyItem {
+  taxId: string;
+  name: string;
+  industry: string | null;
+}
+
 /** GET /companies/department-categories → 只列出有已核可部門資料的類別，依固定順序 */
 export interface DepartmentCategoryItem {
   code: DepartmentCategoryCode;

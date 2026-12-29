@@ -248,7 +248,9 @@ Google 與 LINE，OpenID Connect 授權碼流程加 PKCE、state、nonce。環�
 
 投稿、進度回報與工作體驗都可以填清單上沒有的公司。
 
-- 名稱、簡稱或股票代號與既有公司相同就沿用，否則新增為 PENDING。PENDING 公司不出現在搜尋、列表與公司頁，只有新增的人在自己的紀錄裡看得到。
+- 三張表單找公司時，同時查財政部稅籍登記（`registered_companies`，約 72 萬家），列出站上還沒有的公司，最多 5 家；只比對名稱開頭，「台灣」與「美商」這類字頭可省略。登記裡沒有的（事務所、診所等）仍可自己輸入名稱。
+- 名稱與登記的正式名稱相同時，帶入統編、產業與資本額；同名超過一家時不帶。
+- 統編、名稱、簡稱或股票代號與既有公司相同就沿用，否則新增為 PENDING。PENDING 公司不出現在搜尋、列表與公司頁，只有新增的人在自己的紀錄裡看得到。
 - 投稿通過，或回報計入統計（INCLUDE）時轉為 ACTIVE。審核員在計入前看得到「新公司」標示。沒有同意計入的進度紀錄不送審，公司就一直是 PENDING。
 - 不能用編號選別人新增的 PENDING 公司；自己紀錄裡原本就是那家時可以沿用。
 - 最後一筆使用它的投稿或回報刪除後，PENDING 公司一併刪除。
@@ -278,7 +280,7 @@ Google 與 LINE，OpenID Connect 授權碼流程加 PKCE、state、nonce。環�
 
 ## 命令列
 
-在 `packages/backend`：`migration:run`、`import:official`（公司主檔、上市櫃薪資、勞動部職類薪資，可重複執行）、`import:registry`（公司清冊，可重複執行，需在 `import:official` 之後）、`seed:roles`（職務分類，可重複執行）、`import:editorial`（編輯內容，可重複執行，需先跑完前三項）、`import:jobs`（職缺，約一分鐘，建議每天一次）、`seed:dev`（本機測試帳號與虛構公司，拒絕非本機資料庫，或已有其他帳號的資料庫）、`user:promote -- <email>`。
+在 `packages/backend`：`migration:run`、`import:official`（公司主檔、上市櫃薪資、勞動部職類薪資，可重複執行）、`import:registry`（公司清冊，可重複執行，需在 `import:official` 之後）、`import:register -- <稅籍公司.tsv>`（財政部登記的全部公司，檔案由站外的整理工具產生，約 45 MB，不進版本庫）、`seed:roles`（職務分類，可重複執行）、`import:editorial`（編輯內容，可重複執行，需先跑完前三項）、`import:jobs`（職缺，約一分鐘，建議每天一次）、`seed:dev`（本機測試帳號與虛構公司，拒絕非本機資料庫，或已有其他帳號的資料庫）、`user:promote -- <email>`。
 
 資料來源（政府資料開放授權條款第 1 版，頁面必須標示來源；新增資料集時也要加到 `packages/web/lib/sources.ts`，`/sources` 會跟著列出）：
 

@@ -7,6 +7,7 @@ import type {
   DepartmentCategoryItem,
   IndustryItem,
   Paginated,
+  RegisteredCompanyItem,
   RoleRef,
 } from '@careerpilot/shared';
 import { Injectable, NotFoundException } from '@nestjs/common';
@@ -15,6 +16,7 @@ import { likeTerm } from '../common/like';
 import { paginate } from '../common/query.dto';
 import { DEPARTMENT_CATEGORIES } from '../editorial/department-categories.data';
 import { EditorialService } from '../editorial/editorial.service';
+import { registerKey } from '../registry/register-key';
 import { StatsService } from '../stats/stats.service';
 import type { CompanyListQuery } from './companies.dto';
 import {
@@ -141,6 +143,22 @@ export class CompaniesService {
          c.capital DESC NULLS LAST, c.id
        LIMIT 10`,
       [likeTerm(q)],
+    );
+  }
+
+  /** 站上還沒有的財政部登記公司，供新增公司時挑選；只比對名稱開頭 */
+  register(q: string): Promise<RegisteredCompanyItem[]> {
+    if (q.length < 2) return Promise.resolve([]);
+    return this.db.query<RegisteredCompanyItem[]>(
+      `SELECT r."taxId", r.name, r.industry
+       FROM registered_companies r
+       WHERE r."searchKey" LIKE $1 || '%'
+         AND NOT EXISTS (
+           SELECT 1 FROM companies c WHERE c."taxId" = r."taxId" AND c.status = 'ACTIVE'
+         )
+       ORDER BY r.capital DESC NULLS LAST, r."taxId"
+       LIMIT 5`,
+      [likeTerm(registerKey(q))],
     );
   }
 
