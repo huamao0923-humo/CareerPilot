@@ -8,7 +8,9 @@ import { Company } from './company.entity';
  * 新增與清理待審公司互斥，持有到交易結束：
  * 避免同名公司重複建立，也避免清掉另一個交易正要使用的公司。
  */
-async function lockPendingCompanies(manager: EntityManager): Promise<void> {
+export async function lockPendingCompanies(
+  manager: EntityManager,
+): Promise<void> {
   await manager.query(
     `SELECT pg_advisory_xact_lock(hashtext('pending-companies'))`,
   );

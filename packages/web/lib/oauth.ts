@@ -12,6 +12,7 @@ const MESSAGES = {
   failed: '登入沒有完成，請再試一次。',
   busy: '操作太頻繁，請稍後再試。',
   unavailable: '目前連不上登入服務，請稍後再試。',
+  suspended: '這個帳號已停用，無法登入。',
   conflict: '這個 Email 已經註冊過了。請先用原本的方式登入，再到帳號頁連結。',
   'link-conflict': '沒有連結成功。這個帳號已經屬於另一個會員，或你已經連結了同一種登入方式的另一個帳號。',
 };
@@ -35,6 +36,7 @@ export function loginMethodsHref(result: { oauth: OAuthError } | { linked: Login
 /** 後端的錯誤狀態碼 → 代碼 */
 export function oauthErrorFromStatus(status: number, linking: boolean): OAuthError {
   if (status === 409) return linking ? 'link-conflict' : 'conflict';
+  if (status === 403 && !linking) return 'suspended';
   if (status === 429) return 'busy';
   return status >= 500 ? 'unavailable' : 'failed';
 }

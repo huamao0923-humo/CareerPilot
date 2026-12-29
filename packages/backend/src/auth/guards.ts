@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import type { Request } from 'express';
+import { isAdmin, isStaff } from '../users/is-staff';
 import type { User } from '../users/user.entity';
 
 /** 查詢使用者時的資料庫錯誤不能當成「未登入」 */
@@ -34,12 +35,36 @@ export class OptionalJwtAuthGuard extends AuthGuard('jwt') {
   }
 }
 
-/** 必須排在 JwtAuthGuard 之後：@UseGuards(JwtAuthGuard, ModeratorGuard) */
+/** 審核員以上。必須排在 JwtAuthGuard 之後：@UseGuards(JwtAuthGuard, ModeratorGuard) */
 @Injectable()
 export class ModeratorGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
     const { user } = context.switchToHttp().getRequest<Request>();
-    if ((user as User | undefined)?.role !== 'MODERATOR') {
+    if (!isStaff(user as User | undefined)) {
+      throw new ForbiddenException('沒有權限');
+    }
+    return true;
+  }
+}
+
+/** 管理員以上。同樣必須排在 JwtAuthGuard 之後 */
+@Injectable()
+export class AdminGuard implements CanActivate {
+  canActivate(context: ExecutionContext): boolean {
+    const { user } = context.switchToHttp().getRequest<Request>();
+    if (!isAdmin(user as User | undefined)) {
+      throw new ForbiddenException('沒有權限');
+    }
+    return true;
+  }
+}
+
+/** 只有最高管理員。同樣必須排在 JwtAuthGuard 之後 */
+@Injectable()
+export class OwnerGuard implements CanActivate {
+  canActivate(context: ExecutionContext): boolean {
+    const { user } = context.switchToHttp().getRequest<Request>();
+    if ((user as User | undefined)?.role !== 'OWNER') {
       throw new ForbiddenException('沒有權限');
     }
     return true;

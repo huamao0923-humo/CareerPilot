@@ -18,7 +18,6 @@ import {
   Matches,
   Max,
   Min,
-  ValidateBy,
   ValidateNested,
 } from 'class-validator';
 import {
@@ -26,26 +25,8 @@ import {
   OVERTIME_LEVELS,
   SALARY_KINDS,
 } from '../common/enums';
-import { currentTaipeiMonth } from '../common/taipei-time';
+import { IsNotInFuture } from '../common/not-in-future';
 import { IsText } from '../common/text';
-
-/** 字串為 YYYY-MM，數字為西元年；每次驗證時才取得目前月份 */
-function IsNotInFuture(message: string): PropertyDecorator {
-  return ValidateBy(
-    {
-      name: 'isNotInFuture',
-      validator: {
-        validate: (value: unknown) => {
-          const month = currentTaipeiMonth();
-          return typeof value === 'number'
-            ? value <= Number(month.slice(0, 4))
-            : typeof value === 'string' && value <= month;
-        },
-      },
-    },
-    { message },
-  );
-}
 
 function IsAnnualAmount(name: string): PropertyDecorator {
   const message = `${name}需為 0 到 50,000,000 元的整數`;

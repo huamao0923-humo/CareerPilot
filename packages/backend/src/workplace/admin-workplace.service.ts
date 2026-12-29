@@ -15,7 +15,7 @@ import type {
 } from '../progress/progress.dto';
 
 /** 審核員只看得到 Email 已驗證的回報 */
-const REVIEWABLE = `
+export const REVIEWABLE_WORKPLACE = `
   FROM workplace_reports w
   JOIN users u ON u.id = w."userId" AND u."emailVerifiedAt" IS NOT NULL
   JOIN companies c ON c.id = w."companyId"`;
@@ -45,13 +45,13 @@ export class AdminWorkplaceService {
              'joinedMonth', to_char(u."createdAt" AT TIME ZONE 'Asia/Taipei', 'YYYY-MM'),
              'reports', (SELECT count(*) FROM workplace_reports o WHERE o."userId" = w."userId")
            ) AS author
-         ${REVIEWABLE} WHERE w."reviewStatus" = $1
+         ${REVIEWABLE_WORKPLACE} WHERE w."reviewStatus" = $1
          ORDER BY w.id ${status === 'PENDING' ? 'ASC' : 'DESC'}
          LIMIT $2 OFFSET $3`,
         [status, limit, (page - 1) * limit],
       ),
       this.db.query<[{ total: number }]>(
-        `SELECT count(*)::int AS total ${REVIEWABLE} WHERE w."reviewStatus" = $1`,
+        `SELECT count(*)::int AS total ${REVIEWABLE_WORKPLACE} WHERE w."reviewStatus" = $1`,
         [status],
       ),
     ]);
@@ -69,7 +69,7 @@ export class AdminWorkplaceService {
       const rows = await manager.query<
         Array<{ id: number; version: number; companyId: number }>
       >(
-        `SELECT w.id, w.version, w."companyId" ${REVIEWABLE}
+        `SELECT w.id, w.version, w."companyId" ${REVIEWABLE_WORKPLACE}
          WHERE w.id = ANY($1) AND w."reviewStatus" <> $2
          ORDER BY w.id FOR UPDATE OF w`,
         [items.map(({ id }) => id), status],

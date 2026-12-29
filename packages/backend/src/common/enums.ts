@@ -1,12 +1,18 @@
 import type {
+  AdminLogTarget,
+  AuthorAction,
+  CompanyAction,
+  CompanyEditableField,
   CompanySize,
   CompanySizeBand,
   EditorialAction,
   EditorialContent,
   EditorialStatus,
   InterviewResult,
+  JobStatus,
   LoginProvider,
   Market,
+  MemberAction,
   ModerationAction,
   OfficialSalary,
   OvertimeLevel,
@@ -27,7 +33,13 @@ import type {
   YearsBand,
 } from '@careerpilot/shared';
 
-export const ROLES = ['USER', 'MODERATOR'] satisfies Role[];
+export const ROLES = ['USER', 'MODERATOR', 'ADMIN', 'OWNER'] satisfies Role[];
+export const JOB_STATUSES = [
+  'EMPLOYED',
+  'OPEN',
+  'SEEKING',
+  'STUDENT',
+] satisfies JobStatus[];
 export const LOGIN_PROVIDERS = ['google', 'line'] satisfies LoginProvider[];
 export const OFFICIAL_SALARY_SOURCES = ['OPENAPI', 'MOPS'] satisfies Array<
   OfficialSalary['source']
@@ -91,6 +103,37 @@ export const MODERATION_ACTIONS = [
   'CLEAR_DISPUTED',
   'REQUEST_CONFIRMATION',
 ] satisfies ModerationAction['action'][];
+export const AUTHOR_ACTIONS = [
+  'SUSPEND',
+  'UNSUSPEND',
+] satisfies AuthorAction['action'][];
+export const MEMBER_ACTIONS = [
+  ...AUTHOR_ACTIONS,
+  'GRANT_MODERATOR',
+  'REVOKE_MODERATOR',
+  'GRANT_ADMIN',
+  'REVOKE_ADMIN',
+] satisfies MemberAction['action'][];
+export const COMPANY_ACTIONS = [
+  'EDIT_COMPANY',
+  'ACTIVATE_COMPANY',
+  'MERGE_COMPANY',
+] satisfies CompanyAction[];
+export const COMPANY_EDITABLE_FIELDS = [
+  'name',
+  'shortName',
+  'industry',
+  'websiteUrl',
+] satisfies CompanyEditableField[];
+export const LOG_TARGETS = [
+  'SUBMISSION',
+  'EDITORIAL',
+  'QA',
+  'PROGRESS',
+  'WORKPLACE',
+  'COMPANY',
+  'MEMBER',
+] satisfies AdminLogTarget[];
 export const EDITORIAL_KINDS = [
   'DEPARTMENTS',
   'HIRING_GUIDE',

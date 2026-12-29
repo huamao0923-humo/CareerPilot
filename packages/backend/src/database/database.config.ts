@@ -7,6 +7,8 @@ import { EditorialItem } from '../editorial/editorial-item.entity';
 import { ContentReport } from '../moderation/content-report.entity';
 import { ModerationLog } from '../moderation/moderation-log.entity';
 import { JobOpening } from '../jobs/job-opening.entity';
+import { UserExperience } from '../profile/user-experience.entity';
+import { UserProfile } from '../profile/user-profile.entity';
 import { ProgressReport } from '../progress/progress-report.entity';
 import { QaPost } from '../qa/qa-post.entity';
 import { RegisteredCompany } from '../registry/registered-company.entity';
@@ -28,6 +30,9 @@ import { OfficialSalarySource1798675200000 } from './migrations/1798675200000-Of
 import { UserIdentities1798761600000 } from './migrations/1798761600000-UserIdentities';
 import { Workplace1798934400000 } from './migrations/1798934400000-Workplace';
 import { RegisteredCompanies1799020800000 } from './migrations/1799020800000-RegisteredCompanies';
+import { AdminConsole1799107200000 } from './migrations/1799107200000-AdminConsole';
+import { UserProfiles1799193600000 } from './migrations/1799193600000-UserProfiles';
+import { OwnerRole1799280000000 } from './migrations/1799280000000-OwnerRole';
 
 const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
 
@@ -38,6 +43,8 @@ export function databaseOptions(): PostgresConnectionOptions {
     entities: [
       User,
       UserIdentity,
+      UserProfile,
+      UserExperience,
       Company,
       OfficialSalary,
       OccupationWage,
@@ -65,6 +72,9 @@ export function databaseOptions(): PostgresConnectionOptions {
       UserIdentities1798761600000,
       Workplace1798934400000,
       RegisteredCompanies1799020800000,
+      AdminConsole1799107200000,
+      UserProfiles1799193600000,
+      OwnerRole1799280000000,
     ],
     synchronize: false,
     // 使用 PostgreSQL 內建的 gen_random_uuid()，不需要安裝任何擴充套件

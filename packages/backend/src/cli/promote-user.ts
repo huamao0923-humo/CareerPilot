@@ -6,7 +6,7 @@ runCli(async (db) => {
   if (!email) throw new Error('用法：npm run user:promote -- <email>');
   const { affected } = await db
     .getRepository(User)
-    .update({ email }, { role: 'MODERATOR' });
+    .update({ email }, { role: 'OWNER' });
   if (!affected) throw new Error('找不到這個 Email 的帳號');
-  console.log('已升級為審核員');
+  console.log('已升級為最高管理員');
 });

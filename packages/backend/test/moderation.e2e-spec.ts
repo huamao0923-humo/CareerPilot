@@ -487,6 +487,7 @@ describe('審核與檢舉（e2e）', () => {
       authorConfirmedAt: null,
       openReports: 0,
       authorSubmissionCount: 2,
+      authorSuspended: false,
     });
     await t
       .send('get', '/admin/submissions?status=NOPE', { token: moderator })

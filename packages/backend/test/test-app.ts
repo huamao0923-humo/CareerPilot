@@ -59,13 +59,19 @@ export async function createTestApp() {
     return body as AuthResult;
   };
 
-  const signupModerator = async (name: string): Promise<AuthResult> => {
-    const result = await signup(name);
-    await db.query(`UPDATE users SET role = 'MODERATOR' WHERE id = $1`, [
-      result.user.id,
-    ]);
-    return result;
-  };
+  const signupAs =
+    (role: 'MODERATOR' | 'ADMIN' | 'OWNER') =>
+    async (name: string): Promise<AuthResult> => {
+      const result = await signup(name);
+      await db.query('UPDATE users SET role = $2 WHERE id = $1', [
+        result.user.id,
+        role,
+      ]);
+      return result;
+    };
+  const signupModerator = signupAs('MODERATOR');
+  const signupAdmin = signupAs('ADMIN');
+  const signupOwner = signupAs('OWNER');
 
   /** 直接標為已驗證；驗證流程由帳號的測試負責 */
   const verifyEmail = (userId: number) =>
@@ -73,7 +79,17 @@ export async function createTestApp() {
       userId,
     ]);
 
-  return { app, db, mail, send, signup, signupModerator, verifyEmail };
+  return {
+    app,
+    db,
+    mail,
+    send,
+    signup,
+    signupModerator,
+    signupAdmin,
+    signupOwner,
+    verifyEmail,
+  };
 }
 
 export type TestApp = Awaited<ReturnType<typeof createTestApp>>;

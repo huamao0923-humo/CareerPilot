@@ -79,6 +79,7 @@ export function QaQueue({ posts, empty }: { posts: AdminQaPost[]; empty: React.R
           <span className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
             {formatDate(post.createdAt)}
             <Badge variant="outline">{QA_KIND_LABEL[post.kind]}</Badge>
+            <SubmissionStatusBadge status={post.status} />
             {post.openReports > 0 && <Badge variant="destructive">檢舉 {post.openReports}</Badge>}
           </span>
         </>

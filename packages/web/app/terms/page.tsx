@@ -38,6 +38,7 @@ export default function TermsPage() {
         <ul>
           <li>請使用自己的 Email、Google 或 LINE 帳號註冊，並保管好密碼與這些帳號。</li>
           <li>不得建立多個帳號來灌水、影響薪資或進度統計，或重複取得解鎖天數。</li>
+          <li>違反本條款或投稿規範時，我們可以停用帳號。停用後不能登入與投稿。</li>
         </ul>
       </PolicySection>
 

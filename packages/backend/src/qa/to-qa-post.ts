@@ -11,7 +11,7 @@ export const QA_RELATIONS = {
 /** 只給作者本人與審核員：包含內部 id 與審核狀態 */
 export function toQaPost(
   post: QaPost,
-): Omit<AdminQaPost, 'openReports' | 'authorPostCount'> {
+): Omit<AdminQaPost, 'openReports' | 'authorPostCount' | 'authorSuspended'> {
   const role = post.role!;
   return {
     id: post.id,
@@ -34,12 +34,18 @@ export async function toAdminQaPosts(
 ): Promise<AdminQaPost[]> {
   if (posts.length === 0) return [];
   const rows = await manager.query<
-    Array<Pick<AdminQaPost, 'id' | 'openReports' | 'authorPostCount'>>
+    Array<
+      Pick<
+        AdminQaPost,
+        'id' | 'openReports' | 'authorPostCount' | 'authorSuspended'
+      >
+    >
   >(
     `SELECT q.id,
        (SELECT count(*)::int FROM content_reports r
          WHERE r."qaPostId" = q.id AND r.status = 'OPEN') AS "openReports",
-       u."qaPostCount" AS "authorPostCount"
+       u."qaPostCount" AS "authorPostCount",
+       u."suspendedAt" IS NOT NULL AS "authorSuspended"
      FROM qa_posts q JOIN users u ON u.id = q."userId"
      WHERE q.id = ANY($1)`,
     [posts.map(({ id }) => id)],
@@ -49,5 +55,6 @@ export async function toAdminQaPosts(
     ...toQaPost(post),
     openReports: counts.get(post.id)?.openReports ?? 0,
     authorPostCount: counts.get(post.id)?.authorPostCount ?? 0,
+    authorSuspended: counts.get(post.id)?.authorSuspended ?? false,
   }));
 }

@@ -12,6 +12,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { api } from '@/lib/api';
 import { readableError } from '@/lib/api-error';
 import { formatDate } from '@/lib/format';
+import { AuthorSuspension } from './AuthorSuspension';
 
 export interface ReviewState {
   busy: boolean;
@@ -61,6 +62,11 @@ export function SubmissionReview({
         <SubmissionContent interview={submission.interview} salary={submission.salary} />
       </div>
       <ModerationForm submission={submission} {...state} />
+      <AuthorSuspension
+        target={{ targetType: 'SUBMISSION', id: submission.id }}
+        suspended={submission.authorSuspended}
+        {...state}
+      />
     </article>
   );
 }
@@ -155,7 +161,7 @@ function ModerationForm({ submission, busy, onDone }: ReviewState & { submission
           className="min-h-20"
         />
         <p id={`${id}-hint`} className="text-xs text-muted-foreground">
-          標有 * 的動作必填，最多 500 字。退回與下架的說明會顯示給作者，請作者確認的說明會寄給作者，請不要寫出檢舉人的資料。標註爭議的說明只留在審核紀錄。
+          標有 * 的動作必填，最多 500 字。退回與下架的說明會顯示給作者，請作者確認的說明會寄給作者，請不要寫出檢舉人的資料。標註爭議的說明只留在操作紀錄。
         </p>
         {submission.hasInterview && submission.hasSalary && (
           <p className="text-xs text-muted-foreground">

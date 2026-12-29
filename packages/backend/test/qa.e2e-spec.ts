@@ -629,6 +629,7 @@ describe('職務問答（e2e）', () => {
         ...expected,
         openReports: 0,
         authorPostCount: 3,
+        authorSuspended: false,
       });
       expect((await queue()).data.map(({ id }) => id)).toEqual([
         pending[1].id,

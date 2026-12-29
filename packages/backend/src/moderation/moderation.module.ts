@@ -8,5 +8,6 @@ import { ReportsController } from './reports.controller';
   imports: [MailModule],
   controllers: [ReportsController, AdminController],
   providers: [ModerationService],
+  exports: [ModerationService],
 })
 export class ModerationModule {}

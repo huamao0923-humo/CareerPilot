@@ -88,13 +88,15 @@ export class ModerationService {
     if (created.length === 0) throw new NotFoundException('找不到這則內容');
   }
 
+  /** userId：只列這位會員寫的，僅供最高管理員使用 */
   async listSubmissions(
     query: AdminSubmissionsQuery,
+    userId?: number,
   ): Promise<Paginated<AdminSubmission>> {
     const [submissions, total] = await this.db
       .getRepository(Submission)
       .findAndCount({
-        where: { status: query.status },
+        where: { status: query.status, userId },
         relations: SUBMISSION_RELATIONS,
         // 待審的先到先審，其他先看最近的
         order: { id: query.status === 'PENDING' ? 'ASC' : 'DESC' },
@@ -298,29 +300,28 @@ async function toAdminSubmissions(
   submissions: Submission[],
 ): Promise<AdminSubmission[]> {
   if (submissions.length === 0) return [];
-  const count = async (sql: string, ids: number[]) => {
-    const rows = await manager.query<Array<{ id: number; count: number }>>(
-      sql,
-      [ids],
-    );
-    return new Map(rows.map((row) => [row.id, row.count]));
-  };
-  const openReports = await count(
+  const reports = await manager.query<Array<{ id: number; count: number }>>(
     `SELECT "submissionId" AS id, count(*)::int AS count FROM content_reports
      WHERE status = 'OPEN' AND "submissionId" = ANY($1) GROUP BY "submissionId"`,
-    submissions.map(({ id }) => id),
+    [submissions.map(({ id }) => id)],
   );
-  const byAuthor = await count(
-    `SELECT id, "submissionCount" AS count FROM users WHERE id = ANY($1)`,
-    submissions.map(({ userId }) => userId),
+  const openReports = new Map(reports.map(({ id, count }) => [id, count]));
+  const authors = await manager.query<
+    Array<{ id: number; count: number; suspended: boolean }>
+  >(
+    `SELECT id, "submissionCount" AS count, "suspendedAt" IS NOT NULL AS suspended
+     FROM users WHERE id = ANY($1)`,
+    [submissions.map(({ userId }) => userId)],
   );
+  const byAuthor = new Map(authors.map((author) => [author.id, author]));
   return submissions.map((submission) => ({
     ...toMySubmission(submission),
     isNewCompany: submission.company!.status === 'PENDING',
     city: submission.city,
     authorConfirmedAt: submission.authorConfirmedAt?.toISOString() ?? null,
     openReports: openReports.get(submission.id) ?? 0,
-    authorSubmissionCount: byAuthor.get(submission.userId) ?? 0,
+    authorSubmissionCount: byAuthor.get(submission.userId)?.count ?? 0,
+    authorSuspended: byAuthor.get(submission.userId)?.suspended ?? false,
   }));
 }
 

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { CheckCircle2 } from 'lucide-react';
 import { Container } from '@/components/blocks/Container';
 import { Button } from '@/components/ui/button';
+import { RECORDS_HREF } from '@/lib/profile';
 
 export const metadata: Metadata = { title: '已送出審核' };
 
@@ -40,7 +41,7 @@ export default function ShareDonePage() {
         </ol>
         <div className="mt-8 flex flex-wrap gap-3">
           <Button asChild>
-            <Link href="/profile">查看我的投稿</Link>
+            <Link href={RECORDS_HREF}>查看我的投稿</Link>
           </Button>
           <Button asChild variant="outline">
             <Link href="/interview">瀏覽面試心得</Link>

@@ -63,8 +63,8 @@ export default async function DevPage() {
       Icon: ShieldCheck,
       links: [
         { href: '/share', label: '投稿表單' },
-        { href: '/profile', label: '我的投稿與帳號', note: '含審核中、已退回的投稿' },
-        { href: '/admin', label: '審核台', note: '用審核員登入' },
+        { href: '/profile', label: '我的投稿與帳號', note: '個人資料；投稿紀錄分頁含審核中、已退回的投稿' },
+        { href: '/admin', label: '後台', note: '用管理員登入' },
         { href: '/login', label: '登入頁' },
         { href: '/register', label: '註冊頁' },
       ],
@@ -94,7 +94,7 @@ export default async function DevPage() {
             <User /> 以測試會員登入
           </Button>
           <Button name="as" value="moderator" variant="outline">
-            <ShieldCheck /> 以測試審核員登入
+            <ShieldCheck /> 以測試管理員登入
           </Button>
         </form>
       </PageHeader>

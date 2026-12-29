@@ -1,5 +1,6 @@
 import type { EntityManager } from 'typeorm';
 import { Company } from '../companies/company.entity';
+import { keepEditedFields } from '../companies/keep-edited-fields';
 import { OfficialSalary } from '../companies/official-salary.entity';
 import { OccupationWage } from '../roles/occupation-wage.entity';
 import { MOPS_SALARIES } from './mops-salaries';
@@ -96,7 +97,9 @@ export async function saveOfficialData(
       companies.map(({ stockCode }) => stockCode),
     ],
   );
-  await manager.upsert(Company, companies, ['stockCode']);
+  await manager.upsert(Company, await keepEditedFields(manager, companies), [
+    'stockCode',
+  ]);
 
   const saved = await manager.find(Company, {
     select: { id: true, stockCode: true },

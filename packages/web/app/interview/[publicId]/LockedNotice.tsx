@@ -5,6 +5,7 @@ import { Lock } from 'lucide-react';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { Button } from '@/components/ui/button';
 import { formatDate } from '@/lib/format';
+import { RECORDS_HREF } from '@/lib/profile';
 
 export function LockedNotice({ publicId, questionCount }: { publicId: string; questionCount: number }) {
   const { user } = useAuth();
@@ -41,7 +42,7 @@ export function LockedNotice({ publicId, questionCount }: { publicId: string; qu
           </Link>
         )}
         {user && (
-          <Link href="/profile" className="text-sm font-semibold text-primary underline underline-offset-4">
+          <Link href={RECORDS_HREF} className="text-sm font-semibold text-primary underline underline-offset-4">
             查看我的投稿狀態
           </Link>
         )}

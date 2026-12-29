@@ -13,6 +13,7 @@ import { CompanyPicker } from '@/components/company/CompanyPicker';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
 import { ApiRequestError, readableError } from '@/lib/api-error';
+import { RECORDS_HREF } from '@/lib/profile';
 import { buildHref } from '@/lib/search-params';
 import { checkWorkplace, draftFor, WORKPLACE_EMPLOYMENT_LABEL, WORKPLACE_THEMES } from '@/lib/workplace';
 
@@ -57,7 +58,7 @@ export function WorkplaceForm({ company, mine, emailVerified }: WorkplaceFormPro
         await api.saveWorkplace(companyId, input);
       }
       toast.success('已儲存，謝謝你的回報');
-      router.replace('/profile#workplace');
+      router.replace(`${RECORDS_HREF}#workplace`);
     } catch (error) {
       setFailure(error);
       setSaving(false);

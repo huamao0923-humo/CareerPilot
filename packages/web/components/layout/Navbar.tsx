@@ -27,6 +27,7 @@ import {
 } from '@/components/ui/sheet';
 import { HALLS, type Hall } from '@/lib/halls';
 import { SITE_NAME } from '@/lib/site';
+import { isStaff } from '@/lib/staff';
 import { cn } from '@/lib/utils';
 
 const HALL_KEYS: Hall[] = ['interview', 'salary'];
@@ -138,10 +139,10 @@ export function Navbar() {
                     <User /> 我的投稿與帳號
                   </Link>
                 </DropdownMenuItem>
-                {user.role === 'MODERATOR' && (
+                {isStaff(user) && (
                   <DropdownMenuItem asChild>
                     <Link href="/admin">
-                      <ShieldCheck /> 審核台
+                      <ShieldCheck /> 後台
                     </Link>
                   </DropdownMenuItem>
                 )}
@@ -169,7 +170,7 @@ function MobileMenu({ shareHref, onLogout }: { shareHref: string; onLogout: () =
     { href: '/progress', label: '我的應徵紀錄' },
     ...(process.env.NODE_ENV === 'development' ? [{ href: '/dev', label: '測試入口' }] : []),
     ...(user ? [{ href: '/profile', label: '我的投稿與帳號' }] : []),
-    ...(user?.role === 'MODERATOR' ? [{ href: '/admin', label: '審核台' }] : []),
+    ...(isStaff(user) ? [{ href: '/admin', label: '後台' }] : []),
   ];
 
   return (

@@ -124,6 +124,32 @@ describe('公司清冊（e2e）', () => {
     });
   });
 
+  it('管理員在後台改過的欄位，重新匯入不會覆蓋', async () => {
+    await run();
+    const { accessToken: token } = await t.signupAdmin('registryadmin');
+    const { id } = await row('10000002');
+    await t
+      .send('patch', `/admin/companies/${String(id)}`, { token })
+      .send({ industry: '機械五金業', websiteUrl: '' })
+      .expect(200);
+    await run(
+      registry().map((company) =>
+        company.taxId === '10000002'
+          ? { ...company, shortName: '清冊的新簡稱' }
+          : company,
+      ),
+    );
+    const [saved] = await t.db.query<unknown[]>(
+      `SELECT industry, "websiteUrl", "shortName" FROM companies WHERE id = $1`,
+      [id],
+    );
+    expect(saved).toEqual({
+      industry: '機械五金業',
+      websiteUrl: null,
+      shortName: '清冊的新簡稱',
+    });
+  });
+
   it('離開清冊的公司保留，但清掉舊的規模', async () => {
     await run();
     await run(registry().filter(({ taxId }) => taxId !== '10000003'));

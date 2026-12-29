@@ -112,6 +112,14 @@ describe('第三方登入（e2e）', () => {
     await t.app.close();
   });
 
+  it('停用的帳號也不能用第三方登入', async () => {
+    const { user } = await signIn('google', gmail('suspended'));
+    await t.db.query('UPDATE users SET "suspendedAt" = now() WHERE id = $1', [
+      user.id,
+    ]);
+    await callback('google', gmail('suspended')).expect(403);
+  });
+
   it('只列出已設定的登入方式，沒設定的不能使用', async () => {
     const providers = async () =>
       (await t.send('get', '/auth/oauth').expect(200)).body as unknown;

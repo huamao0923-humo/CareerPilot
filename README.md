@@ -54,8 +54,8 @@ npm run dev
 | `npm run seed:roles` | 寫入職務分類，可重複執行；第一次要在 `import:official` 之後 |
 | `npm run import:editorial` | 匯入 `src/editorial/data/` 的編輯內容，可重複執行；第一次要在 `seed:roles` 之後。匯入後為待審，核可才會公開 |
 | `npm run import:jobs` | 匯入台灣就業通公開職缺，整批取代，約一分鐘；建議每天一次。筆數比上次少一半以上會中止；確認來源真的減少後，加上 `-- --allow-shrink` 放行 |
-| `npm run seed:dev` | 建立本機測試帳號與虛構公司，之後可用前端的 `/dev` 一鍵登入；只能對本機、而且沒有其他帳號的資料庫執行。跑過的資料庫含有公開密碼的審核員帳號，不可搬到正式環境 |
-| `npm run user:promote -- <email>` | 把已註冊的帳號升級為審核員，之後可進入 `/admin` |
+| `npm run seed:dev` | 建立本機測試帳號與虛構公司，之後可用前端的 `/dev` 一鍵登入；只能對本機、而且沒有其他帳號的資料庫執行。跑過的資料庫含有公開密碼的管理員帳號，不可搬到正式環境 |
+| `npm run user:promote -- <email>` | 把已註冊的帳號設為最高管理員，之後可進入 `/admin`；管理員與審核員在後台的會員頁設定 |
 
 ## 檢查
 
@@ -109,7 +109,7 @@ export TEST_DATABASE_URL=postgres://careerpilot:careerpilot_local@127.0.0.1:5432
 1. 後端依 `railway.toml` 以 `packages/backend/Dockerfile` 建置，每次部署前會自動執行 migration。
 2. 第一次部署後，匯入政府資料、職務分類與編輯內容：在本機設定 `NODE_ENV=production` 與新資料庫的 `DATABASE_URL`，執行 `import:official`，再依序執行 `seed:roles`、`import:editorial` 與 `import:jobs`。職缺每天都會變，`import:jobs` 要另外設定每日排程。
 3. 前端執行 `npm run web:build` 與 `npm start -w packages/web`，或部署到支援 Next.js 的平台。前方必須有代理，並附加 `X-Forwarded-For`；代理改用其他標頭時，以 `CLIENT_IP_HEADER` 指定，而且代理一定要覆寫那個標頭，否則訪客可以偽造 IP 避開限流。
-4. 在網站註冊審核員的帳號，再用 `user:promote` 升級。
+4. 在網站註冊管理員的帳號，再用 `user:promote` 升級。
 
 限流次數存在後端的記憶體，目前只適合執行單一後端。
 

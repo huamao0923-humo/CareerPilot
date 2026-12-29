@@ -10,6 +10,7 @@ build
 .next
 out
 logs
+!packages/web/app/admin/logs/
 *.log
 .DS_Store
 Thumbs.db

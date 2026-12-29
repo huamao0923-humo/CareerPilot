@@ -33,8 +33,8 @@ API 型別以 `packages/shared/index.d.ts` 為唯一合約，前後端都不得�
 | `/verify-email` | 按下按鈕才驗證，避免信箱的連結掃描用掉連結 |
 | `/login`、`/register`、`/forgot-password`、`/reset-password` | 帳號；登入與註冊頁另有 Google、LINE 按鈕（設定金鑰後才出現） |
 | `/register/complete` | 第一次用第三方登入、對方沒有提供 Email 時補填 |
-| `/profile` | 我的投稿與狀態、確認內容、刪除投稿、我的工作體驗、解鎖期限、登入方式、刪除帳號 |
-| `/admin` | 審核台，僅 MODERATOR |
+| `/profile` | 兩個分頁。個人資料（預設）：個人身分、工作經歷、登入方式、刪除帳號；投稿紀錄（`?tab=records`）：解鎖期限、我的投稿與狀態、確認內容、刪除投稿、我的工作體驗、我的問答 |
+| `/admin` | 後台，有自己的版面（不顯示前台導覽列與頁尾）。總覽與六種審核清單給 MODERATOR 以上；`/admin/companies`、`/admin/members`、`/admin/logs` 給 ADMIN 以上；`/admin/members/[id]` 僅 OWNER |
 | `/sources` | 資料來源總表：每個政府資料集用在哪裡、授權條款、編輯整理與推估的規則、地圖出處 |
 | `/privacy`、`/terms`、`/guidelines` | 政策頁，標示「草案，待律師確認」 |
 | `/dev` | 測試入口與一鍵登入。檔名是 `*.dev.tsx`、`*.dev.ts`，只有 `next dev` 認得，正式建置沒有這條路由（CI 會檢查） |
@@ -48,6 +48,7 @@ API 型別以 `packages/shared/index.d.ts` 為唯一合約，前後端都不得�
 ## 資料表（`synchronize` 永遠關閉，只用 migration）
 
 - `users`：email、password（`select: false`；只用第三方登入的帳號為 null）、nickname、role、accessUntil、tokenVersion、重設密碼 token **雜湊**與到期。
+- `user_profiles`、`user_experiences`：個人身分與工作經歷，見「個人資料」。
 - `user_identities`：userId、provider（google / line）、subject；provider + subject 唯一，userId + provider 唯一。見「第三方登入」。
 - `companies`：name、shortName、taxId、stockCode、market（TWSE 上市 / TPEX 上櫃 / EMERGING 興櫃 / PUBLIC 公開發行，其他為 null）、industry、capital、address、websiteUrl、sizeBand、sizeBasis、sizeAsOf（員工規模，見「公司清冊」；三欄同時有值或同時為空）、status（ACTIVE / PENDING）、createdByUserId。
 - `official_salaries`：companyId + year 唯一；非主管平均、中位數與變動百分比（元）、source（OPENAPI / MOPS）。
@@ -185,6 +186,14 @@ API 型別以 `packages/shared/index.d.ts` 為唯一合約，前後端都不得�
 - 未驗證的帳號仍可使用所有功能，只是進度回報不計入統計。沒有設定郵件金鑰時略過寄信並如實告知。
 - 日誌不記 email 與 token。寄信失敗不影響註冊。
 
+## 個人資料
+
+會員在 `/profile` 自己填的身分與工作經歷。**只有本人看得到**：公開 API、投稿、後台都不得回傳，也不計入統計。之後要用在別處（例如帶入投稿表單）時，先確認不會讓匿名投稿連回本人。
+
+- `user_profiles`（userId 為主鍵，CASCADE）：jobStatus（EMPLOYED / OPEN / SEEKING / STUDENT）、roleId、yearsExperience（0–60）、city，全部可空。暱稱仍存在 `users`。`PUT /me/profile` 整筆覆蓋，暱稱一起存。
+- `user_experiences`（userId，CASCADE）：companyName、jobTitle、startMonth、endMonth（null 表示在職）、description。每人最多 30 筆。公司只存名稱，不連到 `companies`，所以不會產生待審的新公司。
+- 不另外送審：內容不公開。
+
 ## 第三方登入
 
 Google 與 LINE，OpenID Connect 授權碼流程加 PKCE、state、nonce。環境變數 `GOOGLE_CLIENT_ID`／`GOOGLE_CLIENT_SECRET`、`LINE_CHANNEL_ID`／`LINE_CHANNEL_SECRET` 成對設定，只設一半會拒絕啟動，都沒設定就不顯示按鈕。回呼網址是 `<WEB_URL>/api/auth/oauth/<google|line>/callback`，要和對方後台登錄的完全一致。
@@ -214,6 +223,26 @@ Google 與 LINE，OpenID Connect 授權碼流程加 PKCE、state、nonce。環�
 - 審核員可：通過、退回、下架、恢復、標註「涉及爭議」、請作者確認內容、結案檢舉。每個動作寫入 `moderation_logs`。
 - 請作者確認：設定 `confirmationRequestedAt`、寄信（沒有郵件金鑰時略過並記錄），作者在 `/profile` 按確認。
 - 作者新增的公司為 PENDING，不出現在搜尋與列表；首次通過其投稿時轉 ACTIVE。
+
+## 後台管理
+
+三種身分，沒有權限時頁面回 404：
+
+| 身分 | 可以做的事 |
+|---|---|
+| **審核員**（MODERATOR） | 審核內容 |
+| **管理員**（ADMIN） | 另外可以管理公司與會員、停用帳號、任免審核員、看操作紀錄 |
+| **最高管理員**（OWNER） | 另外可以任免管理員，以及查看某位會員寫的所有投稿與問答 |
+
+最高管理員只能用 `user:promote` 從命令列設定，後台不能任免。管理員與審核員在會員頁設定，對方的 Email 要先驗證。
+
+- **公司**：可改簡稱、產業、網址；沒有統一編號的公司才能改名。改過的欄位記在 `companies.editedFields`，`import:official`、`import:registry` 重跑時不覆蓋。前台快取最多 5 分鐘。待審的公司可以公開，或併入已公開的公司；合併後原本那筆刪除，無法復原。
+- 待審公司如果只出現在沒有同意計入的應徵紀錄裡，後台不列出、不計數、直接打編號也是 404，避免讓人知道有人在應徵那家。
+- **會員**：顯示 Email、暱稱、身分、加入日期與投稿數量，管理員看不到是哪些內容。不能變更自己或最高管理員；管理員之間不能互相變更；審核員與管理員要先取消身分才能停用。
+- **會員內容**（`/admin/members/[id]`，僅最高管理員）：列出這位會員現有的投稿、提問與回答，不分審核狀態，可以直接處理。不列出應徵紀錄、工作體驗與個人資料，因為填寫時已承諾站方看不到是誰的；審核頁面也不顯示作者。
+- **停用帳號**：`users.suspendedAt`。停用後不能登入（403），已登入的立即失效；已公開的內容不會自動下架。原因必填，只留在操作紀錄。停用的人無法自行登入刪除帳號，要求刪除時由站方處理。
+- 管理員也可以從投稿或問答直接停用作者。畫面、回應與操作紀錄都不寫出是哪個帳號；但停用後會員頁看得到誰被停用，管理員可能因此推得出來，隱私權頁有說明。
+- **操作紀錄**：讀 `moderation_logs`，加上可空的 `companyId`、`memberId`。進度回報與工作體驗只列動作，不列公司。
 
 ## 編輯內容
 
@@ -261,7 +290,7 @@ Google 與 LINE，OpenID Connect 授權碼流程加 PKCE、state、nonce。環�
 
 - 收錄：公開公司（上市、上櫃、興櫃、公開發行）、勞動部身障定額不足額名單上的私人公司、台灣就業通上有職缺且名稱在稅籍登記只對到一家的公司，以及少數人工補列的知名品牌。不是「全台前幾大」的排名，頁面不可這樣稱呼。
 - 上市櫃公司的基本資料以 `import:official` 為準，這裡只補規模；上市櫃公司不在資料庫時略過並回報家數。其他公司新增為 ACTIVE；網友新增過的同名公司沿用同一筆。
-- 產業：公開公司用交易所產業別。其他公司先看名稱有沒有明講本業（營造、保全、旅行社等），再看稅籍登記的第一個行業代號，明顯不符的逐家更正。公司自行登記的行業常和本業不同，發現錯誤時改清冊工具的 `industryFixes`，不要改資料庫。
+- 產業：公開公司用交易所產業別。其他公司先看名稱有沒有明講本業（營造、保全、旅行社等），再看稅籍登記的第一個行業代號，明顯不符的逐家更正。公司自行登記的行業常和本業不同，發現錯誤時可以在後台的公司頁改（重新匯入不會蓋掉），或改清冊工具的 `industryFixes`；不要直接改資料庫。
 - 離開清冊的公司保留，但清掉規模。統編有誤或重複時整批不匯入。
 - 員工規模只顯示級距與依據，不寫確切人數。`FILING`：公司申報的非主管全時員工人數，金控含子公司。`QUOTA`：由名單上的法定進用人數推估，1 人代表 67–199 人，N 人代表 N×100 人以上。
 - 名單的原意是「未足額進用」。公司頁只把它當規模的推估依據：來源寫正式名稱，不加評語，也不顯示不足額人數。2026-12-29 起匯入時略過 `QUOTA` 規模，公司頁不顯示；公司照樣收錄。
@@ -275,12 +304,13 @@ Google 與 LINE，OpenID Connect 授權碼流程加 PKCE、state、nonce。環�
 - 忘記密碼回應不透露帳號是否存在；日誌不記 email、token。
 - 只能刪除自己的帳號與投稿。
 - 含網友投稿的頁面不使用共用快取，下架後才不會再出現。不要加 `loading.tsx`：在 Next 15.5 會讓搜尋與換頁卡住（見 `packages/web/README.md`）。
-- 種子、匯入、升級審核員都只能從命令列執行，沒有 HTTP 端點。
+- 種子、匯入、設定管理員都只能從命令列執行，沒有 HTTP 端點。審核員由管理員在後台設定。
+- 停用的帳號不能登入，JWT 每次驗證也會檢查。
 - 非 production 連到非本機資料庫時拒絕啟動，除非設定 `ALLOW_REMOTE_DB=1`。
 
 ## 命令列
 
-在 `packages/backend`：`migration:run`、`import:official`（公司主檔、上市櫃薪資、勞動部職類薪資，可重複執行）、`import:registry`（公司清冊，可重複執行，需在 `import:official` 之後）、`import:register -- <稅籍公司.tsv>`（財政部登記的全部公司，檔案由站外的整理工具產生，約 45 MB，不進版本庫）、`seed:roles`（職務分類，可重複執行）、`import:editorial`（編輯內容，可重複執行，需先跑完前三項）、`import:jobs`（職缺，約一分鐘，建議每天一次）、`seed:dev`（本機測試帳號與虛構公司，拒絕非本機資料庫，或已有其他帳號的資料庫）、`user:promote -- <email>`。
+在 `packages/backend`：`migration:run`、`import:official`（公司主檔、上市櫃薪資、勞動部職類薪資，可重複執行）、`import:registry`（公司清冊，可重複執行，需在 `import:official` 之後）、`import:register -- <稅籍公司.tsv>`（財政部登記的全部公司，檔案由站外的整理工具產生，約 45 MB，不進版本庫）、`seed:roles`（職務分類，可重複執行）、`import:editorial`（編輯內容，可重複執行，需先跑完前三項）、`import:jobs`（職缺，約一分鐘，建議每天一次）、`seed:dev`（本機測試帳號與虛構公司，拒絕非本機資料庫，或已有其他帳號的資料庫）、`user:promote -- <email>`（設為管理員）。
 
 資料來源（政府資料開放授權條款第 1 版，頁面必須標示來源；新增資料集時也要加到 `packages/web/lib/sources.ts`，`/sources` 會跟著列出）：
 

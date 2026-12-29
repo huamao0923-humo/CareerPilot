@@ -30,7 +30,7 @@ runCli(async (db) => {
   }
   await db.transaction(seedDev);
   console.log(
-    `已建立測試資料。會員 member${DOMAIN}、審核員 moderator${DOMAIN}，密碼 ${PASSWORD}`,
+    `已建立測試資料。會員 member${DOMAIN}、管理員 moderator${DOMAIN}，密碼 ${PASSWORD}`,
   );
 });
 
@@ -64,8 +64,8 @@ async function seedDev(manager: EntityManager): Promise<void> {
     names.map((name, i) => ({
       email: `${name}${DOMAIN}`,
       password,
-      nickname: ['測試會員', '測試審核員'][i] ?? `測試${i - 1}號`,
-      role: name === 'moderator' ? ('MODERATOR' as const) : ('USER' as const),
+      nickname: ['測試會員', '測試管理員'][i] ?? `測試${i - 1}號`,
+      role: name === 'moderator' ? ('OWNER' as const) : ('USER' as const),
       emailVerifiedAt: new Date(),
     })),
   );

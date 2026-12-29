@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PolicyPage, PolicySection, ToFill } from '@/components/blocks/PolicyPage';
+import { RECORDS_HREF } from '@/lib/profile';
 
 export const metadata: Metadata = {
   title: '投稿與檢舉規範',
@@ -97,7 +98,7 @@ export default function GuidelinesPage() {
       <PolicySection title="請投稿者確認">
         <p>
           審核員可以請投稿者再次確認內容是否屬實。我們會寄信到註冊的
-          Email，也會顯示在<Link href="/profile">個人頁面</Link>，由投稿者按下確認。我們不會把投稿者的身分告訴檢舉人。
+          Email，也會顯示在<Link href={RECORDS_HREF}>個人頁面</Link>，由投稿者按下確認。我們不會把投稿者的身分告訴檢舉人。
         </p>
       </PolicySection>
 

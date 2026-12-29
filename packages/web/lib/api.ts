@@ -1,7 +1,10 @@
 import type {
+  AdminCompany,
+  AdminMember,
   AdminQaPost,
   AdminReport,
   AdminSubmission,
+  AuthorAction,
   CompanyDetail,
   CompanySearchItem,
   CreateAnswer,
@@ -9,11 +12,15 @@ import type {
   CreateReport,
   CreateSubmission,
   CreateWorkplace,
+  EditCompany,
   LoginInput,
   LoginMethods,
   LoginProvider,
   Me,
+  MemberAction,
   ModerationAction,
+  MyExperience,
+  MyProfile,
   MyProgress,
   MyQaPost,
   MySubmission,
@@ -25,6 +32,8 @@ import type {
   RegisteredCompanyItem,
   RoleDetail,
   RoleItem,
+  SaveExperience,
+  SaveProfile,
   SaveProgress,
   SaveWorkplace,
   SignupInput,
@@ -70,7 +79,11 @@ export const api = {
     request<{ message: string }>('POST', '/auth/verify-email', { token }),
   resendVerification: () => request<{ sent: boolean }>('POST', '/me/verify-email'),
 
-  updateMe: (nickname: string) => request<Me>('PATCH', '/me', { nickname }),
+  saveProfile: (input: SaveProfile) => request<MyProfile>('PUT', '/me/profile', input),
+  addExperience: (input: SaveExperience) => request<MyExperience>('POST', '/me/experiences', input),
+  updateExperience: (id: number, input: SaveExperience) =>
+    request<MyExperience>('PUT', `/me/experiences/${id}`, input),
+  deleteExperience: (id: number) => request<void>('DELETE', `/me/experiences/${id}`),
   /** 沒有設定密碼的帳號不用傳 */
   deleteMe: (password?: string) => request<void>('DELETE', '/me', { password }),
   unlinkLogin: (provider: LoginProvider) => request<LoginMethods>('DELETE', `/me/login-methods/${provider}`),
@@ -117,4 +130,13 @@ export const api = {
     request<ProgressReviewResult>('POST', '/admin/progress/actions', input),
   reviewWorkplace: (input: ProgressReview) =>
     request<ProgressReviewResult>('POST', '/admin/workplace/actions', input),
+  editCompany: (id: number, input: EditCompany) =>
+    request<AdminCompany>('PATCH', `/admin/companies/${id}`, input),
+  activateCompany: (id: number) => request<AdminCompany>('POST', `/admin/companies/${id}/activate`),
+  mergeCompany: (id: number, targetId: number) =>
+    request<AdminCompany>('POST', `/admin/companies/${id}/merge`, { targetId }),
+  actOnMember: (id: number, input: MemberAction) =>
+    request<AdminMember>('POST', `/admin/members/${id}/actions`, input),
+  actOnAuthor: (input: AuthorAction) =>
+    request<{ suspended: boolean }>('POST', '/admin/authors/actions', input),
 };

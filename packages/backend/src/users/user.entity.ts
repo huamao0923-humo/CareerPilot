@@ -72,6 +72,10 @@ export class User {
   @Column({ type: 'timestamptz', nullable: true, select: false })
   verifyTokenExpiresAt: Date | null;
 
+  /** 停用後不能登入，已登入的也立即失效；內容不受影響 */
+  @Column({ type: 'timestamptz', nullable: true })
+  suspendedAt: Date | null;
+
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
 

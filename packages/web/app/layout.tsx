@@ -7,6 +7,7 @@ import './home.css';
 import './motion.css';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
+import { SiteChrome } from '@/components/layout/SiteChrome';
 import { AuthProvider } from '@/components/providers/AuthProvider';
 import { Toaster } from '@/components/ui/sonner';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
@@ -32,7 +33,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="zh-Hant-TW">
-      <body className={`${inter.variable} ${jetbrainsMono.variable} ${notoSansTC.variable} flex flex-col font-sans max-lg:pb-[calc(60px+env(safe-area-inset-bottom))]`}>
+      <body className={`${inter.variable} ${jetbrainsMono.variable} ${notoSansTC.variable} flex flex-col font-sans max-lg:pb-[calc(60px+env(safe-area-inset-bottom))] max-lg:has-[[data-admin]]:pb-0`}>
         <a
           href="#main"
           className="sr-only z-[60] rounded-[var(--radius)] bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
@@ -40,11 +41,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           跳到主要內容
         </a>
         <AuthProvider>
-          <Navbar />
-          <main id="main" tabIndex={-1} className="flex-1 outline-none">
+          <SiteChrome header={<Navbar />} footer={<Footer />}>
             {children}
-          </main>
-          <Footer />
+          </SiteChrome>
           {process.env.NODE_ENV === 'development' && (
             <Link
               href="/dev"

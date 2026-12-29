@@ -1,267 +1,92 @@
-import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
-import type {
-  AdminEditorialItem,
-  AdminProgress,
-  AdminQaPost,
-  AdminReport,
-  AdminSubmission,
-  AdminWorkplace,
-  Me,
-  Paginated,
-} from '@careerpilot/shared';
-import { EDITORIAL_KIND_LABEL, EDITORIAL_STATUS_LABEL, type EditorialKind } from '@/components/admin/editorial-labels';
-import { ProgressTable } from '@/components/admin/ProgressTable';
-import { EditorialQueue, QaQueue, ReportQueue, SubmissionQueue } from '@/components/admin/queues';
-import { WorkplaceTable } from '@/components/admin/WorkplaceTable';
-import { Container } from '@/components/blocks/Container';
-import { EmptyState } from '@/components/blocks/EmptyState';
-import { PageHeader } from '@/components/blocks/PageHeader';
-import { Pagination } from '@/components/blocks/Pagination';
-import { Button } from '@/components/ui/button';
-import { getForMember } from '@/lib/backend';
-import { SUBMISSION_STATUS_LABEL } from '@/lib/labels';
-import { buildHref, choiceParam, pageParam, type SearchParams } from '@/lib/search-params';
+import type { AdminLog, AdminQueue, Paginated } from '@careerpilot/shared';
+import { AdminHeader } from '@/components/admin/AdminHeader';
+import { LogTable } from '@/components/admin/LogTable';
+import { getAdminList, getOverview, requireStaff } from '@/lib/admin';
+import { isAdmin } from '@/lib/staff';
 
-export const metadata: Metadata = { title: '審核台', robots: { index: false } };
+const QUEUES: { queue: AdminQueue; href: string; label: string }[] = [
+  { queue: 'submissions', href: '/admin/submissions', label: '投稿' },
+  { queue: 'reports', href: '/admin/reports', label: '檢舉' },
+  { queue: 'qa', href: '/admin/qa', label: '職稱問答' },
+  { queue: 'progress', href: '/admin/progress', label: '進度回報' },
+  { queue: 'workplace', href: '/admin/workplace', label: '工作體驗' },
+  { queue: 'editorial', href: '/admin/editorial', label: '編輯內容' },
+];
+const COMPANY_QUEUE = {
+  queue: 'companies' as const,
+  href: '/admin/companies?status=PENDING',
+  label: '網友新增的公司',
+};
+const RECENT_LOGS = 8;
 
-const SUBMISSION_VIEWS = ['PENDING', 'PUBLISHED', 'HIDDEN', 'REJECTED', 'ALL'] as const;
-const REPORT_VIEWS = ['OPEN', 'RESOLVED'] as const;
-const REPORT_VIEW_LABEL = { OPEN: '待處理檢舉', RESOLVED: '已結案檢舉' };
-const EDITORIAL_VIEWS = ['PENDING', 'PUBLISHED', 'WITHDRAWN'] as const;
-const EDITORIAL_KINDS = Object.keys(EDITORIAL_KIND_LABEL) as EditorialKind[];
-const QA_VIEWS = ['PENDING', 'PUBLISHED', 'HIDDEN', 'REJECTED'] as const;
-const PROGRESS_VIEWS = ['PENDING', 'INCLUDED', 'EXCLUDED'] as const;
-const PROGRESS_VIEW_LABEL = { PENDING: '待審進度回報', INCLUDED: '已計入回報', EXCLUDED: '不計入回報' };
-const WORKPLACE_VIEW_LABEL = { PENDING: '待審工作體驗', INCLUDED: '已計入體驗', EXCLUDED: '不計入體驗' };
-
-/** 網址一次只帶一種清單；都沒有時看待審核投稿。kind 只用在 editorial */
-export default async function AdminPage({ searchParams }: { searchParams: SearchParams }) {
-  const me = await getForMember<Me>('/me', '/admin');
-  if (me?.role !== 'MODERATOR') notFound();
-
-  const params = await searchParams;
-  const page = pageParam(params.page);
-  const reports = choiceParam(params.reports, REPORT_VIEWS);
-  const editorial = choiceParam(params.editorial, EDITORIAL_VIEWS);
-  const kind = choiceParam(params.kind, EDITORIAL_KINDS);
-  const qa = choiceParam(params.qa, QA_VIEWS);
-  const progress = choiceParam(params.progress, PROGRESS_VIEWS);
-  const workplace = choiceParam(params.workplace, PROGRESS_VIEWS);
-  const submissions = !reports && !editorial && !qa && !progress && !workplace;
-  const status = choiceParam(params.status, SUBMISSION_VIEWS) ?? 'PENDING';
+export default async function AdminOverviewPage() {
+  const canManage = isAdmin(await requireStaff());
+  const { pending, companies, members } = await getOverview();
+  const queues = canManage ? [...QUEUES, COMPANY_QUEUE] : QUEUES;
 
   return (
     <>
-      <PageHeader scene="admin" label="內容管理" title="審核台" />
-      <Container className="py-6">
-        <nav aria-label="審核清單" className="mb-5 flex flex-wrap gap-x-1 gap-y-2 rounded-2xl border bg-card p-3 text-sm shadow-sm">
-          {SUBMISSION_VIEWS.map((view) => (
-            <ViewLink key={view} href={buildHref('/admin', { status: view })} active={submissions && status === view}>
-              {view === 'ALL' ? '全部投稿' : SUBMISSION_STATUS_LABEL[view]}
-            </ViewLink>
+      <AdminHeader title="總覽" />
+      <section aria-labelledby="pending-title">
+        <h2 id="pending-title" className="mb-3 text-base font-bold">
+          待處理
+        </h2>
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+          {queues.map(({ queue, href, label }) => (
+            <li key={queue}>
+              <Link href={href} className="block rounded-[var(--radius)] border bg-card p-4 hover:border-primary">
+                <span className="block text-sm text-muted-foreground">{label}</span>
+                <span
+                  className={`mt-1 block text-3xl font-extrabold tabular-nums ${pending[queue] > 0 ? 'text-primary' : 'text-muted-foreground'}`}
+                >
+                  {pending[queue].toLocaleString('zh-TW')}
+                </span>
+              </Link>
+            </li>
           ))}
-          <span aria-hidden className="mx-2 hidden w-px self-stretch bg-border xl:block" />
-          {REPORT_VIEWS.map((view) => (
-            <ViewLink key={view} href={buildHref('/admin', { reports: view })} active={reports === view}>
-              {REPORT_VIEW_LABEL[view]}
-            </ViewLink>
-          ))}
-          <span aria-hidden className="mx-2 hidden w-px self-stretch bg-border xl:block" />
-          {EDITORIAL_VIEWS.map((view) => (
-            <ViewLink
-              key={view}
-              href={buildHref('/admin', { editorial: view, kind: editorial && kind })}
-              active={!reports && editorial === view}
-            >
-              {EDITORIAL_STATUS_LABEL[view]}編輯內容
-            </ViewLink>
-          ))}
-          <span aria-hidden className="mx-2 hidden w-px self-stretch bg-border xl:block" />
-          {QA_VIEWS.map((view) => (
-            <ViewLink key={view} href={buildHref('/admin', { qa: view })} active={qa === view}>
-              {SUBMISSION_STATUS_LABEL[view]}問答
-            </ViewLink>
-          ))}
-          <span aria-hidden className="mx-2 hidden w-px self-stretch bg-border xl:block" />
-          {PROGRESS_VIEWS.map((view) => (
-            <ViewLink key={view} href={buildHref('/admin', { progress: view })} active={progress === view}>
-              {PROGRESS_VIEW_LABEL[view]}
-            </ViewLink>
-          ))}
-          <span aria-hidden className="mx-2 hidden w-px self-stretch bg-border xl:block" />
-          {PROGRESS_VIEWS.map((view) => (
-            <ViewLink key={view} href={buildHref('/admin', { workplace: view })} active={workplace === view}>
-              {WORKPLACE_VIEW_LABEL[view]}
-            </ViewLink>
-          ))}
-        </nav>
-        {reports ? (
-          <Reports status={reports} page={page} />
-        ) : editorial ? (
-          <Editorial status={editorial} kind={kind} page={page} />
-        ) : qa ? (
-          <Qa status={qa} page={page} />
-        ) : progress ? (
-          <Progress status={progress} page={page} />
-        ) : workplace ? (
-          <Workplace status={workplace} page={page} />
-        ) : (
-          <Submissions status={status} page={page} />
-        )}
-      </Container>
+        </ul>
+      </section>
+
+      <section aria-labelledby="totals-title" className="mt-8">
+        <h2 id="totals-title" className="mb-3 text-base font-bold">
+          網站
+        </h2>
+        <dl className="grid grid-cols-2 gap-4 rounded-[var(--radius)] border bg-card p-4 sm:grid-cols-4">
+          <Total label="公開的公司" value={companies} />
+          <Total label="會員" value={members.total} />
+          <Total label="最近 7 天加入" value={members.newThisWeek} />
+          <Total label="已停用帳號" value={members.suspended} />
+        </dl>
+      </section>
+
+      {canManage && <RecentLogs />}
     </>
   );
 }
 
-function ViewLink({ href, active, children }: { href: string; active: boolean; children: React.ReactNode }) {
+function Total({ label, value }: { label: string; value: number }) {
   return (
-    <Link
-      href={href}
-      aria-current={active ? 'page' : undefined}
-      className="rounded-[var(--radius-sm)] px-3 py-1.5 font-medium text-muted-foreground hover:bg-muted hover:text-foreground aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground"
-    >
-      {children}
-    </Link>
+    <div>
+      <dt className="text-sm text-muted-foreground">{label}</dt>
+      <dd className="mt-0.5 text-xl font-bold tabular-nums">{value.toLocaleString('zh-TW')}</dd>
+    </div>
   );
 }
 
-async function Submissions({ status, page }: { status: (typeof SUBMISSION_VIEWS)[number]; page: number }) {
-  const list = await getForMember<Paginated<AdminSubmission>>(
-    buildHref('/admin/submissions', { status: status === 'ALL' ? undefined : status, page }),
-    '/admin',
-  );
-  if (!list) throw new Error('讀不到投稿清單');
+async function RecentLogs() {
+  const { data } = await getAdminList<Paginated<AdminLog>>(`/admin/logs?limit=${RECENT_LOGS}`, '/admin');
   return (
-    <>
-      {/* 換清單時重新掛載，不沿用上一份清單的選取位置 */}
-      <SubmissionQueue key={`${status}-${page}`} submissions={list.data} empty={<Empty list={list} params={{ status }} />} />
-      <Pagination meta={list.meta} pathname="/admin" params={{ status }} />
-    </>
-  );
-}
-
-async function Reports({ status, page }: { status: (typeof REPORT_VIEWS)[number]; page: number }) {
-  const list = await getForMember<Paginated<AdminReport>>(
-    buildHref('/admin/reports', { status, page }),
-    '/admin',
-  );
-  if (!list) throw new Error('讀不到檢舉清單');
-  return (
-    <>
-      <ReportQueue key={`${status}-${page}`} reports={list.data} empty={<Empty list={list} params={{ reports: status }} />} />
-      <Pagination meta={list.meta} pathname="/admin" params={{ reports: status }} />
-    </>
-  );
-}
-
-async function Editorial({
-  status,
-  kind,
-  page,
-}: {
-  status: (typeof EDITORIAL_VIEWS)[number];
-  kind?: EditorialKind;
-  page: number;
-}) {
-  const list = await getForMember<Paginated<AdminEditorialItem>>(
-    buildHref('/admin/editorial', { status, kind, page }),
-    '/admin',
-  );
-  if (!list) throw new Error('讀不到編輯內容清單');
-  return (
-    <>
-      <nav aria-label="編輯內容種類" className="mb-5 flex flex-wrap items-center gap-x-1 gap-y-2 text-sm">
-        {[undefined, ...EDITORIAL_KINDS].map((option) => (
-          <ViewLink
-            key={option ?? 'ALL'}
-            href={buildHref('/admin', { editorial: status, kind: option })}
-            active={kind === option}
-          >
-            {option ? EDITORIAL_KIND_LABEL[option] : '全部種類'}
-          </ViewLink>
-        ))}
-        <span className="ml-2 tabular-nums text-muted-foreground">共 {list.meta.total} 筆</span>
-      </nav>
-      <EditorialQueue
-        key={`${status}-${kind}-${page}`}
-        items={list.data}
-        empty={<Empty list={list} params={{ editorial: status, kind }} />}
-      />
-      <Pagination meta={list.meta} pathname="/admin" params={{ editorial: status, kind }} />
-    </>
-  );
-}
-
-async function Qa({ status, page }: { status: (typeof QA_VIEWS)[number]; page: number }) {
-  const list = await getForMember<Paginated<AdminQaPost>>(buildHref('/admin/qa', { status, page }), '/admin');
-  if (!list) throw new Error('讀不到問答清單');
-  return (
-    <>
-      <QaQueue key={`${status}-${page}`} posts={list.data} empty={<Empty list={list} params={{ qa: status }} />} />
-      <Pagination meta={list.meta} pathname="/admin" params={{ qa: status }} />
-    </>
-  );
-}
-
-async function Progress({ status, page }: { status: (typeof PROGRESS_VIEWS)[number]; page: number }) {
-  const list = await getForMember<Paginated<AdminProgress>>(
-    buildHref('/admin/progress', { status, page, limit: 50 }),
-    '/admin',
-  );
-  if (!list) throw new Error('讀不到進度回報清單');
-  return (
-    <>
-      <ProgressTable
-        key={`${status}-${page}`}
-        reports={list.data}
-        view={status}
-        empty={<Empty list={list} params={{ progress: status }} />}
-      />
-      <Pagination meta={list.meta} pathname="/admin" params={{ progress: status }} />
-    </>
-  );
-}
-
-async function Workplace({ status, page }: { status: (typeof PROGRESS_VIEWS)[number]; page: number }) {
-  const list = await getForMember<Paginated<AdminWorkplace>>(
-    buildHref('/admin/workplace', { status, page, limit: 50 }),
-    '/admin',
-  );
-  if (!list) throw new Error('讀不到工作體驗清單');
-  return (
-    <>
-      <WorkplaceTable
-        key={`${status}-${page}`}
-        reports={list.data}
-        view={status}
-        empty={<Empty list={list} params={{ workplace: status }} />}
-      />
-      <Pagination meta={list.meta} pathname="/admin" params={{ workplace: status }} />
-    </>
-  );
-}
-
-interface EmptyProps {
-  list: Paginated<unknown>;
-  /** 這份清單的網址參數，不含頁數 */
-  params: Record<string, string | undefined>;
-}
-
-function Empty({ list: { meta }, params }: EmptyProps) {
-  // 處理完最後一頁的項目後，前面幾頁可能還有；只剩一頁時不會有換頁連結
-  return meta.total > 0 ? (
-    <EmptyState
-      title="這一頁已經處理完"
-      description={`這份清單還有 ${meta.total} 筆。`}
-      action={
-        <Button asChild variant="outline">
-          <Link href={buildHref('/admin', params)}>回到第一頁</Link>
-        </Button>
-      }
-    />
-  ) : (
-    <EmptyState title="這份清單是空的" />
+    <section aria-labelledby="logs-title" className="mt-8">
+      <div className="mb-3 flex items-baseline justify-between gap-4">
+        <h2 id="logs-title" className="text-base font-bold">
+          最近操作
+        </h2>
+        <Link href="/admin/logs" className="text-sm font-medium text-primary hover:underline">
+          全部紀錄
+        </Link>
+      </div>
+      {data.length > 0 ? <LogTable logs={data} /> : <p className="text-sm text-muted-foreground">還沒有操作紀錄。</p>}
+    </section>
   );
 }

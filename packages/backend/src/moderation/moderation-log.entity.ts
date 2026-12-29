@@ -1,5 +1,7 @@
 import type {
+  CompanyAction,
   EditorialAction,
+  MemberAction,
   ModerationAction,
   ProgressReview,
 } from '@careerpilot/shared';
@@ -13,7 +15,14 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { MODERATION_ACTIONS, PROGRESS_ACTIONS, isOneOf } from '../common/enums';
+import {
+  COMPANY_ACTIONS,
+  MEMBER_ACTIONS,
+  MODERATION_ACTIONS,
+  PROGRESS_ACTIONS,
+  isOneOf,
+} from '../common/enums';
+import { Company } from '../companies/company.entity';
 import { EditorialItem } from '../editorial/editorial-item.entity';
 import { ProgressReport } from '../progress/progress-report.entity';
 import { QaPost } from '../qa/qa-post.entity';
@@ -21,7 +30,7 @@ import { Submission } from '../submissions/submission.entity';
 import { User } from '../users/user.entity';
 import { WorkplaceReport } from '../workplace/workplace-report.entity';
 
-/** 投稿、編輯內容、進度回報、工作體驗、問答或審核員帳號刪除後仍保留紀錄，只清空關聯 */
+/** 對象或審核員帳號刪除後仍保留紀錄，只清空關聯 */
 @Entity('moderation_logs')
 @Check(
   'CHK_moderation_logs_action',
@@ -30,6 +39,8 @@ import { WorkplaceReport } from '../workplace/workplace-report.entity';
     'RESOLVE_REPORT',
     'WITHDRAW',
     ...PROGRESS_ACTIONS,
+    ...MEMBER_ACTIONS,
+    ...COMPANY_ACTIONS,
   ]),
 )
 export class ModerationLog {
@@ -76,6 +87,23 @@ export class ModerationLog {
   @JoinColumn({ name: 'qaPostId' })
   qaPost?: QaPost | null;
 
+  @Index()
+  @Column({ type: 'int', nullable: true })
+  companyId: number | null;
+
+  @ManyToOne(() => Company, { onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'companyId' })
+  company?: Company | null;
+
+  /** 在會員管理操作的對象；從內容停用作者時不記，紀錄才不會透露內容是誰寫的 */
+  @Index()
+  @Column({ type: 'int', nullable: true })
+  memberId: number | null;
+
+  @ManyToOne(() => User, { onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'memberId' })
+  member?: User | null;
+
   @Column({ type: 'int', nullable: true })
   moderatorId: number | null;
 
@@ -88,6 +116,8 @@ export class ModerationLog {
     | ModerationAction['action']
     | EditorialAction['action']
     | ProgressReview['action']
+    | MemberAction['action']
+    | CompanyAction
     | 'RESOLVE_REPORT';
 
   @Column({ type: 'varchar', length: 500, nullable: true })

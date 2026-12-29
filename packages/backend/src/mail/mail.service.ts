@@ -41,7 +41,7 @@ export class MailService {
     nickname: string,
     note: string,
   ): Promise<boolean> {
-    const link = `${readAppEnv().webUrl}/profile`;
+    const link = `${readAppEnv().webUrl}/profile?tab=records`;
     return this.send(
       to,
       '【職場天眼】請確認您的投稿內容',

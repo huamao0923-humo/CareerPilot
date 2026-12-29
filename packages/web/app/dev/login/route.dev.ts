@@ -16,7 +16,7 @@ export async function POST(request: NextRequest) {
   return loginAs(name, HOME[name]);
 }
 
-/** middleware 的自動登入；審核員看得到所有頁面 */
+/** middleware 的自動登入；管理員看得到所有頁面 */
 export async function GET(request: NextRequest) {
   if (process.env.NODE_ENV !== 'development' || process.env.DEV_AUTO_LOGIN !== '1') {
     return errorResponse(404, '找不到頁面');

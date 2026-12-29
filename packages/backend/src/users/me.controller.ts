@@ -81,7 +81,7 @@ export class MeController {
     return this.oauth.unlink(user.id, provider);
   }
 
-  /** 投稿、進度回報、工作體驗、問答與其檢舉由外鍵一併刪除 */
+  /** 個人資料、投稿、進度回報、工作體驗、問答與其檢舉由外鍵一併刪除 */
   @Delete()
   @HttpCode(204)
   @Throttle({ default: { limit: 10, ttl: minutes(5) } })

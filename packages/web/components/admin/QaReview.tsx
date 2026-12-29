@@ -13,6 +13,7 @@ import { api } from '@/lib/api';
 import { readableError } from '@/lib/api-error';
 import { formatDate, formatYearsBand } from '@/lib/format';
 import { QA_KIND_LABEL } from '@/lib/qa';
+import { AuthorSuspension } from './AuthorSuspension';
 import type { ReviewState } from './SubmissionReview';
 
 const CHECKLIST = [
@@ -70,6 +71,7 @@ export function QaReview({ post, ...state }: ReviewState & { post: AdminQaPost }
         </div>
       </div>
       <ActionForm post={post} {...state} />
+      <AuthorSuspension target={{ targetType: 'QA', id: post.id }} suspended={post.authorSuspended} {...state} />
     </article>
   );
 }

@@ -9,6 +9,7 @@ import { openAccessUntil } from '../common/open-access';
 import { likeTerm } from '../common/like';
 import { MAILBOX } from '../common/mailbox';
 import { paginate } from '../common/query.dto';
+import { isStaff } from '../users/is-staff';
 import type { User } from '../users/user.entity';
 import type { InterviewListQuery } from './interviews.dto';
 
@@ -145,7 +146,7 @@ function canReadFull(viewer: User | null, authorId: number): boolean {
   if (openAccessUntil()) return true;
   if (!viewer) return false;
   return (
-    viewer.role === 'MODERATOR' ||
+    isStaff(viewer) ||
     viewer.id === authorId ||
     (viewer.accessUntil !== null && viewer.accessUntil > new Date())
   );

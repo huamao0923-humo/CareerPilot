@@ -6,7 +6,8 @@
 
 // ── 共用 ────────────────────────────────────────────────
 
-export type Role = 'USER' | 'MODERATOR';
+/** 由低到高：MODERATOR 只能審核內容；ADMIN 另外能管理公司與會員；OWNER 另外能任免 ADMIN、看會員寫的投稿與問答 */
+export type Role = 'USER' | 'MODERATOR' | 'ADMIN' | 'OWNER';
 /** 上市、上櫃、興櫃、公開發行。只有前兩者有政府公開的非主管薪資 */
 export type Market = 'TWSE' | 'TPEX' | 'EMERGING' | 'PUBLIC';
 export type SubmissionStatus = 'PENDING' | 'PUBLISHED' | 'REJECTED' | 'HIDDEN';
@@ -719,6 +720,47 @@ export interface Me {
 // POST /auth/forgot-password { email } → { message }
 // POST /auth/reset-password { token, password } → { message }
 
+/** 個人資料：只有本人看得到，不出現在投稿、公開頁面或後台，也不計入統計 */
+/** 在職、在職但想換工作、待業求職中、學生 */
+export type JobStatus = 'EMPLOYED' | 'OPEN' | 'SEEKING' | 'STUDENT';
+/** PUT /me/profile → MyProfile；整筆覆蓋，沒有傳的選填欄位會清空 */
+export interface SaveProfile {
+  /** 2–20 字 */
+  nickname: string;
+  jobStatus?: JobStatus | null;
+  roleSlug?: string | null;
+  /** 0–60 的整數 */
+  yearsExperience?: number | null;
+  /** 最多 20 字 */
+  city?: string | null;
+}
+/** POST /me/experiences、PUT /me/experiences/:id → MyExperience；DELETE /me/experiences/:id → 204。最多 30 筆 */
+export interface SaveExperience {
+  /** 2–200 字；只存名稱，不對應公司清單 */
+  companyName: string;
+  /** 1–50 字 */
+  jobTitle: string;
+  /** 'YYYY-MM'，不可晚於這個月 */
+  startMonth: string;
+  /** null 表示還在職 */
+  endMonth: string | null;
+  /** 最多 1000 字 */
+  description?: string | null;
+}
+export interface MyExperience extends Required<SaveExperience> {
+  id: number;
+}
+/** GET /me/profile → MyProfile */
+export interface MyProfile {
+  nickname: string;
+  jobStatus: JobStatus | null;
+  role: RoleRef | null;
+  yearsExperience: number | null;
+  city: string | null;
+  /** 在職的在前，其餘依離職時間由近到遠 */
+  experiences: MyExperience[];
+}
+
 /** 第三方登入 */
 export type LoginProvider = 'google' | 'line';
 // GET /auth/oauth → { providers: LoginProvider[] }；只列已設定金鑰的
@@ -775,6 +817,7 @@ export interface AdminSubmission extends MySubmission {
   openReports: number;
   /** 同一作者的投稿總數，供判斷灌水；不提供 email */
   authorSubmissionCount: number;
+  authorSuspended: boolean;
 }
 
 /** POST /admin/submissions/:id/actions → AdminSubmission */
@@ -813,6 +856,7 @@ export interface AdminQaPost extends Omit<MyQaPost, 'answersByOthers'> {
   openReports: number;
   /** 同一作者送過的問答總數；不提供 email 或暱稱 */
   authorPostCount: number;
+  authorSuspended: boolean;
 }
 /** POST /admin/qa/:id/actions → AdminQaPost；狀態不允許時回 409 */
 export interface QaAction {
@@ -937,6 +981,130 @@ export interface EditorialAction {
   status: EditorialStatus;
   /** WITHDRAW 必填，最多 500 字 */
   note?: string;
+}
+
+// ── 後台管理 ────────────────────────────────────────────
+
+/** GET /admin/overview → AdminOverview（MODERATOR 也能看） */
+export interface AdminOverview {
+  /** 各項待處理的筆數；companies 只算看得到的待審公司 */
+  pending: Record<AdminQueue, number>;
+  companies: number;
+  members: { total: number; newThisWeek: number; suspended: number };
+}
+export type AdminQueue =
+  | 'submissions'
+  | 'reports'
+  | 'editorial'
+  | 'qa'
+  | 'progress'
+  | 'workplace'
+  | 'companies';
+
+// 以下都需要 ADMIN 或 OWNER
+
+/**
+ * GET /admin/companies?q=&status=ACTIVE|PENDING&page= → Paginated<AdminCompany>
+ * 只出現在未同意計入的應徵紀錄裡的待審公司不列出，審核員不該知道有人在應徵那家。
+ */
+export interface AdminCompany {
+  id: number;
+  name: string;
+  shortName: string | null;
+  taxId: string | null;
+  stockCode: string | null;
+  market: Market | null;
+  industry: string | null;
+  websiteUrl: string | null;
+  status: 'ACTIVE' | 'PENDING';
+  /** 在後台改過的欄位，重新匯入時不會被覆蓋 */
+  editedFields: CompanyEditableField[];
+}
+export type CompanyEditableField = 'name' | 'shortName' | 'industry' | 'websiteUrl';
+
+/** PATCH /admin/companies/:id → AdminCompany。空字串代表清空；name 只有沒有統一編號的公司能改 */
+export interface EditCompany {
+  name?: string;
+  shortName?: string;
+  industry?: string;
+  websiteUrl?: string;
+}
+// POST /admin/companies/:id/activate → AdminCompany；公開待審公司
+// POST /admin/companies/:id/merge { targetId } → AdminCompany（併入後的公司）；只能把待審公司併入已公開的公司
+
+/**
+ * GET /admin/members?q=&filter=STAFF|SUSPENDED&page= → Paginated<AdminMember>
+ * 只有數量，不提供哪些內容是誰寫的；只有 OWNER 能用下面三個端點查看。
+ * GET /admin/members/:id → AdminMember
+ * GET /admin/members/:id/submissions?page= → Paginated<AdminSubmission>
+ * GET /admin/members/:id/qa?page= → Paginated<AdminQaPost>
+ * 應徵紀錄、工作體驗與個人資料承諾不給站方看是誰的，所以沒有對應的端點。
+ */
+export interface AdminMember {
+  id: number;
+  email: string;
+  nickname: string;
+  role: Role;
+  emailVerified: boolean;
+  createdAt: string;
+  suspendedAt: string | null;
+  /** 含已刪除的 */
+  submissionCount: number;
+  qaPostCount: number;
+}
+
+/** POST /admin/members/:id/actions → AdminMember。不能對自己或 OWNER 執行；審核員與管理員要先取消身分才能停用 */
+export interface MemberAction {
+  action:
+    | 'SUSPEND'
+    | 'UNSUSPEND'
+    | 'GRANT_MODERATOR'
+    | 'REVOKE_MODERATOR'
+    // 以下只有 OWNER 能執行
+    | 'GRANT_ADMIN'
+    | 'REVOKE_ADMIN';
+  /** SUSPEND 必填，最多 500 字 */
+  note?: string;
+}
+
+/** POST /admin/authors/actions → { suspended: boolean }；以內容指定作者，畫面上不會顯示是哪個帳號 */
+export interface AuthorAction {
+  action: 'SUSPEND' | 'UNSUSPEND';
+  targetType: 'SUBMISSION' | 'QA';
+  /** AdminSubmission.id 或 AdminQaPost.id */
+  id: number;
+  /** SUSPEND 必填，最多 500 字 */
+  note?: string;
+}
+
+/** 只出現在操作紀錄的公司動作 */
+export type CompanyAction = 'EDIT_COMPANY' | 'ACTIVATE_COMPANY' | 'MERGE_COMPANY';
+
+export type AdminLogTarget =
+  | 'SUBMISSION'
+  | 'EDITORIAL'
+  | 'QA'
+  | 'PROGRESS'
+  | 'WORKPLACE'
+  | 'COMPANY'
+  | 'MEMBER';
+
+/** GET /admin/logs?target=&page= → Paginated<AdminLog>；新的在前 */
+export interface AdminLog {
+  id: number;
+  createdAt: string;
+  /** 操作者暱稱；帳號已刪除時為 null */
+  moderator: string | null;
+  action:
+    | ModerationAction['action']
+    | EditorialAction['action']
+    | ProgressReview['action']
+    | MemberAction['action']
+    | CompanyAction
+    | 'RESOLVE_REPORT';
+  /** 對象已刪除時為 null */
+  target: { type: AdminLogTarget; id: number; label: string } | null;
+  note: string | null;
 }
 
 // ── 其他 ────────────────────────────────────────────────

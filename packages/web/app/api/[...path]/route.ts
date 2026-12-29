@@ -18,16 +18,18 @@ const ALLOWED: Record<string, RegExp[]> = {
     /^submissions$/,
     /^reports$/,
     /^me\/submissions\/\d+\/confirm$/,
-    /^me\/(verify-email|progress|workplace)$/,
+    /^me\/(verify-email|progress|workplace|experiences)$/,
     /^roles\/[a-z0-9-]+\/(questions|answers)$/,
     /^admin\/submissions\/\d+\/actions$/,
     /^admin\/reports\/\d+\/resolve$/,
     /^admin\/(editorial|qa)\/\d+\/actions$/,
-    /^admin\/(progress|workplace)\/actions$/,
+    /^admin\/(progress|workplace|authors)\/actions$/,
+    /^admin\/companies\/\d+\/(activate|merge)$/,
+    /^admin\/members\/\d+\/actions$/,
   ],
-  PUT: [/^me\/(progress|workplace)\/\d+$/],
-  PATCH: [/^me$/],
-  DELETE: [/^me(\/(submissions|progress|workplace|qa)\/\d+|\/login-methods\/(google|line))?$/],
+  PUT: [/^me\/profile$/, /^me\/(progress|workplace|experiences)\/\d+$/],
+  PATCH: [/^admin\/companies\/\d+$/],
+  DELETE: [/^me(\/(submissions|progress|workplace|qa|experiences)\/\d+|\/login-methods\/(google|line))?$/],
 };
 
 async function proxy(request: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {

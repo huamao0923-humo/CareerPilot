@@ -15,6 +15,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { api } from '@/lib/api';
 import { ApiRequestError, readableError } from '@/lib/api-error';
 import { formatYearsBand } from '@/lib/format';
+import { RECORDS_HREF } from '@/lib/profile';
 import { QA_KIND_LABEL, QA_LENGTH, qaBodyError, qaLength, YEARS_BANDS } from '@/lib/qa';
 import { buildHref } from '@/lib/search-params';
 
@@ -65,7 +66,7 @@ export function QaForm({ slug, answerTo, anchor }: QaFormProps) {
         className="rounded-[var(--radius)] bg-success-soft p-3 text-sm leading-relaxed text-success"
       >
         已送出{QA_KIND_LABEL[kind]}，審核通過後才會公開。可以到
-        <Link href="/profile#qa" className="font-semibold underline underline-offset-2">
+        <Link href={`${RECORDS_HREF}#qa`} className="font-semibold underline underline-offset-2">
           我的問答
         </Link>
         看狀態。

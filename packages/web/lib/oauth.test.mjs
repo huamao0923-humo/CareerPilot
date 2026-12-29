@@ -42,6 +42,7 @@ test('只認得有提供的登入方式與錯誤代碼', () => {
   assert.match(oauthErrorMessage(oauthErrorFromStatus(409, false)), /Email 已經註冊過/);
   assert.match(oauthErrorMessage(oauthErrorFromStatus(409, true)), /沒有連結成功/);
   assert.equal(oauthErrorFromStatus(400, false), 'failed');
+  assert.equal(oauthErrorFromStatus(403, false), 'suspended');
   assert.equal(oauthErrorFromStatus(429, false), 'busy');
   assert.equal(oauthErrorFromStatus(502, true), 'unavailable');
 });

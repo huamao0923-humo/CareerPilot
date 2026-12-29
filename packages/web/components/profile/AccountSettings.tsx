@@ -2,10 +2,8 @@
 
 import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
-import { toast } from 'sonner';
 import type { Me } from '@careerpilot/shared';
 import { FormError } from '@/components/blocks/FormError';
-import { useAuth } from '@/components/providers/AuthProvider';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -56,62 +54,15 @@ export function AccountSettings({ user, hasPassword, children }: AccountSettings
           )}
         </div>
         {children}
-        <NicknameForm nickname={user.nickname} />
         <div className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="text-sm">
             <p className="font-semibold">刪除帳號</p>
-            <p className="mt-1 text-muted-foreground">帳號、投稿、問答、應徵紀錄和工作體驗都會刪除，無法復原。</p>
+            <p className="mt-1 text-muted-foreground">帳號、個人資料、投稿、問答、應徵紀錄和工作體驗都會刪除，無法復原。</p>
           </div>
           <DeleteAccount hasPassword={hasPassword} />
         </div>
       </div>
     </section>
-  );
-}
-
-function NicknameForm({ nickname }: { nickname: string }) {
-  const { setUser } = useAuth();
-  const [error, setError] = useState('');
-  const [saving, setSaving] = useState(false);
-
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const next = String(new FormData(event.currentTarget).get('nickname')).trim();
-    setError('');
-    setSaving(true);
-    try {
-      setUser(await api.updateMe(next));
-      toast.success('已更新暱稱');
-    } catch (cause) {
-      setError(readableError(cause));
-    }
-    setSaving(false);
-  };
-
-  return (
-    <form onSubmit={handleSubmit} className="space-y-3 p-5">
-      <Label htmlFor="nickname">暱稱</Label>
-      <div className="flex gap-2">
-        <Input
-          id="nickname"
-          name="nickname"
-          defaultValue={nickname}
-          autoComplete="nickname"
-          minLength={2}
-          maxLength={20}
-          required
-          aria-describedby="nickname-hint"
-          className="min-w-0 max-w-xs"
-        />
-        <Button type="submit" variant="outline" disabled={saving}>
-          {saving && <Loader2 className="animate-spin" />} 儲存
-        </Button>
-      </div>
-      <p id="nickname-hint" className="text-xs text-muted-foreground">
-        2–20 個字，只有你自己看得到，不會出現在投稿上。
-      </p>
-      <FormError message={error} />
-    </form>
   );
 }
 

@@ -2,6 +2,7 @@ import type { AuthResult, LoginInput, SignupInput } from '@careerpilot/shared';
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   Logger,
   UnauthorizedException,
@@ -176,7 +177,11 @@ export class AuthService {
     await this.mail.sendPasswordReset(email, nickname, token);
   }
 
+  /** 所有登入方式最後都經過這裡，所以在這裡擋下停用的帳號 */
   async issue(user: User): Promise<AuthResult> {
+    if (user.suspendedAt) {
+      throw new ForbiddenException('這個帳號已停用，無法登入');
+    }
     const payload: JwtPayload = { sub: user.id, version: user.tokenVersion };
     return {
       accessToken: await this.jwt.signAsync(payload),

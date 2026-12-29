@@ -31,9 +31,13 @@ const ACTIONS: Record<
 export class AdminQaService {
   constructor(private readonly db: DataSource) {}
 
-  async list(query: AdminQaQuery): Promise<Paginated<AdminQaPost>> {
+  /** userId：只列這位會員寫的，僅供最高管理員使用 */
+  async list(
+    query: AdminQaQuery,
+    userId?: number,
+  ): Promise<Paginated<AdminQaPost>> {
     const [posts, total] = await this.db.getRepository(QaPost).findAndCount({
-      where: { status: query.status, kind: query.kind },
+      where: { status: query.status, kind: query.kind, userId },
       relations: QA_RELATIONS,
       // 待審的先到先審，其他先看最近的
       order: { id: query.status === 'PENDING' ? 'ASC' : 'DESC' },

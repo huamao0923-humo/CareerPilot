@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AdminModule } from './admin/admin.module';
 import { AuthModule } from './auth/auth.module';
 import { ClientIpThrottlerGuard } from './common/client-ip-throttler.guard';
 import { CompaniesModule } from './companies/companies.module';
@@ -11,6 +12,7 @@ import { HealthController } from './health/health.controller';
 import { InterviewsModule } from './interviews/interviews.module';
 import { JobsModule } from './jobs/jobs.module';
 import { ModerationModule } from './moderation/moderation.module';
+import { ProfileModule } from './profile/profile.module';
 import { ProgressModule } from './progress/progress.module';
 import { QaModule } from './qa/qa.module';
 import { RolesModule } from './roles/roles.module';
@@ -28,6 +30,7 @@ import { WorkplaceModule } from './workplace/workplace.module';
     }),
     AuthModule,
     UsersModule,
+    ProfileModule,
     CompaniesModule,
     RolesModule,
     StatsModule,
@@ -39,6 +42,7 @@ import { WorkplaceModule } from './workplace/workplace.module';
     ProgressModule,
     QaModule,
     WorkplaceModule,
+    AdminModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ClientIpThrottlerGuard }],

@@ -7,7 +7,7 @@ import { Container } from './Container';
 interface PageHeaderProps {
   hall?: Hall;
   label?: string;
-  scene?: 'company' | 'offer' | 'account' | 'share' | 'dev' | 'jobs' | 'admin' | 'progress';
+  scene?: 'company' | 'offer' | 'account' | 'share' | 'dev' | 'jobs' | 'progress';
   title: ReactNode;
   description?: ReactNode;
   actions?: ReactNode;
@@ -22,7 +22,6 @@ const scenes = {
   share: 'Share',
   account: 'Account',
   dev: 'Development',
-  admin: 'Moderation',
   progress: 'Applications',
   jobs: 'Job Map',
   guide: 'CareerPilot',

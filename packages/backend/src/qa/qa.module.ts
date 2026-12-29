@@ -9,5 +9,6 @@ import { QaService } from './qa.service';
   imports: [EditorialModule],
   controllers: [RoleQaController, MyQaController, AdminQaController],
   providers: [QaService, AdminQaService],
+  exports: [AdminQaService],
 })
 export class QaModule {}

@@ -18,7 +18,7 @@ const NEXT_STATUS: Record<ProgressReview['action'], ProgressReviewStatus> = {
 };
 
 /** 審核員只看得到本人同意計入、且 Email 已驗證的回報 */
-const REVIEWABLE = `
+export const REVIEWABLE_PROGRESS = `
   FROM progress_reports p
   JOIN users u ON u.id = p."userId" AND u."emailVerifiedAt" IS NOT NULL
   JOIN companies c ON c.id = p."companyId"
@@ -49,13 +49,13 @@ export class AdminProgressService {
                WHERE o."userId" = p."userId" AND o."shareInStats" AND o."companyId" = p."companyId"
              )
            ) AS author
-         ${REVIEWABLE} AND p."reviewStatus" = $1
+         ${REVIEWABLE_PROGRESS} AND p."reviewStatus" = $1
          ORDER BY p.id ${status === 'PENDING' ? 'ASC' : 'DESC'}
          LIMIT $2 OFFSET $3`,
         [status, limit, (page - 1) * limit],
       ),
       this.db.query<[{ total: number }]>(
-        `SELECT count(*)::int AS total ${REVIEWABLE} AND p."reviewStatus" = $1`,
+        `SELECT count(*)::int AS total ${REVIEWABLE_PROGRESS} AND p."reviewStatus" = $1`,
         [status],
       ),
     ]);
@@ -73,7 +73,7 @@ export class AdminProgressService {
       const rows = await manager.query<
         Array<{ id: number; version: number; companyId: number }>
       >(
-        `SELECT p.id, p.version, p."companyId" ${REVIEWABLE}
+        `SELECT p.id, p.version, p."companyId" ${REVIEWABLE_PROGRESS}
            AND p.id = ANY($1) AND p."reviewStatus" <> $2
          ORDER BY p.id FOR UPDATE OF p`,
         [items.map(({ id }) => id), status],

@@ -2,6 +2,7 @@ import type { CompanySize, Market } from '@careerpilot/shared';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import type { EntityManager } from 'typeorm';
+import { keepEditedFields } from '../companies/keep-edited-fields';
 import { parseWebsite } from '../official-data/parsers';
 
 /** 上市櫃公司的基本資料由 import:official 負責，清冊只帶規模 */
@@ -88,7 +89,7 @@ export async function importRegistry(
      WHERE companies.market IS DISTINCT FROM 'TWSE'
        AND companies.market IS DISTINCT FROM 'TPEX'
      RETURNING xmax = 0 AS added`,
-    [JSON.stringify(others)],
+    [JSON.stringify(await keepEditedFields(manager, others))],
   );
 
   // 不在這一版清冊、或這一版沒有依據的公司，舊的規模要清掉

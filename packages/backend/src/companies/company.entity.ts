@@ -1,4 +1,9 @@
-import type { CompanySize, CompanySizeBand, Market } from '@careerpilot/shared';
+import type {
+  CompanyEditableField,
+  CompanySize,
+  CompanySizeBand,
+  Market,
+} from '@careerpilot/shared';
 import {
   Check,
   Column,
@@ -78,6 +83,10 @@ export class Company {
 
   @Column({ type: 'varchar', length: 300, nullable: true })
   websiteUrl: string | null;
+
+  /** 管理員在後台改過的欄位，匯入時保留 */
+  @Column({ type: 'text', array: true, default: '{}' })
+  editedFields: CompanyEditableField[];
 
   /** 使用者新增的公司為 PENDING，首次通過其投稿時轉 ACTIVE */
   @Column({ type: 'varchar', length: 10, default: 'PENDING' })

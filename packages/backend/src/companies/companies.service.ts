@@ -65,7 +65,7 @@ const ORDER_BY: Record<CompanySort, string> = {
 const IS_LISTED = `c.market IN ('TWSE', 'TPEX')`;
 
 /** $1 為 likeTerm() 處理過的關鍵字 */
-const MATCHES_TERM = `(
+export const MATCHES_TERM = `(
   replace(c.name, '臺', '台') ILIKE '%' || $1 || '%'
   OR replace(c."shortName", '臺', '台') ILIKE '%' || $1 || '%'
   OR c."stockCode" ILIKE $1 || '%'
