@@ -18,7 +18,7 @@ describe('正式的公司清冊檔案', () => {
     expect(new Set(companies.map(({ market }) => market))).toEqual(
       new Set([...MARKETS, null]),
     );
-    expect(companies.length).toBeGreaterThan(5_000);
+    expect(companies.length).toBeGreaterThan(12_000);
   });
 
   it('規模級距與依據年月的格式正確', () => {
